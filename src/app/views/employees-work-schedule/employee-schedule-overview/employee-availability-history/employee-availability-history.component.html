@@ -1,0 +1,117 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin-top: -25px; margin-left: -5px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div #targetElement>
+    <div class="header-container">
+        <c-breadcrumb style="align-items: center;">
+            <c-breadcrumb-item url="/employee-availability" style="color: #001c4c; font-size: 14px;">
+                <a routerLink="/employee-availability" style="color: inherit; text-decoration: none;"
+                    (click)="goBackToAvailableEmployees()">AVAILABLE EMPLOYEES</a>
+            </c-breadcrumb-item>
+            <c-breadcrumb-item style="font-size: 14px;" [active]="true">
+                AVAILABILITY HISTORY
+            </c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <div class="filters-bar">
+        <form [formGroup]="filterForm" class="filter-form">
+
+            <!-- Region (pill select) -->
+            <div class="select-box" *ngIf="isSuperAdmin()">
+                <mat-icon>public</mat-icon>
+                <mat-select formControlName="regionInput" (selectionChange)="onRegionChange()" placeholder="Region"
+                    panelClass="pill-select-panel" color="primary">
+                    <mat-option value="all">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region">
+                        {{ region.name }}
+                    </mat-option>
+                </mat-select>
+            </div>
+
+            <!-- Date (pill select) -->
+            <div class="select-box date-box" (click)="picker.open()">
+                <mat-icon>event</mat-icon>
+                <input class="date-input" [matDatepicker]="picker" formControlName="selectedDate"
+                    placeholder="Select date" (dateChange)="loadAvailabilityHistory()">
+                <mat-datepicker #picker></mat-datepicker>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="history-container" *ngIf="availabilityData.length > 0; else noData">
+        <div *ngFor="let employee of availabilityData" class="employee-history-card">
+
+            <div class="card-header">
+                <div class="employee-info">
+                    <div class="employee-details">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div
+                                style="width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #007bff; color: white; font-weight: 500; font-size: 13px;">
+                                <img *ngIf="employee?.employee?.imageUrl" [src]="employee?.employee?.imageUrl"
+                                    alt="{{ employee?.employee?.firstName }}"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                                <ng-container *ngIf="!employee?.employee?.imageUrl">
+                                    <div [style.background-color]="getBgColor(employee?.employee?.id!)"
+                                        [style.color]="getTextColor(getBgColor(employee?.employee?.id!))"
+                                        style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                        {{ getInitials(employee?.employee?.firstName, employee?.employee?.lastName) }}
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <span style="font-size: 13px;">{{employee?.employee?.firstName }}
+                                {{employee?.employee?.lastName }}</span>
+                        </div>
+
+                        <p class="total-time">
+                            Total Available: <strong>{{ getTotalDurationFormatted(employee) }}</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="logs-list">
+                <div *ngFor="let log of employee.availabilityLogs" class="log-item">
+
+                    <div class="time-range">
+                        <span class="from">
+                            <strong>From</strong> {{ log.startTime | date: 'hh:mm a' }}
+                        </span>
+                        <span class="to">
+                            <strong>To</strong> {{ log.endTime | date: 'hh:mm a' }}
+                        </span>
+                    </div>
+                    <div class="duration-badge">
+                        {{ log.durationFormatted }}
+                    </div>
+
+                    <!-- Added: Edit and Delete buttons -->
+                    <div class="log-actions">
+                        <button mat-icon-button color="primary" (click)="startEdit(log)" title="Edit">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" (click)="deleteLog(log.id)" title="Delete">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #noData>
+        <div class="empty-view" *ngIf="employees.length === 0 && !isLoading">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No Available Employees</h2>
+            <p class="empty-description">There are no available employees to display.</p>
+        </div>
+    </ng-template>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

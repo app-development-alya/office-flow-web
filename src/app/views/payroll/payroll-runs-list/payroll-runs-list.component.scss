@@ -1,0 +1,341 @@
+.payroll-runs-page {
+  display: block;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .breadcrumb {
+    align-items: center;
+  }
+
+  .breadcrumb-item {
+    font-size: 14px;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+// ── Run card grid ──────────────────────────────────────────────
+.run-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.run-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #edeef5;
+  border-radius: 14px;
+  padding: 16px;
+  padding-right: 48px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(63, 81, 181, 0.12);
+    border-color: #dfe2ee;
+    transform: translateY(-2px);
+  }
+}
+
+.run-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+
+.run-card-stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f2f7;
+}
+
+.run-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.run-stat-label {
+  font-size: 11px;
+  color: #8a8a99;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.run-stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #33344a;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-stat-net .run-stat-value {
+  font-size: 18px;
+  color: #001c4c;
+}
+
+.run-card-chevron {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  ::ng-deep .mat-mdc-button-touch-target {
+    width: 32px;
+    height: 32px;
+  }
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ── Status badge ──────────────────────────────────────────────
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &.status-processed {
+    background: #fff3e0;
+    color: #e65100;
+  }
+
+  &.status-paid {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+}
+
+// ── Empty state ──────────────────────────────────────────────
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  color: #757575;
+  padding: 80px;
+
+  mat-icon {
+    font-size: 64px;
+    height: 64px;
+    width: 64px;
+    margin-bottom: 16px;
+    color: #bdbdbd;
+  }
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #9e9e9e;
+}
+
+// ── Alert / progress ──────────────────────────────────────────
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1050;
+  max-width: 80%;
+}
+
+.progress-overlay {
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+  margin-top: -25px;
+  margin-left: -20px;
+  margin-right: -20px;
+}
+
+@media (max-width: 600px) {
+  .run-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Currency filter ───────────────────────────────────────────
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a8a99;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.filter-pills {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: #f1f2f7;
+  border-radius: 100px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6c80;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    color: #26283b;
+  }
+
+  &.active {
+    background: #fff;
+    color: #001c4c;
+    box-shadow: 0 1px 4px rgba(0, 28, 76, 0.14);
+  }
+}
+
+.pill-count {
+  padding: 1px 7px;
+  border-radius: 100px;
+  background: rgba(0, 28, 76, 0.08);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+// ── Month groups ──────────────────────────────────────────────
+.month-group {
+  margin-bottom: 28px;
+}
+
+.month-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.month-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #26283b;
+}
+
+.month-year {
+  font-weight: 400;
+  color: #8a8a99;
+}
+
+.month-meta {
+  font-size: 11px;
+  color: #8a8a99;
+  white-space: nowrap;
+}
+
+.month-line {
+  flex: 1;
+  height: 1px;
+  background: #edeef5;
+  align-self: center;
+}
+
+// ── Currency chip on each card ────────────────────────────────
+.currency-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.currency-code {
+  font-size: 16px;
+  font-weight: 700;
+  color: #26283b;
+  letter-spacing: 0.3px;
+}
+
+.currency-name {
+  font-size: 11px;
+  color: #8a8a99;
+}
+
+// Currency accent on the card's left edge
+.run-card {
+  border-left: 4px solid #c5c8d8;
+
+  &[data-currency="AED"] {
+    border-left-color: #3f51b5;
+  }
+
+  &[data-currency="INR"] {
+    border-left-color: #f57c00;
+  }
+}
+
+@media (max-width: 600px) {
+  .filter-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

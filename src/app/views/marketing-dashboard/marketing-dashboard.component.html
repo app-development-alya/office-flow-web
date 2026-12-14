@@ -1,0 +1,823 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="dashboard-wrapper">
+    <div class="section-panel">
+        <div class="section-header-row">
+            <div class="section-title-bar">
+                <div>
+                    <h2>Lead Analytics</h2>
+                    <p>Performance metrics for leads and their proposals</p>
+                </div>
+                <div class="section-title-actions">
+                    <button mat-stroked-button (click)="toggleCompareMode()" [class.compare-btn-active]="compareMode"
+                        class="compare-btn">
+                        <mat-icon>{{ compareMode ? 'compare_arrows' : 'compare' }}</mat-icon>
+                        {{ compareMode ? 'Exit Compare' : 'Compare Periods' }}
+                    </button>
+                    <button mat-stroked-button (click)="exportLeadAnalyticsToExcel()"
+                        [disabled]="isLeadAnalyticsLoading || !leadAnalytics" class="export-btn">
+                        <mat-icon>download</mat-icon>
+                        {{ compareMode ? 'Export Comparison' : 'Export' }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Filter bar ─────────────────────────────────────────────── -->
+            <div class="analytics-filters" [class.analytics-filters-compare]="compareMode">
+
+                <!-- Period A -->
+                <div class="filter-period-block" [class.filter-period-a]="compareMode">
+                    <div class="filter-period-label" *ngIf="compareMode">
+                        <span class="period-dot period-dot-a"></span>Period A
+                        <span class="period-badge">{{ periodALabel }}</span>
+                    </div>
+                    <div class="filter-row-date">
+                        <div class="filter-controls">
+                            <mat-button-toggle-group [(ngModel)]="periodA.mode" (ngModelChange)="onFilterModeChange()"
+                                class="filter-toggle toggle-group">
+                                <mat-button-toggle value="month">Month</mat-button-toggle>
+                                <mat-button-toggle value="year">Year</mat-button-toggle>
+                                <mat-button-toggle value="range">Range</mat-button-toggle>
+                            </mat-button-toggle-group>
+
+                            <mat-form-field *ngIf="periodA.mode === 'month'" appearance="outline" class="filter-field">
+                                <mat-label>Month</mat-label>
+                                <mat-select [(ngModel)]="periodA.month" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let m of availableMonths" [value]="m">{{ m.name
+                                        }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field *ngIf="periodA.mode === 'month'" appearance="outline"
+                                class="filter-field filter-field-year">
+                                <mat-label>Year</mat-label>
+                                <mat-select [(ngModel)]="periodA.year" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let y of availableYears" [value]="y">{{ y }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field *ngIf="periodA.mode === 'year'" appearance="outline" class="filter-field">
+                                <mat-label>Year</mat-label>
+                                <mat-select [(ngModel)]="periodA.year" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let y of availableYears" [value]="y">{{ y }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <ng-container *ngIf="periodA.mode === 'range'">
+                                <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                                    <mat-label>From</mat-label>
+                                    <input matInput [matDatepicker]="aFromPicker" [(ngModel)]="periodA.from"
+                                        (dateChange)="onRangeDateChange()" />
+                                    <mat-datepicker-toggle matSuffix [for]="aFromPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #aFromPicker></mat-datepicker>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                                    <mat-label>To</mat-label>
+                                    <input matInput [matDatepicker]="aToPicker" [(ngModel)]="periodA.to"
+                                        (dateChange)="onRangeDateChange()" />
+                                    <mat-datepicker-toggle matSuffix [for]="aToPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #aToPicker></mat-datepicker>
+                                </mat-form-field>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Period B (compare mode only) -->
+                <div class="filter-period-block filter-period-b" *ngIf="compareMode">
+                    <div class="filter-period-label">
+                        <span class="period-dot period-dot-b"></span>Period B
+                        <span class="period-badge period-badge-b">{{ periodBLabel }}</span>
+                    </div>
+                    <div class="filter-row-date">
+                        <div class="filter-controls">
+                            <mat-button-toggle-group [(ngModel)]="periodB.mode" (ngModelChange)="onBFilterModeChange()"
+                                class="filter-toggle toggle-group">
+                                <mat-button-toggle value="month">Month</mat-button-toggle>
+                                <mat-button-toggle value="year">Year</mat-button-toggle>
+                                <mat-button-toggle value="range">Range</mat-button-toggle>
+                            </mat-button-toggle-group>
+
+                            <mat-form-field *ngIf="periodB.mode === 'month'" appearance="outline" class="filter-field">
+                                <mat-label>Month</mat-label>
+                                <mat-select [(ngModel)]="periodB.month" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let m of availableMonths" [value]="m">{{ m.name
+                                        }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field *ngIf="periodB.mode === 'month'" appearance="outline"
+                                class="filter-field filter-field-year">
+                                <mat-label>Year</mat-label>
+                                <mat-select [(ngModel)]="periodB.year" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let y of availableYears" [value]="y">{{ y }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field *ngIf="periodB.mode === 'year'" appearance="outline" class="filter-field">
+                                <mat-label>Year</mat-label>
+                                <mat-select [(ngModel)]="periodB.year" (ngModelChange)="fetchLeadAnalytics()">
+                                    <mat-option *ngFor="let y of availableYears" [value]="y">{{ y }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <ng-container *ngIf="periodB.mode === 'range'">
+                                <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                                    <mat-label>From</mat-label>
+                                    <input matInput [matDatepicker]="bFromPicker" [(ngModel)]="periodB.from"
+                                        (dateChange)="onBRangeDateChange()" />
+                                    <mat-datepicker-toggle matSuffix [for]="bFromPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #bFromPicker></mat-datepicker>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                                    <mat-label>To</mat-label>
+                                    <input matInput [matDatepicker]="bToPicker" [(ngModel)]="periodB.to"
+                                        (dateChange)="onBRangeDateChange()" />
+                                    <mat-datepicker-toggle matSuffix [for]="bToPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #bToPicker></mat-datepicker>
+                                </mat-form-field>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee filter (shared across both periods) -->
+                <div class="filter-row-employee" *ngIf="isSuperAdmin()">
+                    <mat-form-field appearance="outline" class="filter-field employee-filter">
+                        <mat-label style="font-size: 12px;">Employees</mat-label>
+                        <mat-chip-grid #employeeChipList aria-label="Employee selection">
+                            @for (employee of selectedEmployees; track employee.id) {
+                            <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                                {{ employee.firstName }} {{ employee.lastName }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input placeholder="Filter by employee..." [matAutocomplete]="employeeAuto"
+                                [formControl]="employeeInputControl" [matChipInputFor]="employeeChipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="false" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #employeeAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                            hideSingleSelectionIndicator>
+                            <mat-option value="ALL"
+                                style="font-size: 13px; font-weight: 500; border-bottom: 1px solid #eee;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <mat-icon style="font-size: 20px;">select_all</mat-icon>
+                                    <span>All Employees</span>
+                                </div>
+                            </mat-option>
+                            <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee"
+                                style="font-size: 13px;">
+                                <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
+                                    <span style="flex: 1;">{{ employee.firstName }} {{ employee.lastName }}</span>
+                                    <mat-icon *ngIf="isEmployeeSelected(employee)" color="primary"
+                                        style="font-size: 18px; margin-left: auto;">check</mat-icon>
+                                </div>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- ── Compare period legend ──────────────────────────────────── -->
+            <div class="compare-legend" *ngIf="compareMode && !isLeadAnalyticsLoading && leadAnalytics">
+                <span class="legend-item">
+                    <span class="legend-swatch legend-swatch-a"></span>
+                    <strong>Period A:</strong> {{ periodALabel }}
+                </span>
+                <span class="legend-divider">vs</span>
+                <span class="legend-item">
+                    <span class="legend-swatch legend-swatch-b"></span>
+                    <strong>Period B:</strong> {{ periodBLabel }}
+                </span>
+            </div>
+
+            <!-- ── Loading spinner ────────────────────────────────────────── -->
+            <div *ngIf="isLeadAnalyticsLoading" class="analytics-loader">
+                <mat-progress-spinner mode="indeterminate" diameter="36"></mat-progress-spinner>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 SINGLE PERIOD VIEW
+                 ═══════════════════════════════════════════════════════════════ -->
+            <ng-container *ngIf="!isLeadAnalyticsLoading && leadAnalytics && !compareMode">
+
+                <div class="kpi-grid">
+                    <div class="kpi-card clickable-card" (click)="navigateToLeads()">
+                        <div class="kpi-icon-wrap kpi-teal"><mat-icon>person_add</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">New Leads</div>
+                            <div class="kpi-value">{{ leadAnalytics.kpi.newLeads | number }}</div>
+                            <div class="kpi-sub">Added in period</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card clickable-card" (click)="navigateToSendProposal()">
+                        <div class="kpi-icon-wrap kpi-indigo"><mat-icon>description</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Proposals Sent</div>
+                            <div class="kpi-value">{{ leadAnalytics.kpi.proposalsSent | number }}</div>
+                            <div class="kpi-sub">From leads</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card clickable-card" (click)="navigateToLeads({ status: 1 })">
+                        <div class="kpi-icon-wrap kpi-green"><mat-icon>trending_up</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Conversion Rate</div>
+                            <div class="kpi-value">{{ leadAnalytics.kpi.conversionRate }}%</div>
+                            <div class="kpi-sub">New → client</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card clickable-card" (click)="navigateToLeads({ status: 1 })">
+                        <div class="kpi-icon-wrap kpi-amber"><mat-icon>payments</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Revenue</div>
+                            <div class="kpi-value">{{ formatRevenue(leadAnalytics.kpi.totalRevenue) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card" *ngIf="selectedEmployees.length > 0 || isMarketingAdmin()">
+                        <div class="kpi-icon-wrap kpi-purple"><mat-icon>track_changes</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Revenue Target</div>
+                            <div class="kpi-value">{{ formatTargetRevenue(revenueTargetA) }}</div>
+                            <div class="kpi-target-row">
+                                <div class="kpi-target-track">
+                                    <div class="kpi-target-fill"
+                                        [class.kpi-target-fill-over]="getTargetProgress(leadAnalytics.kpi.totalRevenue, revenueTargetA) >= 100"
+                                        [style.width.%]="getTargetProgress(leadAnalytics.kpi.totalRevenue, revenueTargetA)">
+                                    </div>
+                                </div>
+                                <span class="kpi-target-pct">{{ getTargetProgress(leadAnalytics.kpi.totalRevenue,
+                                    revenueTargetA) }}%</span>
+                            </div>
+                            <div class="kpi-sub">{{ formatRevenue(leadAnalytics.kpi.totalRevenue) }} achieved</div>
+                        </div>
+                    </div>
+                </div>
+
+                <c-row class="mt-3">
+                    <c-col lg="4" md="6">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header">Leads by Source</div>
+                            <div class="analytics-card-body">
+                                <ng-container *ngIf="leadAnalytics.leadsBySource?.length; else noSourceData">
+                                    <div *ngFor="let s of leadAnalytics.leadsBySource" class="hbar-row clickable-card"
+                                        (click)="navigateToLeadsBySource(s.source)">
+                                        <div class="hbar-label">{{ s.source }}</div>
+                                        <div class="hbar-track">
+                                            <div class="hbar-fill" [style.width.%]="getBarPct(s.count, maxSourceCount)"
+                                                [style.background]="getSourceColor(s.source)"></div>
+                                        </div>
+                                        <div class="hbar-value">{{ s.count }}</div>
+                                    </div>
+                                </ng-container>
+                                <ng-template #noSourceData>
+                                    <p class="no-data-text">No data for this period.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+
+                    <c-col lg="4" md="6">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header">Revenue by Category</div>
+                            <div class="analytics-card-body">
+                                <ng-container *ngIf="leadAnalytics.revenueByCategory?.length; else noCatData">
+                                    <div *ngFor="let c of leadAnalytics.revenueByCategory"
+                                        class="hbar-row clickable-card"
+                                        (click)="navigateToProposalByCategory(c.category)">
+                                        <div class="hbar-label">{{ c.category }}</div>
+                                        <div class="hbar-track">
+                                            <div class="hbar-fill"
+                                                [style.width.%]="getBarPct(c.revenue, maxCategoryRevenue)"
+                                                [style.background]="getTypeColor(c.category)"></div>
+                                        </div>
+                                        <div class="hbar-value">{{ formatRevenue(c.revenue) }}</div>
+                                    </div>
+                                </ng-container>
+                                <ng-template #noCatData>
+                                    <p class="no-data-text">No approved proposals in period.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+
+                    <c-col lg="4" md="6">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header">Proposal Status Breakdown</div>
+                            <div class="analytics-card-body">
+                                <ng-container *ngIf="proposalStatusTotal > 0; else noStatusData">
+                                    <div class="status-pill-row">
+                                        <span class="status-pill pill-green clickable-card"
+                                            (click)="navigateToProposalByStatus(1)">{{ getStatusCount('Approved') }}
+                                            Approved</span>
+                                        <span class="status-pill pill-amber clickable-card"
+                                            (click)="navigateToProposalByStatus(0)">{{ getStatusCount('Pending') }}
+                                            Pending</span>
+                                        <span class="status-pill pill-red clickable-card"
+                                            (click)="navigateToProposalByStatus(2)">{{ getStatusCount('Rejected') }}
+                                            Rejected</span>
+                                    </div>
+                                    <div style="height: 200px; margin-top: 12px;">
+                                        <canvas baseChart [data]="proposalStatusChartData"
+                                            [options]="proposalStatusChartOptions" type="doughnut"
+                                            (chartClick)="onProposalStatusChartClick($event)"></canvas>
+                                    </div>
+                                </ng-container>
+                                <ng-template #noStatusData>
+                                    <p class="no-data-text">No proposals in period.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+                </c-row>
+
+                <!-- Top Leads by Revenue -->
+                <div *ngIf="leadAnalytics.revenueByLead?.length" class="analytics-card mt-3">
+                    <div class="analytics-card-header">Top Leads by Revenue</div>
+                    <div class="analytics-card-body p-0">
+                        <table class="leads-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Lead</th>
+                                    <th>Source</th>
+                                    <th class="text-right">Proposals</th>
+                                    <th class="text-right">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let lead of leadAnalytics.revenueByLead?.slice(0, 10); let i = index"
+                                    class="clickable-row"
+                                    (click)="getRouter().navigate(['/marketing/leads', lead.leadId])">
+                                    <td><span class="rank-badge">{{ i + 1 }}</span></td>
+                                    <td class="lead-name">{{ lead.leadName }}</td>
+                                    <td><span class="source-tag">{{ lead.source ?? '—' }}</span></td>
+                                    <td class="text-right">{{ lead.proposalCount }}</td>
+                                    <td class="text-right revenue-cell">
+                                        <div class="rev-bar-wrap">
+                                            <div class="rev-bar"
+                                                [style.width.%]="getBarPct(lead.revenue, maxLeadRevenue)"></div>
+                                            <span>{{ formatRevenue(lead.revenue) }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Proposal Aging (single period only) -->
+                <div *ngIf="leadAnalytics.agingProposals" class="analytics-card mt-3 aging-section">
+                    <div class="analytics-card-header aging-header">
+                        <div class="aging-header-left">
+                            <mat-icon class="aging-header-icon">hourglass_bottom</mat-icon>
+                            Proposal Aging
+                        </div>
+                        <span class="aging-total-badge">{{ leadAnalytics.agingProposals.summary.total }} pending</span>
+                    </div>
+                    <div class="analytics-card-body">
+                        <div class="aging-bucket-strip">
+                            <div *ngFor="let bucket of agingBucketDefs" class="aging-bucket-card" [ngClass]="bucket.cls"
+                                [class.aging-bucket-active]="selectedAgingBucket === bucket.key"
+                                (click)="selectAgingBucket(bucket.key)">
+                                <div class="aging-bucket-count">{{ getAgingCount(bucket.key) }}</div>
+                                <div class="aging-bucket-label">{{ bucket.label }}</div>
+                                <div class="aging-bucket-range">{{ bucket.range }}</div>
+                            </div>
+                        </div>
+                        <div class="aging-drilldown" *ngIf="selectedAgingBucket && selectedAgingProposals.length > 0">
+                            <div class="aging-drilldown-header">
+                                <span class="aging-drilldown-title">{{ getSelectedBucketDef()?.label }} proposals</span>
+                                <span class="aging-drilldown-hint">Click a row to view proposal</span>
+                            </div>
+                            <table class="leads-table aging-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Proposal</th>
+                                        <th>Client</th>
+                                        <th>Type</th>
+                                        <th>Prepared By</th>
+                                        <th class="text-right">Days</th>
+                                        <th class="text-right">Sends</th>
+                                        <th class="text-right">Last Sent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let p of selectedAgingProposals; let i = index" class="clickable-row"
+                                        (click)="navigateToAgingProposal(p)">
+                                        <td><span class="rank-badge">{{ i + 1 }}</span></td>
+                                        <td class="lead-name">{{ p.proposalNumber }}</td>
+                                        <td>{{ p.clientName }}</td>
+                                        <td><span class="source-tag">{{ p.proposalType }}</span></td>
+                                        <td><span class="source-tag">{{ p.preparedByFirstName }} {{ p.preparedByLastName
+                                                }}</span></td>
+                                        <td class="text-right">
+                                            <span class="days-badge" [ngClass]="getDaysBadgeClass(p.daysSinceSent)">{{
+                                                p.daysSinceSent }}d</span>
+                                        </td>
+                                        <td class="text-right">
+                                            <span *ngIf="p.sendCount > 0" class="send-count-badge">{{ p.sendCount
+                                                }}</span>
+                                            <span *ngIf="p.sendCount === 0" class="send-count-none">—</span>
+                                        </td>
+                                        <td class="text-right aging-sent-col">
+                                            <span *ngIf="p.lastSentAt">{{ p.lastSentAt | date: 'dd MMM' }}</span>
+                                            <span *ngIf="!p.lastSentAt" class="not-sent-label">Not sent</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="aging-empty" *ngIf="selectedAgingBucket && selectedAgingProposals.length === 0">
+                            <mat-icon>check_circle_outline</mat-icon>
+                            <span>No proposals in this bucket</span>
+                        </div>
+                        <div class="aging-empty" *ngIf="!selectedAgingBucket">
+                            <mat-icon>touch_app</mat-icon>
+                            <span>Select a bucket above to see proposals</span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- ═══════════════════════════════════════════════════════════════
+                 COMPARE MODE VIEW
+                 ═══════════════════════════════════════════════════════════════ -->
+            <ng-container *ngIf="!isLeadAnalyticsLoading && leadAnalytics && compareMode && compareAnalytics">
+
+                <!-- ── KPI comparison grid ──────────────────────────────────── -->
+                <div class="compare-kpi-grid">
+
+                    <div class="compare-kpi-card">
+                        <div class="compare-kpi-icon kpi-teal"><mat-icon>person_add</mat-icon></div>
+                        <div class="compare-kpi-label">New Leads</div>
+                        <div class="compare-kpi-values">
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-a"></span>
+                                <span class="ckpi-value">{{ leadAnalytics.kpi.newLeads | number }}</span>
+                            </div>
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-b"></span>
+                                <span class="ckpi-value ckpi-value-b">{{ compareAnalytics.kpi.newLeads | number
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="compare-kpi-delta"
+                            [ngClass]="'delta-' + getDelta(leadAnalytics.kpi.newLeads, compareAnalytics.kpi.newLeads).direction">
+                            <mat-icon class="delta-icon">{{ getDelta(leadAnalytics.kpi.newLeads,
+                                compareAnalytics.kpi.newLeads).direction === 'up' ? 'arrow_upward' :
+                                getDelta(leadAnalytics.kpi.newLeads,
+                                compareAnalytics.kpi.newLeads).direction === 'down' ? 'arrow_downward' :
+                                'remove' }}</mat-icon>
+                            {{ formatDelta(getDelta(leadAnalytics.kpi.newLeads, compareAnalytics.kpi.newLeads)) }}
+                        </div>
+                    </div>
+
+                    <div class="compare-kpi-card">
+                        <div class="compare-kpi-icon kpi-indigo"><mat-icon>description</mat-icon></div>
+                        <div class="compare-kpi-label">Proposals Sent</div>
+                        <div class="compare-kpi-values">
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-a"></span>
+                                <span class="ckpi-value">{{ leadAnalytics.kpi.proposalsSent | number }}</span>
+                            </div>
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-b"></span>
+                                <span class="ckpi-value ckpi-value-b">{{ compareAnalytics.kpi.proposalsSent | number
+                                    }}</span>
+                            </div>
+                        </div>
+                        <div class="compare-kpi-delta"
+                            [ngClass]="'delta-' + getDelta(leadAnalytics.kpi.proposalsSent, compareAnalytics.kpi.proposalsSent).direction">
+                            <mat-icon class="delta-icon">{{ getDelta(leadAnalytics.kpi.proposalsSent,
+                                compareAnalytics.kpi.proposalsSent).direction === 'up' ? 'arrow_upward' :
+                                getDelta(leadAnalytics.kpi.proposalsSent,
+                                compareAnalytics.kpi.proposalsSent).direction === 'down' ? 'arrow_downward' :
+                                'remove' }}</mat-icon>
+                            {{ formatDelta(getDelta(leadAnalytics.kpi.proposalsSent,
+                            compareAnalytics.kpi.proposalsSent)) }}
+                        </div>
+                    </div>
+
+                    <div class="compare-kpi-card">
+                        <div class="compare-kpi-icon kpi-green"><mat-icon>trending_up</mat-icon></div>
+                        <div class="compare-kpi-label">Conversion Rate</div>
+                        <div class="compare-kpi-values">
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-a"></span>
+                                <span class="ckpi-value">{{ leadAnalytics.kpi.conversionRate }}%</span>
+                            </div>
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-b"></span>
+                                <span class="ckpi-value ckpi-value-b">{{ compareAnalytics.kpi.conversionRate }}%</span>
+                            </div>
+                        </div>
+                        <div class="compare-kpi-delta"
+                            [ngClass]="'delta-' + getDelta(leadAnalytics.kpi.conversionRate, compareAnalytics.kpi.conversionRate).direction">
+                            <mat-icon class="delta-icon">{{ getDelta(leadAnalytics.kpi.conversionRate,
+                                compareAnalytics.kpi.conversionRate).direction === 'up' ? 'arrow_upward' :
+                                getDelta(leadAnalytics.kpi.conversionRate,
+                                compareAnalytics.kpi.conversionRate).direction === 'down' ? 'arrow_downward' :
+                                'remove' }}</mat-icon>
+                            {{ formatDelta(getDelta(leadAnalytics.kpi.conversionRate,
+                            compareAnalytics.kpi.conversionRate)) }}
+                        </div>
+                    </div>
+
+                    <div class="compare-kpi-card">
+                        <div class="compare-kpi-icon kpi-amber"><mat-icon>payments</mat-icon></div>
+                        <div class="compare-kpi-label">Revenue</div>
+                        <div class="compare-kpi-values">
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-a"></span>
+                                <span class="ckpi-value">{{ formatRevenue(leadAnalytics.kpi.totalRevenue) }}</span>
+                            </div>
+                            <div class="ckpi-period">
+                                <span class="ckpi-dot ckpi-dot-b"></span>
+                                <span class="ckpi-value ckpi-value-b">{{
+                                    formatRevenue(compareAnalytics.kpi.totalRevenue) }}</span>
+                            </div>
+                        </div>
+                        <div class="compare-kpi-delta"
+                            [ngClass]="'delta-' + getDelta(leadAnalytics.kpi.totalRevenue, compareAnalytics.kpi.totalRevenue).direction">
+                            <mat-icon class="delta-icon">{{ getDelta(leadAnalytics.kpi.totalRevenue,
+                                compareAnalytics.kpi.totalRevenue).direction === 'up' ? 'arrow_upward' :
+                                getDelta(leadAnalytics.kpi.totalRevenue,
+                                compareAnalytics.kpi.totalRevenue).direction === 'down' ? 'arrow_downward' :
+                                'remove' }}</mat-icon>
+                            {{ formatDelta(getDelta(leadAnalytics.kpi.totalRevenue, compareAnalytics.kpi.totalRevenue),
+                            true) }}
+                        </div>
+                    </div>
+
+                    <div class="compare-kpi-card" *ngIf="selectedEmployees.length > 0 || isMarketingAdmin()">
+                        <div class="compare-kpi-icon kpi-purple"><mat-icon>track_changes</mat-icon></div>
+                        <div class="compare-kpi-label">Revenue Target</div>
+
+                        <div class="ckpi-target-block">
+                            <div class="ckpi-target-line">
+                                <span class="ckpi-dot ckpi-dot-a"></span>
+                                <span class="ckpi-target-text">{{ formatTargetRevenue(revenueTargetA) }}</span>
+                                <span class="ckpi-target-pct">{{ getTargetProgress(leadAnalytics.kpi.totalRevenue,
+                                    revenueTargetA) }}%</span>
+                            </div>
+                            <div class="kpi-target-track">
+                                <div class="kpi-target-fill"
+                                    [class.kpi-target-fill-over]="getTargetProgress(leadAnalytics.kpi.totalRevenue, revenueTargetA) >= 100"
+                                    [style.width.%]="getTargetProgress(leadAnalytics.kpi.totalRevenue, revenueTargetA)">
+                                </div>
+                            </div>
+
+                            <div class="ckpi-target-line">
+                                <span class="ckpi-dot ckpi-dot-b"></span>
+                                <span class="ckpi-target-text ckpi-value-b">{{ formatTargetRevenue(revenueTargetB)
+                                    }}</span>
+                                <span class="ckpi-target-pct">{{ getTargetProgress(compareAnalytics.kpi.totalRevenue,
+                                    revenueTargetB) }}%</span>
+                            </div>
+                            <div class="kpi-target-track">
+                                <div class="kpi-target-fill"
+                                    [class.kpi-target-fill-over]="getTargetProgress(compareAnalytics.kpi.totalRevenue, revenueTargetB) >= 100"
+                                    [style.width.%]="getTargetProgress(compareAnalytics.kpi.totalRevenue, revenueTargetB)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ── Leads by Source comparison ───────────────────────────── -->
+                <c-row class="mt-3">
+                    <c-col lg="6" md="12">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header compare-card-header">
+                                Leads by Source
+                                <div class="compare-bar-legend">
+                                    <span class="cbl-item"><span class="cbl-bar cbl-bar-a"></span>{{ periodALabel
+                                        }}</span>
+                                    <span class="cbl-item"><span class="cbl-bar cbl-bar-b"></span>{{ periodBLabel
+                                        }}</span>
+                                </div>
+                            </div>
+                            <div class="analytics-card-body">
+                                <ng-container *ngIf="leadAnalytics.leadsBySource?.length; else noSourceDataC">
+                                    <div *ngFor="let s of leadAnalytics.leadsBySource" class="compare-hbar-row">
+                                        <div class="chbar-label">{{ s.source }}</div>
+                                        <div class="chbar-bars">
+                                            <!-- Period A -->
+                                            <div class="chbar-line">
+                                                <div class="chbar-track">
+                                                    <div class="chbar-fill chbar-fill-a"
+                                                        [style.width.%]="getBarPct(s.count, maxSourceCount)">
+                                                    </div>
+                                                </div>
+                                                <span class="chbar-value">{{ s.count }}</span>
+                                            </div>
+                                            <!-- Period B -->
+                                            <div class="chbar-line">
+                                                <div class="chbar-track">
+                                                    <div class="chbar-fill chbar-fill-b"
+                                                        [style.width.%]="getBarPct(getCompareSourceCount(s.source), maxSourceCount)">
+                                                    </div>
+                                                </div>
+                                                <span class="chbar-value chbar-value-b">{{
+                                                    getCompareSourceCount(s.source) }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="chbar-delta"
+                                            [ngClass]="'delta-' + getDelta(s.count, getCompareSourceCount(s.source)).direction">
+                                            <span>{{ getDelta(s.count, getCompareSourceCount(s.source)).pct > 0 ? '+' :
+                                                '' }}{{ getDelta(s.count, getCompareSourceCount(s.source)).pct
+                                                }}%</span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                                <ng-template #noSourceDataC>
+                                    <p class="no-data-text">No data for this period.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+
+                    <!-- ── Revenue by Category comparison ──────────────────── -->
+                    <c-col lg="6" md="12">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header compare-card-header">
+                                Revenue by Category
+                                <div class="compare-bar-legend">
+                                    <span class="cbl-item"><span class="cbl-bar cbl-bar-a"></span>{{ periodALabel
+                                        }}</span>
+                                    <span class="cbl-item"><span class="cbl-bar cbl-bar-b"></span>{{ periodBLabel
+                                        }}</span>
+                                </div>
+                            </div>
+                            <div class="analytics-card-body">
+                                <ng-container *ngIf="leadAnalytics.revenueByCategory?.length; else noCatDataC">
+                                    <div *ngFor="let c of leadAnalytics.revenueByCategory" class="compare-hbar-row">
+                                        <div class="chbar-label">{{ c.category }}</div>
+                                        <div class="chbar-bars">
+                                            <div class="chbar-line">
+                                                <div class="chbar-track">
+                                                    <div class="chbar-fill chbar-fill-a"
+                                                        [style.width.%]="getBarPct(c.revenue, maxCategoryRevenue)">
+                                                    </div>
+                                                </div>
+                                                <span class="chbar-value">{{ formatRevenue(c.revenue) }}</span>
+                                            </div>
+                                            <div class="chbar-line">
+                                                <div class="chbar-track">
+                                                    <div class="chbar-fill chbar-fill-b"
+                                                        [style.width.%]="getBarPct(getCompareCategoryRevenue(c.category), maxCategoryRevenue)">
+                                                    </div>
+                                                </div>
+                                                <span class="chbar-value chbar-value-b">{{
+                                                    formatRevenue(getCompareCategoryRevenue(c.category)) }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="chbar-delta"
+                                            [ngClass]="'delta-' + getDelta(c.revenue, getCompareCategoryRevenue(c.category)).direction">
+                                            <span>{{ getDelta(c.revenue, getCompareCategoryRevenue(c.category)).pct > 0
+                                                ? '+' : '' }}{{ getDelta(c.revenue,
+                                                getCompareCategoryRevenue(c.category)).pct }}%</span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                                <ng-template #noCatDataC>
+                                    <p class="no-data-text">No approved proposals in period.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+                </c-row>
+
+                <!-- ── Proposal Status comparison ───────────────────────────── -->
+                <div class="analytics-card mt-3">
+                    <div class="analytics-card-header">Proposal Status Breakdown</div>
+                    <div class="analytics-card-body">
+                        <div class="compare-status-grid">
+
+                            <!-- Period A -->
+                            <div class="compare-status-half">
+                                <div class="compare-status-period-label">
+                                    <span class="period-dot period-dot-a"></span>{{ periodALabel }}
+                                </div>
+                                <div class="status-pill-row">
+                                    <span class="status-pill pill-green">{{ getStatusCount('Approved') }}
+                                        Approved</span>
+                                    <span class="status-pill pill-amber">{{ getStatusCount('Pending') }} Pending</span>
+                                    <span class="status-pill pill-red">{{ getStatusCount('Rejected') }} Rejected</span>
+                                </div>
+                                <div style="height: 180px; margin-top: 12px;" *ngIf="proposalStatusTotal > 0">
+                                    <canvas baseChart [data]="proposalStatusChartData"
+                                        [options]="proposalStatusChartOptions" type="doughnut"></canvas>
+                                </div>
+                                <p class="no-data-text" *ngIf="proposalStatusTotal === 0">No proposals in period.</p>
+                            </div>
+
+                            <!-- Divider -->
+                            <div class="compare-status-divider"></div>
+
+                            <!-- Period B -->
+                            <div class="compare-status-half">
+                                <div class="compare-status-period-label">
+                                    <span class="period-dot period-dot-b"></span>{{ periodBLabel }}
+                                </div>
+                                <div class="status-pill-row">
+                                    <span class="status-pill pill-green">{{ getCompareStatusCount('Approved') }}
+                                        Approved</span>
+                                    <span class="status-pill pill-amber">{{ getCompareStatusCount('Pending') }}
+                                        Pending</span>
+                                    <span class="status-pill pill-red">{{ getCompareStatusCount('Rejected') }}
+                                        Rejected</span>
+                                </div>
+                                <div style="height: 180px; margin-top: 12px;" *ngIf="compareProposalStatusTotal > 0">
+                                    <canvas baseChart [data]="compareProposalStatusChartData"
+                                        [options]="proposalStatusChartOptions" type="doughnut"></canvas>
+                                </div>
+                                <p class="no-data-text" *ngIf="compareProposalStatusTotal === 0">No proposals in period.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Top Leads side-by-side ────────────────────────────────── -->
+                <c-row class="mt-3">
+                    <c-col lg="6" md="12">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header">
+                                <span class="period-dot period-dot-a"
+                                    style="margin-right: 6px; vertical-align: middle;"></span>
+                                Top Leads — {{ periodALabel }}
+                            </div>
+                            <div class="analytics-card-body p-0">
+                                <table class="leads-table" *ngIf="leadAnalytics.revenueByLead?.length; else noLeadsA">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Lead</th>
+                                            <th class="text-right">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let lead of leadAnalytics.revenueByLead?.slice(0, 5); let i = index"
+                                            class="clickable-row"
+                                            (click)="getRouter().navigate(['/marketing/leads', lead.leadId])">
+                                            <td><span class="rank-badge">{{ i + 1 }}</span></td>
+                                            <td class="lead-name">{{ lead.leadName }}</td>
+                                            <td class="text-right">{{ formatRevenue(lead.revenue) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <ng-template #noLeadsA>
+                                    <p class="no-data-text">No data.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+                    <c-col lg="6" md="12">
+                        <div class="analytics-card">
+                            <div class="analytics-card-header">
+                                <span class="period-dot period-dot-b"
+                                    style="margin-right: 6px; vertical-align: middle;"></span>
+                                Top Leads — {{ periodBLabel }}
+                            </div>
+                            <div class="analytics-card-body p-0">
+                                <table class="leads-table"
+                                    *ngIf="compareAnalytics.revenueByLead?.length; else noLeadsB">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Lead</th>
+                                            <th class="text-right">Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let lead of compareAnalytics.revenueByLead?.slice(0, 5); let i = index"
+                                            class="clickable-row"
+                                            (click)="getRouter().navigate(['/marketing/leads', lead.leadId])">
+                                            <td><span class="rank-badge rank-badge-b">{{ i + 1 }}</span></td>
+                                            <td class="lead-name">{{ lead.leadName }}</td>
+                                            <td class="text-right">{{ formatRevenue(lead.revenue) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <ng-template #noLeadsB>
+                                    <p class="no-data-text">No data.</p>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </c-col>
+                </c-row>
+
+            </ng-container>
+        </div>
+    </div>
+
+    <app-birthday-remainder></app-birthday-remainder>
+</div>

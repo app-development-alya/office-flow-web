@@ -1,0 +1,62 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container">
+    <h2 mat-dialog-title>Edit User Role</h2>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="userForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Role</mat-label>
+                <mat-select formControlName="role" style="font-size: 13px;">
+                    <mat-option *ngFor="let role of roles" [value]="role" style="font-size: 13px;">{{ formatRole(role)
+                        }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <div *ngIf="userForm.get('role')?.value !== 'Consultant'">
+                <mat-form-field class="example-chip-list" appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Companies</mat-label>
+                    <mat-chip-grid #chipList aria-label="Company selection" style="font-size: 13px;">
+                        @for (company of selectedCompanies; track company) {
+                        <mat-chip-row [removable]="true" (removed)="removeCompany(company)" style="font-size: 13px;">
+                            {{ company.name }}
+                            <mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #companyInput placeholder="Search company..." [matAutocomplete]="auto"
+                            [formControl]="companyInputControl" [matChipInputFor]="chipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                            style="font-size: 13px;" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectCompany($event)">
+                        <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                            <div style="display: flex; gap: 20px; width: 100%;">
+                                <span style="flex: 1;">{{ company.name }}</span>
+                                <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                    style="margin-left: auto;">check</mat-icon>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+            </div>
+
+            <!-- Consultancy Dropdown (only for Consultant role) -->
+            <div *ngIf="userForm.get('role')?.value === 'Consultant'">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Select Consultancy</mat-label>
+                    <mat-select [(value)]="selectedConsultancy" placeholder="Choose consultancy">
+                        <mat-option *ngFor="let consultancy of consultancies" [value]="consultancy">
+                            {{ consultancy.name }}
+                        </mat-option>
+                    </mat-select>
+                    @if (selectedConsultancy === null && userForm.get('role')?.value === 'Consultant') {
+                    <mat-error>Please select a consultancy</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="userForm.invalid" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

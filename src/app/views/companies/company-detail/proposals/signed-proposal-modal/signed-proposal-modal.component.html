@@ -1,0 +1,568 @@
+<h2 class="sr-only">{{ modalTitle }} dialog</h2>
+
+<!-- ── Top progress bar while uploading ─────────────────────────── -->
+<mat-progress-bar *ngIf="isProcessing" mode="indeterminate" class="top-progress-bar"></mat-progress-bar>
+
+<div class="modal-shell">
+
+    <!-- ── Header ──────────────────────────────────────────────────── -->
+    <div class="modal-header">
+        <div class="header-meta">
+            <span class="proposal-label">{{ proposal?.proposalNumber }}</span>
+            <h3 class="modal-title">{{ modalTitle }}</h3>
+        </div>
+        <button mat-icon-button class="close-btn" (click)="onCancel()" aria-label="Close dialog">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- ── Alert ───────────────────────────────────────────────────── -->
+    <div class="alert-bar" *ngIf="alertMessage">
+        <mat-icon class="alert-icon">error_outline</mat-icon>
+        <span>{{ alertMessage }}</span>
+        <button mat-icon-button class="alert-close" (click)="closeAlert()" aria-label="Dismiss alert">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- ── Linked services — always visible, unlink anytime, independent of step ── -->
+    <div class="linked-panel" *ngIf="proposalServices.length > 0">
+        <button type="button" class="linked-panel__header" (click)="toggleLinkedPanel()"
+            [attr.aria-expanded]="linkedPanelOpen">
+            <mat-icon class="linked-panel__icon">link</mat-icon>
+            <span class="linked-panel__title">
+                Linked services ({{ proposalServices.length }})
+            </span>
+            <mat-icon class="linked-panel__chevron" [class.linked-panel__chevron--open]="linkedPanelOpen">
+                expand_more
+            </mat-icon>
+        </button>
+
+        <div class="linked-panel__body" *ngIf="linkedPanelOpen">
+            <div class="linked-item" *ngFor="let s of proposalServices">
+                <div class="linked-item__details">
+                    <div class="linked-item__row">
+                        <span class="service-number">{{ s.serviceNumber }}</span>
+                        <span class="service-name">{{ s.service?.name }}</span>
+                    </div>
+                    <div class="linked-item__meta">
+                        <span class="linked-item__meta-item">
+                            <mat-icon>business</mat-icon> {{ s.company?.name }}
+                        </span>
+                        <span class="linked-item__meta-item">
+                            <mat-icon>person</mat-icon> {{ s.employee?.firstName }} {{ s.employee?.lastName }}
+                        </span>
+                        <span class="linked-item__meta-item">
+                            <mat-icon>event</mat-icon>
+                            {{ s.fromDate ? (s.fromDate | date: 'dd/MM/yyyy') : '—' }} – {{ s.toDate ? (s.toDate | date:
+                            'dd/MM/yyyy') : '—' }}
+                        </span>
+                        <span class="status-chip" [class.status-chip--todo]="s.status?.type === 'TODO'"
+                            [class.status-chip--inprogress]="s.status?.type === 'INPROGRESS'"
+                            [class.status-chip--completed]="s.status?.type === 'COMPLETED'">
+                            {{ getStatusLabel(s.status?.type) }}
+                        </span>
+                    </div>
+                </div>
+                <button mat-icon-button class="unlink-btn" (click)="deleteService($event, s)"
+                    [attr.aria-label]="'Unlink ' + s.service?.name" matTooltip="Unlink this service">
+                    <mat-icon>link_off</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Lead not converted — nothing to upload or assign until it is ── -->
+    <div class="lead-blocked" *ngIf="!getCompanyId()">
+        <mat-icon class="lead-blocked__icon">business_center</mat-icon>
+        <p class="lead-blocked__title">Convert the lead first</p>
+        <p class="lead-blocked__text">
+            This proposal is still linked to a lead, not a company. Convert the lead and add a service to it before
+            you can {{ isProforma ? 'assign a service' : 'upload a signed proposal' }}.
+        </p>
+        <a *ngIf="proposal?.lead?.id" mat-button color="primary" [href]="'#/marketing/leads/' + proposal?.lead?.id"
+            target="_blank" rel="noopener noreferrer" class="lead-blocked__action">
+            Go to lead <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+    </div>
+
+    <!-- ── Stepper indicator ───────────────────────────────────────── -->
+    <div class="stepper" role="list" *ngIf="getCompanyId()">
+
+        <!-- Non-Proforma: Step 1 = Upload -->
+        <ng-container *ngIf="!isProforma">
+            <div class="step" [class.step--active]="currentStep === 1" [class.step--done]="currentStep > 1"
+                role="listitem">
+                <div class="step__circle">
+                    <mat-icon *ngIf="currentStep > 1" class="step__check">check</mat-icon>
+                    <span *ngIf="currentStep <= 1">1</span>
+                </div>
+                <span class="step__label">Upload file</span>
+            </div>
+            <div class="step__line" [class.step__line--done]="currentStep > 1"></div>
+        </ng-container>
+
+        <!-- Step: Select services (step 2 for non-Proforma, step 1 for Proforma) -->
+        <div class="step" [class.step--active]="currentStep === serviceStep"
+            [class.step--done]="currentStep > serviceStep" role="listitem">
+            <div class="step__circle">
+                <mat-icon *ngIf="currentStep > serviceStep" class="step__check">check</mat-icon>
+                <span *ngIf="currentStep <= serviceStep">{{ serviceStep }}</span>
+            </div>
+            <span class="step__label">Select services</span>
+        </div>
+        <div class="step__line" [class.step__line--done]="currentStep > serviceStep"></div>
+
+        <!-- Step: Confirm (last step) -->
+        <div class="step" [class.step--active]="currentStep === confirmStep" role="listitem">
+            <div class="step__circle">
+                <span>{{ confirmStep }}</span>
+            </div>
+            <span class="step__label">Confirm</span>
+        </div>
+
+    </div>
+
+    <!-- ── Step body ───────────────────────────────────────────────── -->
+    <div class="modal-body" *ngIf="getCompanyId()">
+
+        <!-- ════════════════════════════════════════════════════════════
+         STEP 1 — File upload (non-Proforma only)
+    ═════════════════════════════════════════════════════════════ -->
+        <div *ngIf="currentStep === 1 && !isProforma" class="step-panel">
+
+            <!-- Existing signed file banner -->
+            <div class="existing-file-banner" *ngIf="hasFileUploaded && !selectedFile">
+                <mat-icon class="banner-icon banner-icon--success">check_circle</mat-icon>
+                <div class="banner-text">
+                    <span class="banner-title">Signed proposal already uploaded</span>
+                    <span class="banner-sub">You can replace it by uploading a new file, or continue to assign
+                        services.</span>
+                </div>
+                <button mat-button color="primary" (click)="downloadFileFromURL()" class="banner-action">
+                    <mat-icon>download</mat-icon> View
+                </button>
+            </div>
+
+            <!-- Drop zone -->
+            <div class="drop-zone" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.drop-zone--dragging]="isDragging"
+                [class.drop-zone--has-file]="!!selectedFile" role="button" tabindex="0"
+                aria-label="Upload signed proposal file">
+
+                <ng-container *ngIf="!selectedFile">
+                    <mat-icon class="drop-icon">cloud_upload</mat-icon>
+                    <p class="drop-title">Drag & drop or <span class="drop-link">browse</span></p>
+                    <p class="drop-hint">PDF, DOC, XLS, PPT supported</p>
+                </ng-container>
+
+                <ng-container *ngIf="selectedFile">
+                    <mat-icon class="drop-icon drop-icon--ready">insert_drive_file</mat-icon>
+                    <p class="drop-title">{{ selectedFile.name }}</p>
+                    <p class="drop-hint">{{ getFileSize() }} · Click to replace</p>
+                </ng-container>
+
+                <input type="file" hidden (change)="onFileChange($event)" #fileInput
+                    accept=".pdf,.xls,.xlsx,.doc,.docx,.pptx,.ppt" />
+            </div>
+
+            <!-- Selected file pill -->
+            <div class="file-pill" *ngIf="selectedFile">
+                <span class="file-pill__type">{{ getFileType() }}</span>
+                <span class="file-pill__name">{{ selectedFile.name }}</span>
+                <span class="file-pill__size">{{ getFileSize() }}</span>
+                <button class="file-pill__remove" (click)="removeFile()" aria-label="Remove selected file">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+
+            <div class="step-footer">
+                <span class="step-hint" *ngIf="!canProceedStep1">Upload a file or continue if one was already
+                    uploaded.</span>
+                <div class="step-actions">
+                    <button mat-button (click)="onCancel()">Cancel</button>
+                    <button mat-raised-button color="primary" [disabled]="!canProceedStep1" (click)="nextStep()">
+                        Continue <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════
+         STEP 1 (Proforma) / STEP 2 (others) — Select services
+    ═════════════════════════════════════════════════════════════ -->
+        <div *ngIf="currentStep === serviceStep" class="step-panel">
+
+            <!-- Proforma info banner -->
+            <div class="info-banner" *ngIf="isProforma">
+                <mat-icon class="banner-icon banner-icon--info">info_outline</mat-icon>
+                <span>Proforma proposals don't require a signed file — assign services directly.</span>
+            </div>
+
+            <div class="active-filters" *ngIf="hasActiveFilters">
+                <mat-chip-set aria-label="Applied filters">
+                    <mat-chip *ngFor="let c of selectedCompanies" (removed)="removeCompany(c)">
+                        <mat-icon matChipAvatar>business</mat-icon>
+                        {{ c.name }}
+                        <button matChipRemove [attr.aria-label]="'Remove ' + c.name">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip>
+
+                    <mat-chip *ngFor="let s of selectedStatuses" (removed)="removeStatus(s)">
+                        {{ s.name }}
+                        <button matChipRemove [attr.aria-label]="'Remove ' + s.name">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip>
+
+                    <mat-chip *ngFor="let cat of selectedCategories" (removed)="removeCategory(cat)">
+                        <mat-icon matChipAvatar>label</mat-icon>
+                        {{ cat.name }}
+                        <button matChipRemove [attr.aria-label]="'Remove ' + cat.name">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip>
+
+                    <mat-chip *ngIf="activeDateRangeLabel" (removed)="clearDateRange()">
+                        <mat-icon matChipAvatar>event</mat-icon>
+                        {{ activeDateRangeLabel }}
+                        <button matChipRemove aria-label="Clear date range">
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    </mat-chip>
+                </mat-chip-set>
+
+                <button mat-button class="active-filters__clear" (click)="clearFilter()">
+                    Clear all
+                </button>
+            </div>
+            <!-- Filter toggle -->
+            <div class="filter-bar">
+                <span class="filter-bar__count">
+                    <ng-container *ngIf="!isLoading">{{ pagination.totalRecords }} service{{ pagination.totalRecords !==
+                        1 ? 's' : '' }}</ng-container>
+                </span>
+                <button mat-button (click)="toggleTaskPanel()" class="filter-toggle-btn">
+                    <mat-icon>tune</mat-icon>
+                    {{ filterPanelOpen ? 'Hide filters' : 'Filter' }}
+                </button>
+            </div>
+
+            <!-- Active filters summary -->
+
+            <!-- Filter panel -->
+            <mat-expansion-panel [expanded]="filterPanelOpen" class="filter-panel">
+                <div class="filter-panel__inner">
+                    <form [formGroup]="filterForm">
+                        <div class="filter-grid">
+                            <!-- Deadline range -->
+                            <mat-form-field appearance="outline" class="filter-field filter-field--date">
+                                <mat-label>Deadline from</mat-label>
+                                <input formControlName="startDate" matInput [matDatepicker]="startDateInput"
+                                    (dateChange)="compareStartAndEndDates()" />
+                                <mat-datepicker-toggle matSuffix [for]="startDateInput"></mat-datepicker-toggle>
+                                <mat-datepicker #startDateInput></mat-datepicker>
+                                <mat-error *ngIf="filterForm.get('startDate')?.hasError('dateInvalid')">
+                                    Must be before end date
+                                </mat-error>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="outline" class="filter-field filter-field--date">
+                                <mat-label>Deadline to</mat-label>
+                                <input formControlName="endDate" matInput [matDatepicker]="endDateInput"
+                                    (dateChange)="compareStartAndEndDates()" />
+                                <mat-datepicker-toggle matSuffix [for]="endDateInput"></mat-datepicker-toggle>
+                                <mat-datepicker #endDateInput></mat-datepicker>
+                                <mat-error *ngIf="filterForm.get('endDate')?.hasError('dateInvalid')">
+                                    Must be after start date
+                                </mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <!-- Statuses -->
+                        <mat-form-field appearance="outline" class="filter-field filter-field--full">
+                            <mat-label>Statuses</mat-label>
+                            <mat-chip-grid #statusChipList>
+                                @for (status of selectedStatuses; track status) {
+                                <mat-chip-row [removable]="true" (removed)="removeStatus(status)">
+                                    {{ status.name }}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                </mat-chip-row>
+                                }
+                                <input #statusInput placeholder="Add status…" [matAutocomplete]="statusAuto"
+                                    [formControl]="statusInputControl" [matChipInputFor]="statusChipList"
+                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                            </mat-chip-grid>
+                            <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                                hideSingleSelectionIndicator>
+                                <mat-option *ngFor="let status of filteredStatuses | async" [value]="status">
+                                    {{ status.name }}
+                                    <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                        style="margin-left: auto;">check</mat-icon>
+                                </mat-option>
+                            </mat-autocomplete>
+                        </mat-form-field>
+
+                        <!-- Categories -->
+                        <mat-form-field appearance="outline" class="filter-field filter-field--full">
+                            <mat-label>Categories</mat-label>
+                            <mat-chip-grid #categoryChipList>
+                                @for (category of selectedCategories; track category) {
+                                <mat-chip-row [removable]="true" (removed)="removeCategory(category)">
+                                    {{ category.name }}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                </mat-chip-row>
+                                }
+                                <input #categoryInput placeholder="Add category…" [matAutocomplete]="categoryAuto"
+                                    [formControl]="categoryInputControl" [matChipInputFor]="categoryChipList"
+                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                            </mat-chip-grid>
+                            <mat-autocomplete #categoryAuto="matAutocomplete" (optionSelected)="selectCategory($event)"
+                                hideSingleSelectionIndicator>
+                                <mat-option *ngFor="let category of filteredCategories | async" [value]="category">
+                                    {{ category.name }}
+                                    <mat-icon *ngIf="selectedCategories.includes(category)" color="primary"
+                                        style="margin-left: auto;">check</mat-icon>
+                                </mat-option>
+                            </mat-autocomplete>
+                        </mat-form-field>
+
+                        <!-- Companies -->
+                        <mat-form-field appearance="outline" class="filter-field filter-field--full">
+                            <mat-label>Companies</mat-label>
+                            <mat-chip-grid #companyChipList>
+                                @for (company of selectedCompanies; track company) {
+                                <mat-chip-row [removable]="true" (removed)="removeCompany(company)">
+                                    {{ company.name }}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                </mat-chip-row>
+                                }
+                                <input #companyInput placeholder="Add company…" [matAutocomplete]="companyAuto"
+                                    [formControl]="companyInputControl" [matChipInputFor]="companyChipList"
+                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                            </mat-chip-grid>
+                            <mat-autocomplete #companyAuto="matAutocomplete" (optionSelected)="selectCompany($event)"
+                                hideSingleSelectionIndicator>
+                                <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                                    {{ company.name }}
+                                </mat-option>
+                            </mat-autocomplete>
+                        </mat-form-field>
+
+                        <div class="filter-actions">
+                            <button mat-button color="primary" (click)="applyFilter()"
+                                [disabled]="filterForm.invalid">Apply</button>
+                            <button mat-button (click)="clearFilter()">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </mat-expansion-panel>
+
+            <!-- Services table with skeleton -->
+            <div class="services-table-wrap">
+
+                <!-- Skeleton rows while loading -->
+                <ng-container *ngIf="isLoading">
+                    <div class="skeleton-row" *ngFor="let i of skeletonRows">
+                        <div class="skeleton skeleton--checkbox"></div>
+                        <div class="skeleton skeleton--text" [style.width]="(50 + i * 10) + '%'"></div>
+                        <div class="skeleton skeleton--text skeleton--text-sm"></div>
+                        <div class="skeleton skeleton--badge"></div>
+                    </div>
+                </ng-container>
+
+                <!-- Actual table -->
+                <ng-container *ngIf="!isLoading">
+                    <table mat-table [dataSource]="services" *ngIf="services.length > 0" class="services-table">
+
+                        <ng-container matColumnDef="select">
+                            <th mat-header-cell *matHeaderCellDef class="col-select">
+                                <mat-checkbox (change)="$event ? selectAll() : null" [checked]="isAllSelected()"
+                                    [indeterminate]="selection.hasValue() && !isAllSelected()" color="primary"
+                                    aria-label="Select all services">
+                                </mat-checkbox>
+                            </th>
+                            <td mat-cell *matCellDef="let service" class="col-select">
+                                <mat-checkbox (click)="$event.stopPropagation()"
+                                    (change)="$event ? selection.toggle(service) : null"
+                                    [checked]="selection.isSelected(service)" color="primary"
+                                    [attr.aria-label]="'Select ' + service.service?.name">
+                                </mat-checkbox>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Service</th>
+                            <td mat-cell *matCellDef="let service">
+                                <span class="service-number">{{ service.serviceNumber }}</span>
+                                <span class="service-name">{{ service.service?.name }}</span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="client">
+                            <th mat-header-cell *matHeaderCellDef>Client</th>
+                            <td mat-cell *matCellDef="let service">{{ service.company?.name }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="employee">
+                            <th mat-header-cell *matHeaderCellDef>Employee</th>
+                            <td mat-cell *matCellDef="let service">
+                                {{ service.employee?.firstName }} {{ service.employee?.lastName }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fromDate">
+                            <th mat-header-cell *matHeaderCellDef>From</th>
+                            <td mat-cell *matCellDef="let service">
+                                {{ service.fromDate ? (service.fromDate | date: 'dd/MM/yyyy') : '—' }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="toDate">
+                            <th mat-header-cell *matHeaderCellDef>To</th>
+                            <td mat-cell *matCellDef="let service">
+                                {{ service.toDate ? (service.toDate | date: 'dd/MM/yyyy') : '—' }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>Status</th>
+                            <td mat-cell *matCellDef="let service">
+                                <span class="status-chip" [class.status-chip--todo]="service.status?.type === 'TODO'"
+                                    [class.status-chip--inprogress]="service.status?.type === 'INPROGRESS'"
+                                    [class.status-chip--completed]="service.status?.type === 'COMPLETED'"
+                                    [class.status-chip--overdue]="getStatusOrDateColor(service.status?.type, service.endDate) === 'red'">
+                                    {{ getStatusLabel(service.status?.type) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="selection.toggle(row)"
+                            class="service-row" [class.service-row--selected]="selection.isSelected(row)">
+                        </tr>
+                    </table>
+
+                    <!-- Empty state -->
+                    <div class="empty-state" *ngIf="services.length === 0">
+                        <mat-icon class="empty-state__icon">inbox</mat-icon>
+                        <p class="empty-state__title">No services available</p>
+                        <p class="empty-state__sub" *ngIf="getCompanyId()">
+                            Try adjusting your filters to see the missing services<ng-container *ngIf="getCompanyId()">,
+                                or if it doesn't exist
+                                <a [href]="'#/companies/' + getCompanyId()" target="_blank" rel="noopener noreferrer"
+                                    class="empty-state__link"> add a service</a>.
+                            </ng-container>
+                        </p>
+                        <p class="empty-state__sub" *ngIf="!getCompanyId()">
+                            Lead is not converted yet!
+                        </p>
+                    </div>
+                </ng-container>
+
+                <!-- Paginator -->
+                @if((pagination.totalRecords || 5) > 5) {
+                <div class="paginator-row">
+                    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+                        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" (page)="onPageChange($event)"
+                        aria-label="Services pagination">
+                    </mat-paginator>
+                </div>
+                }
+            </div>
+
+            <!-- Selection summary -->
+            <div class="selection-summary" *ngIf="selection.selected.length > 0">
+                <mat-icon>check_circle</mat-icon>
+                {{ selection.selected.length }} service{{ selection.selected.length !== 1 ? 's' : '' }} selected
+            </div>
+
+            <div class="step-footer">
+                <div class="step-actions">
+                    <button mat-button (click)="prevStep()" *ngIf="!isProforma">
+                        <mat-icon>arrow_back</mat-icon> Back
+                    </button>
+                    <button mat-button (click)="onCancel()" *ngIf="isProforma">Cancel</button>
+                    <button mat-raised-button color="primary" [disabled]="!canProceedStep2" (click)="nextStep()">
+                        Review <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════
+         STEP 3 (others) / STEP 2 (Proforma) — Confirm
+    ═════════════════════════════════════════════════════════════ -->
+        <div *ngIf="currentStep === confirmStep" class="step-panel">
+
+            <p class="confirm-intro">Review your selections before submitting.</p>
+
+            <!-- File summary (non-Proforma) -->
+            <div class="confirm-section" *ngIf="!isProforma">
+                <p class="confirm-section__label">
+                    <mat-icon>description</mat-icon> File
+                </p>
+                <div class="confirm-item">
+                    <span class="confirm-item__main">
+                        {{ selectedFile ? selectedFile.name : 'Previously uploaded signed proposal' }}
+                    </span>
+                    <span class="confirm-item__meta" *ngIf="selectedFile">{{ getFileSize() }}</span>
+                </div>
+            </div>
+
+
+            <div class="confirm-section">
+                <p class="confirm-section__label">
+                    <mat-icon>link</mat-icon>
+                    Services to link ({{ selection.selected.length }})
+                </p>
+                <div class="confirm-item" *ngFor="let s of selection.selected">
+                    <div class="confirm-item__details">
+                        <div class="confirm-item__row">
+                            <span class="service-number">{{ s.serviceNumber }}</span>
+                            <span class="service-name">{{ s.service?.name }}</span>
+                        </div>
+                        <div class="confirm-item__meta">
+                            <span class="confirm-item__meta-item">
+                                <mat-icon>business</mat-icon> {{ s.company?.name }}
+                            </span>
+                            <span class="confirm-item__meta-item">
+                                <mat-icon>person</mat-icon> {{ s.employee?.firstName }} {{ s.employee?.lastName }}
+                            </span>
+                            <span class="confirm-item__meta-item">
+                                <mat-icon>event</mat-icon>
+                                {{ s.fromDate ? (s.fromDate | date: 'dd/MM/yyyy') : '—' }} – {{ s.toDate ? (s.toDate |
+                                date: 'dd/MM/yyyy') : '—' }}
+                            </span>
+                            <span class="status-chip" [class.status-chip--todo]="s.status?.type === 'TODO'"
+                                [class.status-chip--inprogress]="s.status?.type === 'INPROGRESS'"
+                                [class.status-chip--completed]="s.status?.type === 'COMPLETED'">
+                                {{ getStatusLabel(s.status?.type) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload progress -->
+            <div class="upload-progress" *ngIf="uploadProgress > 0 && !isProcessing && !isProforma">
+                <div class="upload-progress__bar" [style.width.%]="uploadProgress"></div>
+                <span class="upload-progress__label">{{ uploadProgress }}% uploaded</span>
+            </div>
+
+            <div class="step-footer">
+                <div class="step-actions">
+                    <button mat-button (click)="prevStep()">
+                        <mat-icon>arrow_back</mat-icon> Back
+                    </button>
+                    <button mat-raised-button color="primary" (click)="onUpload()" [disabled]="isProcessing">
+                        <mat-icon>{{ isProforma ? 'link' : 'upload' }}</mat-icon>
+                        {{ isProforma ? 'Assign service' : 'Upload & assign' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

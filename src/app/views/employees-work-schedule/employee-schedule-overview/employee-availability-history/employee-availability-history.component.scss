@@ -1,0 +1,252 @@
+.header-container {
+  margin-bottom: 20px;
+}
+
+.filters-bar {
+  // background: #f8fafc;
+  // padding: 14px 16px; // was padding-top: 20px only (that space was for the old form-field); now even for the pill selects
+  // border-radius: 12px;
+  margin-bottom: 24px;
+  // border: 1px solid #e2e8f0;
+  width: 100%;
+}
+
+.filter-form {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+// ── Pill-shaped select (region + date) ───────────────────────────
+.select-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+  padding: 0 14px;
+  height: 44px;
+  background: #fff;
+  border: 1px solid #e2e4ec;
+  border-radius: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  mat-icon {
+    color: #9a9aab;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  mat-select {
+    flex: 1;
+    width: 100%;
+    font-size: 13px;
+    color: #33344a;
+
+    ::ng-deep .mat-mdc-select-trigger {
+      height: 44px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    ::ng-deep .mat-mdc-select-value {
+      width: 100%;
+    }
+
+    ::ng-deep .mat-mdc-select-placeholder {
+      color: #b0b1c0;
+    }
+
+    ::ng-deep .mat-mdc-select-arrow-wrapper {
+      transform: none;
+    }
+  }
+
+  &:focus-within {
+    border-color: #001c4c;
+    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+  }
+}
+
+// Date box: clicking anywhere opens the picker
+.date-box {
+  cursor: pointer;
+}
+
+.date-input {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #33344a;
+  cursor: pointer;
+
+  &::placeholder {
+    color: #b0b1c0;
+  }
+}
+
+// ── Dropdown panel ───────────────────────────────────────────────
+::ng-deep .pill-select-panel {
+  border-radius: 8px;
+
+  .mat-pseudo-checkbox {
+    color: #001c4c !important;
+
+    &::after {
+      color: #001c4c !important;
+    }
+  }
+
+  .mdc-list-item--selected .mdc-list-item__primary-text,
+  .mat-mdc-option.mdc-list-item--selected {
+    color: #001c4c;
+  }
+}
+
+.history-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.employee-history-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.employee-history-card:hover {
+  transform: translateY(-2px);
+}
+
+.card-header {
+  padding: 12px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.employee-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #1e2937;
+  margin: 0;
+}
+
+.total-time {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Logs List */
+.logs-list {
+  padding: 8px 0;
+}
+
+.log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.time-range {
+  display: flex;
+  gap: 30px;
+}
+
+.from, .to {
+  font-size: 14px;
+  color: #475569;
+}
+
+.duration-badge {
+  background: #ecfdf5;
+  color: #10b981;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  color: #757575;
+  padding: 80px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #9e9e9e;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .filter-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-box {
+    max-width: none;
+  }
+
+  .time-range {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.progress-overlay {
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+}
+
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1050;
+  max-width: 80%;
+}

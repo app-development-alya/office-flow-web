@@ -1,0 +1,47 @@
+
+
+.centered-container {
+  width: 100%;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.close-button {
+    position: absolute; /* Absolute positioning for the close button */
+    top: 16px; /* Distance from the top */
+    right: 16px; /* Distance from the right */
+    z-index: 1; /* Ensure it appears above other content */
+  }
+  mat-dialog-actions {
+    justify-content: left;
+  }
+  
+  .progress-overlay {
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+  }
+
+  .alert-bottom-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050; /* Ensure it appears above other elements */
+    max-width: 80%;
+  }
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.button-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  margin: 8px 0 20px 0;
+}

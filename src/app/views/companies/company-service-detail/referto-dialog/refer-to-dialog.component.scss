@@ -1,0 +1,183 @@
+ 
+.centered-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Center vertically */
+  align-items: center; /* Center horizontally */
+  text-align: center;
+  padding: 20px; /* Center text inside the container */  
+}
+
+  mat-card-content {
+    padding: 16px; /* Adjust padding as needed */
+  }
+  
+  /* Style for the form labels and inputs */
+  mat-form-field {
+    width: 100%; /* Ensure form fields take full width of the card */
+  }
+  
+  
+  button.mat-raised-button {
+    width: 100%; /* Button takes full width */
+  }
+  
+  .spinner-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .d-grid {
+    display: grid;
+  }
+  
+  .position-relative {
+    position: relative;
+  }
+
+
+.referral-section {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.referral-section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #8a8a99;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+}
+
+.referral-section-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #001c4c;
+}
+
+.referral-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.referral-question-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f7f8fa;
+  border: 1px solid #eceef1;
+  text-align: left;
+}
+
+.referral-question-text {
+  font-size: 13px;
+  color: #33344a;
+  font-weight: 500;
+  flex: 1;
+}
+
+.referral-toggle-group {
+  flex-shrink: 0;
+  border-radius: 20px;
+  overflow: hidden;
+
+  ::ng-deep .mat-button-toggle {
+    font-size: 12px;
+    line-height: 30px;
+  }
+
+  ::ng-deep .mat-button-toggle-label-content {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 12px;
+    line-height: 30px;
+  }
+
+  ::ng-deep .mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  // Yes — 1st toggle
+  ::ng-deep .mat-button-toggle:nth-child(1).mat-button-toggle-checked {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  // No — 2nd toggle
+  ::ng-deep .mat-button-toggle:nth-child(2).mat-button-toggle-checked {
+    background: #fdecea;
+    color: #e53935;
+  }
+
+  // N/A — 3rd toggle
+  ::ng-deep .mat-button-toggle:nth-child(3).mat-button-toggle-checked {
+    background: #eceef1;
+    color: #8a8a99;
+  }
+}
+
+@media (max-width: 480px) {
+  .referral-question-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .referral-toggle-group {
+    align-self: stretch;
+
+    ::ng-deep .mat-button-toggle {
+      flex: 1;
+    }
+
+    ::ng-deep .mat-button-toggle-label-content {
+      justify-content: center;
+    }
+  }
+}
+
+.referral-other-input {
+  flex: 1;
+  font-size: 13px;
+  color: #33344a;
+  border: 1px solid #d5d8dd;
+  border-radius: 6px;
+  padding: 6px 10px;
+  outline: none;
+  background: #fff;
+
+  &:focus {
+    border-color: #001c4c;
+  }
+}
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+  // background-color: #001c4c; 
+  // color: white;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}

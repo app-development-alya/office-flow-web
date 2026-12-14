@@ -1,0 +1,58 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container" style="padding: 8px; margin: 16px; z-index: 100001 !important;">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h2 mat-dialog-title>Schedules</h2>
+    <form [formGroup]="filterForm">
+        <div>
+            <div style="width: 100%; display: flex; gap: 8px;">
+                <mat-form-field appearance="fill" style="flex: 1; width: 50%;">
+                    <mat-label style="font-size: 13px;">From Date</mat-label>
+                    <input formControlName="fromDate" matInput [matDatepicker]="fromDate" style="font-size: 13px;"
+                        placeholder="dd/mm/yyy" />
+                    <mat-datepicker-toggle matSuffix [for]="fromDate"></mat-datepicker-toggle>
+                    <mat-datepicker #fromDate></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="flex: 1; width: 50%;">
+                    <mat-label style="font-size: 13px;">To Date</mat-label>
+                    <input formControlName="toDate" matInput [matDatepicker]="toDate" style="font-size: 13px;"
+                        placeholder="dd/mm/yyy" />
+                    <mat-datepicker-toggle matSuffix [for]="toDate"></mat-datepicker-toggle>
+                    <mat-datepicker #toDate></mat-datepicker>
+                </mat-form-field>
+            </div>
+            <mat-form-field appearance="fill" style="width: 100%;" *ngIf="isSuperAdmin()">
+                <mat-label style="font-size: 13px;">Regions</mat-label>
+                <mat-select formControlName="regionInput" name="regionInput" style="font-size: 13px;"
+                    (selectionChange)="onRegionChange()">
+                    <mat-option value="all" style="font-size: 13px;">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region" style="font-size: 13px;">
+                        {{ region.name }}
+                    </mat-option>
+
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Employee</mat-label>
+                <mat-select formControlName="employee" name="employeeInput" style="font-size: 13px;">
+                    <mat-option [value]="{ id: 'all', firstName: 'All', lastName: 'Employees' }"
+                        style="font-size: 13px;">
+                        All Employees
+                    </mat-option>
+                    <mat-option *ngFor="let employee of employees" [value]="employee" style="font-size: 13px;">
+                        {{ employee.firstName }} {{ employee.lastName }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+            <button mat-raised-button color="primary" style="margin-left: auto; font-size: x-small;"
+                (click)="getSchedules()" [disabled]="filterForm.invalid">
+                EXPORT
+            </button>
+        </div>
+    </form>
+</div>

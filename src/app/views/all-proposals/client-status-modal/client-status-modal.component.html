@@ -1,0 +1,41 @@
+<div style="padding: 16px; min-width: 300px;">
+    <h1 mat-dialog-title style="font-size: 16px; margin-bottom: 16px;">
+        {{ data.title }}
+    </h1>
+
+    <div mat-dialog-content>
+        <form [formGroup]="inputForm" novalidate>
+
+            <!-- Client Status -->
+            <mat-form-field appearance="fill" style="margin-top: 16px; width: 100%;">
+                <mat-label style="font-size: 13px;">Client Status</mat-label>
+                <mat-select formControlName="clientStatus" style="font-size: 13px;"
+                    (selectionChange)="onStatusChange()">
+                    <mat-option [value]="0">Waiting</mat-option>
+                    <mat-option [value]="1">Approved</mat-option>
+                    <mat-option [value]="4">Conditionally Approved</mat-option>
+                    <mat-option [value]="2">On Hold</mat-option>
+                    <mat-option [value]="3">Cancelled</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Remarks Textarea - Shown only when Cancelled -->
+            <mat-form-field *ngIf="showRemarks" appearance="fill" style="width: 100%; margin-top: 8px;">
+                <mat-label style="font-size: 13px;">Remarks</mat-label>
+                <textarea matInput formControlName="clientRemarks" rows="4" style="font-size: 13px;"
+                    placeholder="Enter remarks..."></textarea>
+            </mat-form-field>
+
+        </form>
+    </div>
+
+    <div mat-dialog-actions class="dialog-actions">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">
+            {{ cancelButtonTitle.toUpperCase() }}
+        </button>
+        <button mat-raised-button color="primary" (click)="onConfirm()" style="font-size: x-small;"
+            [disabled]="inputForm.invalid">
+            {{ confirmButtonTitle.toUpperCase() }}
+        </button>
+    </div>
+</div>

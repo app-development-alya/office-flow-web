@@ -1,0 +1,37 @@
+<div class="centered-container">
+    <h2 mat-dialog-title>Edit Company Region</h2>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="companyForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Regions</mat-label>
+                <mat-chip-grid #chipList aria-label="Region selection" style="font-size: 13px;">
+
+                    @for (region of selectedRegions; track region) {
+                    <mat-chip-row [removable]="true" (removed)="removeRegion(region)" style="font-size: 13px;">
+                        {{ region.name }}
+                        <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip-row>
+                    }
+                    <input #regionInput placeholder="Search region..." [matAutocomplete]="auto"
+                        [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                        style="font-size: 13px;" />
+                </mat-chip-grid>
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+                    <mat-option *ngFor="let region of filteredRegions | async" [value]="region"
+                        style="font-size: 13px;">
+                        <div style="display: flex; gap: 20px; width: 100%;" style="font-size: 13px;">
+                            <span style="flex: 1;" style="font-size: 13px;">{{ region.name }}</span>
+                            <mat-icon *ngIf="selectedRegions.includes(region)" color="primary"
+                                style="margin-left: auto;">check</mat-icon>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

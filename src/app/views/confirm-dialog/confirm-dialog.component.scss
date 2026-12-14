@@ -1,0 +1,11 @@
+.dialog-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.dialog-actions button {
+    margin: 0 8px; /* Optional: space between buttons */
+}
+

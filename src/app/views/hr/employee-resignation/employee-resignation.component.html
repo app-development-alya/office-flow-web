@@ -1,0 +1,172 @@
+<div *ngIf="isLoading || isDownloding" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+</div>
+
+<div class="header-container">
+    <div class="breadcrumb-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true">RESIGNATION REQUEST</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+</div>
+
+<div class="content-container">
+    <!-- View mode -->
+    <div *ngIf="!isLoading && resignation && !isEditing" class="resignation-card">
+        <div class="card-header">
+            <h2 class="card-title">Resignation Details</h2>
+            <div class="status-badge" [ngClass]="'status-' + resignation.status">
+                {{ resignation.status | uppercase }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-content">
+                        <span class="detail-label">Resignation Date</span>
+                        <span class="detail-value">{{ resignation.resignationDate | date:'mediumDate' }}</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-content">
+                        <span class="detail-label">Last Working Date</span>
+                        <span class="detail-value">{{ resignation.lastWorkingDate | date:'mediumDate' }}</span>
+                    </div>
+                </div>
+
+                <div class="detail-item full-width">
+                    <div class="detail-content">
+                        <span class="detail-label">Reason</span>
+                        <p class="detail-value reason-text">{{ resignation.reason }}</p>
+                    </div>
+                </div>
+
+                <div class="detail-item full-width">
+                    <div class="detail-content">
+                        <span class="detail-label">Notes</span>
+                        <p class="detail-value reason-text">{{ resignation.notes }}</p>
+                    </div>
+                </div>
+
+                <div class="detail-item full-width">
+                    <button mat-stroked-button color="primary" type="button" (click)="downloadFile()">
+                        <mat-icon>download</mat-icon> Document
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button *ngIf="resignation.status !== 'approved'" mat-raised-button color="primary" (click)="startEditing()"
+                class="action-button">
+                <mat-icon>edit</mat-icon> Edit Request
+            </button>
+            <button *ngIf="resignation.status !== 'approved'" mat-raised-button color="warn" (click)="deleteRequest()"
+                class="action-button">
+                <mat-icon>delete</mat-icon> Cancel Request
+            </button>
+        </div>
+    </div>
+
+    <!-- Form (create or edit) -->
+    <div *ngIf="!isLoading && (!resignation || isEditing)" class="resignation-form">
+        <h2>{{ resignation ? 'Edit Resignation' : 'Request Resignation' }}</h2>
+
+        <form [formGroup]="requestForm">
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Resignation Date</mat-label>
+                    <input matInput [matDatepicker]="resignPicker" formControlName="resignationDate"
+                        (dateChange)="compareFromAndToDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="resignPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #resignPicker></mat-datepicker>
+                    <mat-error *ngIf="requestForm.get('resignationDate')?.hasError('required')">
+                        Resignation date is required
+                    </mat-error>
+                    <mat-error *ngIf="requestForm.get('resignationDate')?.hasError('dateInvalid')"
+                        style="font-size: 13px;">
+                        Resignation date must be before last working date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Last Working Date</mat-label>
+                    <input matInput [matDatepicker]="lastPicker" formControlName="lastWorkingDate"
+                        (dateChange)="compareFromAndToDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="lastPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #lastPicker></mat-datepicker>
+                    <mat-error *ngIf="requestForm.get('lastWorkingDate')?.hasError('required')">
+                        Last working date is required
+                    </mat-error>
+                    <mat-error *ngIf="requestForm.get('lastWorkingDate')?.hasError('dateInvalid')"
+                        style="font-size: 13px;">
+                        Last working date must be after resignation date
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Reason for Resignation</mat-label>
+                <textarea matInput rows="2" formControlName="reason"
+                    placeholder="Please provide your reason for resignation"></textarea>
+                <mat-error *ngIf="requestForm.get('reason')?.hasError('required')">
+                    Reason is required
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Notes</mat-label>
+                <textarea matInput rows="12" formControlName="notes" placeholder="Notes for resignation"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <input matInput type="file" formControlName="document" (change)="onFileSelect($event)"
+                    accept=".pdf,.jpg,.jpeg,.png" hidden #fileInput>
+
+                <div class="file-upload-container" [class.has-file]="requestForm.get('document')?.value"
+                    [class.invalid]="requestForm.get('document')?.invalid">
+                    <button mat-stroked-button type="button" (click)="fileInput.click()" class="upload-button">
+                        <mat-icon>cloud_upload</mat-icon>
+                        <span>Choose File</span>
+                    </button>
+
+                    <div class="file-info">
+                        <span class="file-name">
+                            {{ selectedFile?.name || 'No file selected' }}
+                        </span>
+                        <mat-icon class="status-icon" *ngIf="requestForm.get('document')?.value">
+                            {{ requestForm.get('document')?.invalid ? 'error' : 'check_circle' }}
+                        </mat-icon>
+                    </div>
+                </div>
+                <mat-error *ngIf="requestForm.get('document')?.hasError('fileSize')">
+                    File size must be less than 5MB
+                </mat-error>
+            </mat-form-field>
+
+            <div class="form-footer">
+                @if (uploadProgress) {
+                <div class="progress-container">
+                    <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+                    <span>{{ uploadProgress }}% Uploaded</span>
+                </div>
+                }
+            </div>
+            <div class="form-actions">
+                <button mat-stroked-button *ngIf="isEditing" type="button" (click)="cancelEditing()">
+                    Cancel
+                </button>
+                <button mat-raised-button color="primary" (click)="submitRequest()"
+                    [disabled]="requestForm.invalid || (!selectedFile && !isEditing)">
+                    {{ resignation ? 'Update' : 'Submit' }} Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage" type="info" (closed)="alertMessage = null" class="custom-alert">
+    <mat-icon>info</mat-icon> {{ alertMessage }}
+</ngb-alert>

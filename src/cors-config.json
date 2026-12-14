@@ -1,0 +1,9 @@
+[
+    {
+      "origin": ["https://alya-admin-panel.de.r.appspot.com", "http://localhost:4200"],
+      "method": ["GET", "PUT", "POST", "DELETE", "HEAD"],
+      "responseHeader": ["Content-Type", "Content-Disposition"],
+      "maxAgeSeconds": 3600
+    }
+  ]
+  

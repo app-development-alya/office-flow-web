@@ -1,0 +1,32 @@
+<div style="padding: 16px; min-width: 300px;">
+    <h1 mat-dialog-title style="font-size: 16px; margin-bottom: 16px;">
+        {{ data.title }}
+    </h1>
+
+    <div mat-dialog-content>
+        <form [formGroup]="inputForm" novalidate>
+            <mat-form-field appearance="fill" style="margin-top: 16px; width: 100%;">
+                <mat-label style="font-size: 13px;">Status</mat-label>
+                <mat-select formControlName="status" style="font-size: 13px;" (selectionChange)="onStatusChange()">
+                    <mat-option [value]="0">In Review</mat-option>
+                    <mat-option [value]="1">Approved</mat-option>
+                    <mat-option [value]="2">Changes requested</mat-option>
+                    <mat-option [value]="3">Cancelled</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Remarks</mat-label>
+                <textarea matInput formControlName="remarks" placeholder="Remarks" style="font-size: 13px;"></textarea>
+            </mat-form-field>
+        </form>
+    </div>
+
+    <div mat-dialog-actions class="dialog-actions">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">
+            {{ cancelButtonTitle.toUpperCase() }}
+        </button>
+        <button mat-raised-button color="primary" (click)="onConfirm()" style="font-size: x-small;">
+            {{ confirmButtonTitle.toUpperCase() }}
+        </button>
+    </div>
+</div>

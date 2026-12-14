@@ -1,0 +1,422 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">PROPOSALS</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="searchViaProposalNumber($event)"
+                placeholder="Search by proposal number, e.g. DXB/2025/123" />
+            <button *ngIf="searchTerm" mat-button aria-label="Clear search" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+
+        </div>
+        <div class="search-row-actions">
+            <button mat-stroked-button (click)="clearFilter()" [disabled]="isFilterChanged()" class="action-chip">
+                <mat-icon>clear_all</mat-icon> Clear
+            </button>
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ isFilterPanelOpen ? 'close' : 'filter_list' }}</mat-icon>
+                {{ isFilterPanelOpen ? 'Cancel' : 'Filters' }}
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ── Filter panel ── -->
+    <div class="filter-panel" *ngIf="isFilterPanelOpen" @filterSlide>
+        <p class="add-panel-title">Filters</p>
+        <form [formGroup]="filterForm">
+            <div class="filter-grid">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Date from</mat-label>
+                    <input formControlName="fromDate" matInput [matDatepicker]="fromPicker"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #fromPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('fromDate')?.hasError('dateInvalid')">
+                        Must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Date to</mat-label>
+                    <input formControlName="toDate" matInput [matDatepicker]="toPicker"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #toPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('toDate')?.hasError('dateInvalid')">
+                        Must be after start date
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Status -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Status</mat-label>
+                    <mat-chip-grid #statusChipGrid>
+                        @for (s of selectedStatuses; track s) {
+                        <mat-chip-row [removable]="true" (removed)="removeStatus(s)">
+                            {{ s.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #statusInput placeholder="Add status…" [matAutocomplete]="statusAuto"
+                            [formControl]="statusInputControl" [matChipInputFor]="statusChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let s of filteredStatuses | async" [value]="s">
+                            <span>{{ s.name }}</span>
+                            <mat-icon *ngIf="selectedStatuses.includes(s)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Client Status -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Client status</mat-label>
+                    <mat-chip-grid #clientStatusChipGrid>
+                        @for (s of selectedClientStatuses; track s) {
+                        <mat-chip-row [removable]="true" (removed)="removeClientStatus(s)">
+                            {{ s.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #clientStatusInput placeholder="Add client status…" [matAutocomplete]="clientStatusAuto"
+                            [formControl]="clientStatusInputControl" [matChipInputFor]="clientStatusChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #clientStatusAuto="matAutocomplete" (optionSelected)="selectClientStatus($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let s of filteredClientStatuses | async" [value]="s">
+                            <span>{{ s.name }}</span>
+                            <mat-icon *ngIf="selectedClientStatuses.includes(s)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Type — full width on its own -->
+                <mat-form-field appearance="outline" class="full-field">
+                    <mat-label>Proposal type</mat-label>
+                    <mat-chip-grid #typeChipGrid>
+                        @for (t of selectedTypes; track t) {
+                        <mat-chip-row [removable]="true" (removed)="removeType(t)">
+                            {{ t }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #typeInput placeholder="Add type…" [matAutocomplete]="typeAuto"
+                            [formControl]="typeInputControl" [matChipInputFor]="typeChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #typeAuto="matAutocomplete" (optionSelected)="selectType($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let t of filteredTypes | async" [value]="t">
+                            <span>{{ t }}</span>
+                            <mat-icon *ngIf="selectedTypes.includes(t)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Company + Lead — each exactly half width -->
+                <mat-form-field appearance="outline" class="half-field">
+                    <mat-label>Companies</mat-label>
+                    <mat-chip-grid #companyChipGrid>
+                        @for (c of selectedCompanies; track c) {
+                        <mat-chip-row [removable]="true" (removed)="removeCompany(c)">
+                            {{ c.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #companyInput placeholder="Search companies…" [matAutocomplete]="companyAuto"
+                            [formControl]="companyInputControl" [matChipInputFor]="companyChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #companyAuto="matAutocomplete" (optionSelected)="selectCompany($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let c of filteredCompanies | async" [value]="c">
+                            <span>{{ c.name }}</span>
+                            <mat-icon *ngIf="selectedCompanies.includes(c)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-field">
+                    <mat-label>Leads</mat-label>
+                    <mat-chip-grid #leadChipGrid>
+                        @for (l of selectedLeads; track l) {
+                        <mat-chip-row [removable]="true" (removed)="removeLead(l)">
+                            {{ l.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #leadInput placeholder="Search leads…" [matAutocomplete]="leadAuto"
+                            [formControl]="leadInputControl" [matChipInputFor]="leadChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #leadAuto="matAutocomplete" (optionSelected)="selectLead($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let l of filteredLeads | async" [value]="l">
+                            <span>{{ l.name }}</span>
+                            <mat-icon *ngIf="selectedLeads.includes(l)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+            </div>
+
+            <div class="filter-footer">
+                <button type="button" mat-button (click)="togglePanel()">Cancel</button>
+                <button type="button" mat-flat-button color="primary" (click)="applyFilter()"
+                    [disabled]="filterForm.invalid" class="action-chip">
+                    <mat-icon>check</mat-icon> Apply filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Applied filter chips ── -->
+    <div class="applied-chips" *ngIf="appliedFilters.length > 0">
+        <ng-container *ngFor="let f of appliedFilters">
+            <span class="applied-chip">
+                <span class="applied-chip-key">{{ f.key }}:</span>
+                <span class="applied-chip-val">{{ f.value.join(', ') }}</span>
+            </span>
+        </ng-container>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <span class="summary-label">{{ proposalLabel }}
+            <mat-icon *ngIf="!isLoading && proposals.length > 0" (click)="getAllProposalAndExport()" color="primary"
+                class="download-icon">download</mat-icon>
+        </span>
+    </div>
+
+    <!-- ── Proposal cards ── -->
+    <div class="proposal-list" *ngIf="proposals.length > 0">
+        <div class="proposal-card" *ngFor="let p of proposals" [ngClass]="getStatusClass(p.status)"
+            [class.card-selected]="selectedProposal?.id === p.id" [class.card-striked]="isRowStriked(p)"
+            (click)="openDetailDrawer($event, p)">
+
+            <!-- Client + proposal number -->
+            <div class="pc-main">
+                <a [href]="p.companyId ? '#/companies/' + p.companyId : '#/marketing/leads/' + p.leadId" target="_blank"
+                    class="client-link" (click)="$event.stopPropagation()">
+                    {{ p.company?.name ?? p.lead?.name ?? '—' }}
+                </a>
+                <div class="pc-num-row">
+                    <span class="proposal-num">{{ p.proposalNumber }}</span>
+                    <span class="type-tag">{{ p.proposalType || 'Auditing' }}</span>
+                </div>
+                <span class="pc-label">{{ p.period }}</span>
+            </div>
+
+            <!-- Date + amount -->
+            <div class="pc-meta">
+                <div class="pc-line">
+                    <span class="pc-label">Date</span>
+                    {{ p.proposalDate ? (p.proposalDate | date:'dd/MM/yyyy') : '—' }}
+                </div>
+                <div class="pc-line pc-amount">
+                    <span class="pc-label">Amount</span>
+                    {{ getProposalAmount(p) | number:'1.2-2' }}
+                </div>
+                <div class="pc-line" *ngIf="p.preparedByFirstName">
+                    <span class="pc-label">By</span>
+                    {{ p.preparedByFirstName }}
+                </div>
+            </div>
+
+            <!-- Status + client status + sent -->
+            <div class="pc-status">
+                <div class="status-group">
+                    <span class="pc-label status-title">Internal status</span>
+                    <button class="status-btn" (click)="editStatus($event, p)" [disabled]="!canUpdateProposalStatus(p)">
+                        <span class="status-badge" [ngClass]="getStatusClass(p.status)">
+                            {{ getProposalStatusText(p.status) }}
+                            <mat-icon *ngIf="canUpdateProposalStatus(p)" class="edit-icon">edit</mat-icon>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="status-group">
+                    <span class="pc-label status-title">Client status</span>
+                    <button class="status-btn" (click)="editClientStatus($event, p)">
+                        <span class="status-badge" [ngClass]="getClientStatusClass(p.clientStatus)">
+                            {{ getClientStatusText(p.clientStatus) }}
+                            <mat-icon class="edit-icon">edit</mat-icon>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="status-group">
+                    <span class="pc-label status-title">Delivery</span>
+                    <span class="sent-indicator" [ngClass]="p.hasProposalSend ? 'sent-yes' : 'sent-no'">
+                        <span class="sent-dot"></span>{{ p.hasProposalSend ? 'Sent' : 'Not sent' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="pc-actions">
+                <button mat-icon-button *ngIf="canEditProposal(p)" (click)="modifyProposal($event, p)"
+                    aria-label="Edit proposal" matTooltip="Edit">
+                    <mat-icon color="primary">edit</mat-icon>
+                </button>
+                <button mat-icon-button *ngIf="isSuperAdmin()" (click)="openConfirmDialog($event, p)"
+                    aria-label="Delete proposal" matTooltip="Delete" class="delete-btn">
+                    <mat-icon>delete</mat-icon>
+                </button>
+                <button mat-icon-button (click)="navigateToProposalDetail($event, p)" aria-label="Detail view"
+                    matTooltip="Detail view" class="reveal-btn">
+                    <mat-icon>chevron_right</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-state" *ngIf="proposals.length === 0 && !isLoading">
+        <mat-icon class="empty-icon">inbox</mat-icon>
+        <h2 class="empty-title">No proposals found</h2>
+        <p class="empty-desc">Try adjusting your filters or search term.</p>
+    </div>
+
+</div>
+
+<!-- ── Detail drawer overlay ── -->
+<div class="drawer-overlay" *ngIf="selectedProposal" (click)="closeDetailDrawer()" @drawerFade>
+    <aside class="detail-drawer" (click)="$event.stopPropagation()" role="dialog" aria-label="Proposal details"
+        @drawerSlide>
+
+        <!-- ── Detail drawer header (replace the single close button) ── -->
+        <div class="drawer-header">
+            <div class="drawer-header-info">
+                <h2 class="drawer-client">
+                    {{ selectedProposal.company?.name ?? selectedProposal.lead?.name ?? '—' }}
+                </h2>
+                <span class="drawer-num">{{ selectedProposal.proposalNumber }}</span>
+            </div>
+            <div class="drawer-header-actions">
+                <button mat-icon-button (click)="navigateToProposalDetail($event, selectedProposal)"
+                    matTooltip="Open detail page" aria-label="Open detail page">
+                    <mat-icon>open_in_new</mat-icon>
+                </button>
+                <button mat-icon-button (click)="closeDetailDrawer()" aria-label="Close">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status row -->
+        <div class="drawer-badges">
+            <span class="status-badge" [ngClass]="getStatusClass(selectedProposal.status)">
+                {{ getProposalStatusText(selectedProposal.status) }}
+            </span>
+            <span class="status-badge" [ngClass]="getClientStatusClass(selectedProposal.clientStatus)">
+                Client: {{ getClientStatusText(selectedProposal.clientStatus) }}
+            </span>
+            <span class="sent-indicator" [ngClass]="selectedProposal.hasProposalSend ? 'sent-yes' : 'sent-no'">
+                <span class="sent-dot"></span>{{ selectedProposal.hasProposalSend ? 'Sent' : 'Not sent' }}
+            </span>
+        </div>
+
+        <!-- Key fields grid -->
+        <div class="drawer-section">
+            <h3 class="drawer-section-title">Details</h3>
+            <div class="drawer-fields">
+                <div class="drawer-field">
+                    <label>Date</label>
+                    <p>{{ selectedProposal.proposalDate ? (selectedProposal.proposalDate | date:'dd MMM yyyy') : '—' }}
+                    </p>
+                </div>
+                <div class="drawer-field">
+                    <label>Amount</label>
+                    <p class="mono-val">{{ getProposalAmount(selectedProposal) | number:'1.2-2' }}</p>
+                </div>
+                <div class="drawer-field">
+                    <label>Type</label>
+                    <p>{{ selectedProposal.proposalType || 'Auditing' }}</p>
+                </div>
+                <div class="drawer-field">
+                    <label>Period</label>
+                    <p>{{ selectedProposal.period || '—' }}</p>
+                </div>
+                <div class="drawer-field">
+                    <label>Prepared by</label>
+                    <p>{{ selectedProposal.preparedByFirstName || '—' }}</p>
+                </div>
+                <div class="drawer-field">
+                    <label>Emirate</label>
+                    <p>{{ selectedProposal.emirate || '—' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-section" *ngIf="selectedProposal.objective">
+            <h3 class="drawer-section-title">Objective</h3>
+            <p class="drawer-prose">{{ selectedProposal.objective }}</p>
+        </div>
+
+        <div class="drawer-section" *ngIf="selectedProposal.deliverables">
+            <h3 class="drawer-section-title">Deliverables</h3>
+            <p class="drawer-prose">{{ selectedProposal.deliverables }}</p>
+        </div>
+
+        <div class="drawer-section" *ngIf="selectedProposal.paymentTerms">
+            <h3 class="drawer-section-title">Payment terms</h3>
+            <p class="drawer-prose">{{ selectedProposal.paymentTerms }}</p>
+        </div>
+
+        <div class="drawer-section" *ngIf="selectedProposal.remarks">
+            <h3 class="drawer-section-title">Remarks</h3>
+            <p class="drawer-prose">{{ selectedProposal.remarks }}</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="drawer-actions">
+            <button mat-flat-button color="primary" *ngIf="selectedProposal.status === 1"
+                (click)="navigateToSendProposal($event, selectedProposal)">
+                <mat-icon>send</mat-icon> Send proposal
+            </button>
+
+            <button mat-stroked-button color="primary" (click)="navigateToSignedProposal($event, selectedProposal)"
+                [disabled]="selectedProposal.clientStatus !== 1">
+                <mat-icon>assignment_turned_in</mat-icon>
+                {{ selectedProposal.proposalType === 'Proforma' ? 'Assign service' : 'Upload Signed Proposal' }}
+            </button>
+
+            <button mat-stroked-button *ngIf="isSuperAdmin() || selectedProposal.status === 1"
+                (click)="downloadFile($event, selectedProposal)">
+                <mat-icon>download</mat-icon> Download draft
+            </button>
+
+            <button mat-stroked-button (click)="downloadSignedProposal($event, selectedProposal)"
+                [disabled]="!selectedProposal.signedProposalStatus || selectedProposal.signedProposalStatus == 0">
+                <mat-icon>download</mat-icon> Download signed
+            </button>
+
+            <button mat-stroked-button class="danger-btn" *ngIf="isSuperAdmin()"
+                (click)="openConfirmDialog($event, selectedProposal)">
+                <mat-icon>delete</mat-icon> Delete
+            </button>
+        </div>
+
+    </aside>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-snack">
+    {{ alertMessage }}
+</ngb-alert>

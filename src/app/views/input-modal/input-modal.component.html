@@ -1,0 +1,25 @@
+<div style="padding: 16px; min-width: 300px;">
+    <h1 mat-dialog-title style="font-size: 16px; margin-bottom: 16px;">
+        {{ data.title }}
+    </h1>
+
+    <div mat-dialog-content>
+        <mat-form-field appearance="outline" style="width: 100%">
+            <mat-label>{{ data.placeholder || 'Enter value' }}</mat-label>
+            <input matInput [formControl]="inputControl" autofocus>
+            <mat-error *ngIf="inputControl.hasError('required')">
+                This field is required
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <div mat-dialog-actions class="dialog-actions">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">
+            {{ cancelButtonTitle.toUpperCase() }}
+        </button>
+        <button mat-raised-button color="primary" (click)="onConfirm()" [disabled]="inputControl.invalid"
+            style="font-size: x-small;">
+            {{ confirmButtonTitle.toUpperCase() }}
+        </button>
+    </div>
+</div>

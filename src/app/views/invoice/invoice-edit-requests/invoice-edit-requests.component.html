@@ -1,0 +1,117 @@
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Invoice Edit Requests</h2>
+        <p class="page-sub">Changes submitted by employees. Nothing is applied until you approve it.</p>
+    </div>
+    <button mat-icon-button class="refresh-btn" (click)="load()" aria-label="Refresh" [disabled]="isLoading">
+        <mat-icon>refresh</mat-icon>
+    </button>
+</div>
+
+<div class="search-row">
+    <mat-button-toggle-group class="toggle-group" [value]="status" (change)="onStatusChange($event.value)"
+        hideSingleSelectionIndicator>
+        @for (s of statuses; track s) {
+        <mat-button-toggle [value]="s">{{ s | titlecase }}</mat-button-toggle>
+        }
+    </mat-button-toggle-group>
+    @if (!isLoading) {
+    <span class="result-count">{{ totalRecords }} request{{ totalRecords === 1 ? '' : 's' }}</span>
+    }
+</div>
+
+<div class="table-container">
+    @if (isLoading) {
+    <table mat-table [dataSource]="skeletonRows">
+        @for (c of skeletonCols; track c) {
+        <ng-container [matColumnDef]="c">
+            <th mat-header-cell *matHeaderCellDef><span class="skeleton-bar" style="width: 60px;"></span></th>
+            <td mat-cell *matCellDef><span class="skeleton-bar" [style.width.px]="c === 'a' ? 120 : 80"></span></td>
+        </ng-container>
+        }
+        <tr mat-header-row *matHeaderRowDef="skeletonCols"></tr>
+        <tr mat-row *matRowDef="let r; columns: skeletonCols;"></tr>
+    </table>
+    } @else if (rows.length === 0) {
+    <div class="empty-view">
+        <mat-icon class="empty-icon">inbox</mat-icon>
+        <h2 class="empty-title">No {{ status.toLowerCase() }} requests</h2>
+        <p class="empty-description">
+            {{ status === 'PENDING' ? 'You are all caught up.' : 'Nothing to show for this status.' }}
+        </p>
+    </div>
+    } @else {
+    <table mat-table [dataSource]="rows">
+        <ng-container matColumnDef="invoiceNumber">
+            <th mat-header-cell *matHeaderCellDef>INVOICE</th>
+            <td mat-cell *matCellDef="let r">
+                <div class="inv-main">
+                    <span class="inv-service">{{ r.invoiceNumber }}</span>
+                    @if (r.hasFile) {
+                    <span class="inv-client"><mat-icon>picture_as_pdf</mat-icon><span>New PDF attached</span></span>
+                    }
+                </div>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="requestedByName">
+            <th mat-header-cell *matHeaderCellDef>REQUESTED BY</th>
+            <td mat-cell *matCellDef="let r">
+                <div class="person">
+                    <span class="avatar">{{ initials(r.requestedByName) }}</span>
+                    <span class="person-name">{{ r.requestedByName || 'Unknown' }}</span>
+                </div>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="requestedAt">
+            <th mat-header-cell *matHeaderCellDef>REQUESTED</th>
+            <td mat-cell *matCellDef="let r">
+                <div class="inv-main">
+                    <span class="date-main">{{ r.requestedAt | date: 'dd MMM yyyy' }}</span>
+                    <span class="inv-num">{{ r.requestedAt | date: 'HH:mm' }}</span>
+                </div>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>STATUS</th>
+            <td mat-cell *matCellDef="let r">
+                <span class="status-badge" [ngClass]="'status-' + r.status.toLowerCase()">{{ r.status | titlecase
+                    }}</span>
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="reviewedByName">
+            <th mat-header-cell *matHeaderCellDef>REVIEWED</th>
+            <td mat-cell *matCellDef="let r">
+                @if (r.reviewedByName || r.reviewNote) {
+                <div class="inv-main">
+                    <span class="date-main">{{ r.reviewedByName || '—' }}</span>
+                    @if (r.reviewNote) { <span class="note-clamp" [title]="r.reviewNote">{{ r.reviewNote }}</span> }
+                </div>
+                } @else { <span class="muted">—</span> }
+            </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let r">
+                <button mat-stroked-button color="primary" class="action-chip"
+                    (click)="open(r); $event.stopPropagation()">
+                    {{ r.status === 'PENDING' ? 'REVIEW' : 'VIEW' }}
+                </button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;" (click)="open(row)"></tr>
+    </table>
+
+    @if (totalRecords > 10) {
+    <mat-paginator [length]="totalRecords" [pageSize]="pageSize" [pageIndex]="pageIndex"
+        [pageSizeOptions]="[10, 25, 50]" (page)="onPage($event)"
+        style="background: transparent; margin-top: 16px;"></mat-paginator>
+    }
+    }
+</div>

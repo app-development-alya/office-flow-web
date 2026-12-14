@@ -1,0 +1,183 @@
+<div class="centered-container">
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -14px; margin-right: -14px; margin-top: -14px; height: 10px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>{{ isEdit ? 'Re Upload Proposal' : 'Upload Proposal' }}</h2>
+    <mat-dialog-content>
+        <form [formGroup]="proposalForm">
+            <div style="padding-top: 0px; margin-top: 12px;">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Emirate</mat-label>
+                    <mat-select formControlName="emirate" name="emirateInput" style="font-size: 13px;"
+                        (selectionChange)="onEmirateChange($event.value)">
+                        <mat-option *ngFor="let emirate of emirates" [value]="emirate" style="font-size: 13px;">
+                            {{ emirate }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Proposal number</mat-label>
+                    <input matInput formControlName="proposalNumber" placeholder="Enter proposal number">
+                    <mat-error style="font-size: 11px;" *ngIf="proposalForm.get('proposalNumber')?.invalid">
+                        Proposal number is required
+                    </mat-error>
+                </mat-form-field>
+                <div style="width: 100%; display: flex; gap: 8px;">
+                    <mat-form-field appearance="fill" style=" width: 100%;">
+                        <mat-label style="font-size: 15px;">Proposal date</mat-label>
+                        <input matInput [matDatepicker]="proposalDateInput" matInput formControlName="proposalDate"
+                            required placeholder="" style="font-size: 15px;" />
+                        <mat-datepicker-toggle matSuffix [for]="proposalDateInput"></mat-datepicker-toggle>
+                        <mat-datepicker #proposalDateInput></mat-datepicker>
+                        <mat-error
+                            *ngIf="proposalForm.get('proposalDate')?.invalid && (proposalForm.get('proposalDate')?.touched || proposalForm.get('proposalDate')?.dirty)"
+                            style="font-size: 11px;">
+                            Proposal date is required
+                        </mat-error>
+                    </mat-form-field>
+
+                </div>
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Proposal type</mat-label>
+                    <mat-select (selectionChange)="onProposalTypeChange($event.value)" formControlName="proposalType"
+                        name="proposaltypeInput" style="font-size: 13px;" required>
+                        <mat-option *ngFor="let type of proposalTypes" [value]="type" style="font-size: 13px;">
+                            {{ type }}
+                        </mat-option>
+                    </mat-select>
+                    <mat-error
+                        *ngIf="proposalForm.get('proposalType')?.invalid && (proposalForm.get('proposalType')?.touched || proposalForm.get('proposalType')?.dirty)"
+                        style="font-size: 11px;">
+                        Proposal type is required
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Payment Terms -->
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Payment terms</mat-label>
+                    <textarea matInput formControlName="paymentTerms" style="font-size: 13px;" rows="4"></textarea>
+                    <mat-error style="font-size: 11px;"
+                        *ngIf="proposalForm.get('paymentTerms')?.invalid && proposalForm.get('paymentTerms')?.touched">
+                        Payment terms is required
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Add Fees -->
+                <div style="display: flex; align-items: center; gap: 10px; margin-top: 0px;">
+                    <button mat-button color="primary" type="button" (click)="addProposalForm()"
+                        style="font-size: 13px; margin-bottom: 0px;">
+                        Add Fees <mat-icon>add</mat-icon>
+                    </button>
+                </div>
+
+                <div formArrayName="proposalFormArray" style="overflow-x: auto; width: 100%;">
+                    <div *ngFor="let invoice of proposalFormArray().controls; let i = index" [formGroupName]="i"
+                        style="display: flex; flex-wrap: nowrap; align-items: center; width: 100%; gap: 12px; margin-bottom: 12px;">
+
+                        <mat-form-field appearance="fill" style="flex: 3; min-width: 160px;">
+                            <mat-label>Item</mat-label>
+                            <input matInput formControlName="item" placeholder="Enter Item">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" style="flex: 1; min-width: 90px;">
+                            <mat-label style="font-size: 13px;">Amount</mat-label>
+                            <input type="number" matInput formControlName="amount" required placeholder=""
+                                style="font-size: 13px;" onwheel="return false;" />
+                            <mat-error *ngIf="invoice.get('amount')?.invalid && invoice.get('amount')?.touched"
+                                style="font-size: 11px;">
+                                Enter amount
+                            </mat-error>
+                        </mat-form-field>
+
+                        <div style="flex: 0 0 auto;">
+                            <button mat-button color="warn" (click)="removeProposalForm(i)"
+                                style="margin-bottom: 20px;">
+                                <mat-icon color="warn" style="font-size: 16px;">delete</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                    <mat-slide-toggle color="primary" formControlName="isUSD">
+                        <label style="font-size: 13px;">Is USD</label>
+                    </mat-slide-toggle>
+                    <mat-slide-toggle color="primary" formControlName="isVatIncluded">
+                        <label style="font-size: 13px;">Is VAT included</label>
+                    </mat-slide-toggle>
+                </div>
+            </div>
+
+            <div class="upload-card" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.dragging]="isDragging">
+                <div class="upload-content">
+                    <svg class="upload-icon" viewBox="0 0 24 24">
+                        <path
+                            d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                    </svg>
+                    <div class="upload-text">
+                        @if(selectedFile) {
+                        <p>{{ selectedFile.name }}</p>
+                        <small>Click to change file</small>
+                        } @else {
+                        <p>Drag & drop files or <span class="browse-link">browse</span></p>
+                        <small>Supported formats: DOC, XLS, PPT, PDF</small>
+                        }
+                    </div>
+                </div>
+                <input type="file" hidden (change)="onFileChange($event)" #fileInput
+                    accept=".pdf,.xls,.xlsx,.doc,.docx,.pptx,.ppt" />
+            </div>
+
+            @if(selectedFile) {
+            <div class="file-preview">
+                <div class="file-meta">
+                    <span class="file-type">{{ getFileType() }}</span>
+                    <span class="file-size">{{ getFileSize() }}</span>
+                </div>
+                <button class="clear-file" (click)="removeFile()">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                    </svg>
+                </button>
+            </div>
+            }
+
+            <div class="form-footer">
+                @if (uploadProgress) {
+                <div class="progress-container" *ngIf="uploadProgress > 0 && !isProcessing">
+                    <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+                    <span>{{ uploadProgress }}% Uploaded</span>
+
+                </div>
+                <div class="progress-container" *ngIf="isProcessing">
+                    <mat-progress-bar mode="indeterminate" class="indeterminate-after-upload"></mat-progress-bar>
+                </div>
+                }
+            </div>
+        </form>
+
+        <div class="button-container"
+            style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+
+            <button mat-button color="primary" type="button"
+                [disabled]="proposalForm.invalid || uploadProgress > 0 || !selectedFile" (click)="onUpload()"
+                style="font-size: x-small;">
+                SUBMIT
+            </button>
+
+            <button mat-button type="button" (click)="onCancel()" style="font-size: x-small; margin-left: 20px;">
+                CANCEL
+            </button>
+        </div>
+
+    </mat-dialog-content>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

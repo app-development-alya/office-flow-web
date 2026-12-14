@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env*)",
+      "Bash(npm run deploy*)",
+      "Bash(gcloud*)",
+      "Bash(cat .env*)",
+      "Bash(git push*)"
+    ]
+  }
+}

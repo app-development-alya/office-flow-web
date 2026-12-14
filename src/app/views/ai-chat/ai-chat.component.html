@@ -1,0 +1,89 @@
+<div class="ai-chat-container" [class.open]="isOpen" [class.expanded]="isExpanded" role="dialog"
+    aria-label="Invoice Analytics assistant">
+
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <div class="header-left">
+            <div class="avatar-header">
+                <mat-icon>auto_awesome</mat-icon>
+            </div>
+            <div class="header-text">
+                <span class="header-title">Invoice Analytics</span>
+                <span class="header-subtitle">AI powered. Ask about your invoices.</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            @if (canClear) {
+            <button mat-icon-button class="header-btn" (click)="clearChat()" title="Clear chat" aria-label="Clear chat">
+                <mat-icon>delete_sweep</mat-icon>
+            </button>
+            }
+            <button mat-icon-button class="header-btn expand-btn" (click)="toggleExpand()"
+                [title]="isExpanded ? 'Exit full screen' : 'Full screen'"
+                [attr.aria-label]="isExpanded ? 'Exit full screen' : 'Full screen'">
+                <mat-icon>{{ isExpanded ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+            </button>
+            <button mat-icon-button class="header-btn" (click)="closeChat()" title="Close" aria-label="Close chat">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="messages-container" #messagesContainer role="log" aria-live="polite">
+        @for (msg of messages; track msg.id) {
+        <div class="message" [class.user]="msg.isUser" [class.ai]="!msg.isUser">
+            <div class="avatar">
+                @if (msg.isUser) {
+                <mat-icon>person</mat-icon>
+                } @else {
+                <mat-icon>auto_awesome</mat-icon>
+                }
+            </div>
+            <div class="message-body">
+                <div class="message-bubble">
+                    <div class="message-text" [innerHTML]="msg.text | markdown"></div>
+                </div>
+                <!-- rawData only exists on real API replies, so the welcome message gets no copy button -->
+                @if (!msg.isUser && msg.rawData) {
+                <button type="button" class="copy-btn" (click)="copyMessage(msg)">
+                    <mat-icon>{{ copiedId === msg.id ? 'check' : 'content_copy' }}</mat-icon>
+                    {{ copiedId === msg.id ? 'Copied' : 'Copy' }}
+                </button>
+                }
+            </div>
+        </div>
+        }
+
+        @if (showSuggestions) {
+        <div class="suggestions">
+            @for (s of suggestions; track s) {
+            <button type="button" class="suggestion-chip" (click)="sendSuggestion(s)">{{ s }}</button>
+            }
+        </div>
+        }
+
+        @if (isLoading) {
+        <div class="message ai">
+            <div class="avatar"><mat-icon>auto_awesome</mat-icon></div>
+            <div class="typing-indicator" aria-label="Assistant is typing">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+        <form (ngSubmit)="sendMessage()" class="input-form">
+            <input #chatInput class="chat-input" name="userInput" [(ngModel)]="userInput"
+                placeholder="Ask about invoices..." maxlength="256" autocomplete="off" aria-label="Message">
+            <button mat-icon-button type="submit" class="send-button" [disabled]="!userInput.trim() || isLoading"
+                aria-label="Send message">
+                <mat-icon>send</mat-icon>
+            </button>
+        </form>
+        <div class="input-hint">AI can make mistakes. Check important figures.</div>
+    </div>
+</div>

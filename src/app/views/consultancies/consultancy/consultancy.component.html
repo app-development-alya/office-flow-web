@@ -1,0 +1,279 @@
+<div *ngIf="isLoading" class="progress-overlay" style=" margin-left: -25px; margin-top: -25px;">
+    @if (!uploadProgress) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+</div>
+<c-breadcrumb style="margin-left: 0px">
+    <c-breadcrumb-item url="/consultancies/manage-consultancies" style="color: #001c4c; font-size: 14px;">
+        <a routerLink="/consultancies/manage-consultancies"
+            style="color: inherit; text-decoration: none;">CONSULTANCIES</a>
+    </c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">DETAIL</c-breadcrumb-item>
+</c-breadcrumb>
+@if (consultancy) {
+<mat-card class="company-details-card">
+    <mat-card-title>
+        <div class="card-header">
+            <div class="company-identity">
+                <div class="company-identity-text">
+                    <div class="company-name">
+                        <div class="company-avatar">{{ consultancy.name?.charAt(0) }}</div>
+                        <span>{{ consultancy.name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-header-actions">
+                <div class="card-actions">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button mat-stroked-button color="primary" class="action-chip" (click)="openAgreement()">
+                            <mat-icon>handshake</mat-icon>
+                            AGREEMENT
+                        </button>
+                        <button mat-stroked-button color="primary" class="action-chip" (click)="openServices()">
+                            <mat-icon>miscellaneous_services</mat-icon>
+                            SERVICES
+                        </button>
+                        <button mat-stroked-button color="primary" class="action-chip" (click)="openInvoices()">
+                            <mat-icon>request_quote</mat-icon>
+                            INVOICES
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </mat-card-title>
+
+    <mat-card-content>
+        <div class="detail-list">
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">location_on</mat-icon>
+                    Address
+                </div>
+                <span class="detail-value" [ngClass]="{'empty': isEmpty(consultancy?.address)}">
+                    {{ consultancy?.address || 'Not Provided' }}
+                </span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">mail</mat-icon>
+                    Email
+                </div>
+                <span class="detail-value" [ngClass]="{'empty': isEmpty(consultancy?.email)}">
+                    {{ consultancy?.email || 'Not Provided' }}
+                </span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">call</mat-icon>
+                    Phone Number
+                </div>
+                <span class="detail-value" [ngClass]="{'empty': isEmpty(consultancy?.phoneNumber)}">
+                    {{ consultancy?.phoneNumber || 'Not Provided' }}
+                </span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">person</mat-icon>
+                    Contact Person
+                </div>
+                <span class="detail-value" [ngClass]="{'empty': isEmpty(consultancy?.contactPerson)}">
+                    {{ consultancy?.contactPerson || 'Not Provided' }}
+                </span>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 8px; padding-top: 12px;">
+    <button mat-raised-button (click)="togglePanel()" class="add-button action-chip" color="primary"
+        style="font-size: x-small;">
+        {{ panelOpenState ? 'CANCEL' : 'ADD' }}
+    </button>
+</div>
+
+<mat-expansion-panel [expanded]="panelOpenState" style="margin-left: 0px; margin-right: 0px; margin-bottom: 4px;">
+    <div>
+        <div style="padding-top: 16px;">
+            <form [formGroup]="companyForm" novalidate>
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Name</mat-label>
+                        <input matInput formControlName="name" />
+                        <mat-error style="font-size: 13px;"
+                            *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">
+                            Name is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Address</mat-label>
+                        <textarea matInput formControlName="address" style="font-size: 13px;"></textarea>
+                        <mat-error style="font-size: 13px;"
+                            *ngIf="companyForm.get('address')?.invalid && companyForm.get('address')?.touched">
+                            Address is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Email</mat-label>
+                        <input matInput formControlName="email" style="font-size: 13px;" />
+                        <mat-error style="font-size: 13px;"
+                            *ngIf="companyForm.get('email')?.invalid && companyForm.get('email')?.touched">
+                            <ng-container style="font-size: 13px;"
+                                *ngIf="companyForm.get('email')?.errors?.['required']">
+                                Email is required
+                            </ng-container>
+                            <ng-container *ngIf="companyForm.get('email')?.errors?.['invalidEmails']"
+                                style="font-size: 13px;">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Phone number</mat-label>
+                        <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$"
+                            style="font-size: 13px;" />
+                        <mat-error
+                            *ngIf="companyForm.get('phoneNumber')?.invalid && companyForm.get('phoneNumber')?.touched"
+                            style="font-size: 13px;">
+                            <ng-container *ngIf="companyForm.get('phoneNumber')?.errors?.['required']"
+                                style="font-size: 13px;">
+                                Phone number is required
+                            </ng-container>
+                            <ng-container *ngIf="companyForm.get('phoneNumber')?.errors?.['pattern']"
+                                style="font-size: 13px;">
+                                Please enter a valid phone number
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Contact Person</mat-label>
+                        <input matInput formControlName="contactPerson" style="font-size: 13px;" />
+                        <mat-error
+                            *ngIf="companyForm.get('contactPerson')?.invalid && companyForm.get('contactPerson')?.touched"
+                            style="font-size: 13px;">
+                            Contact person is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">TRN Number</mat-label>
+                        <input matInput formControlName="trnNumber" style="font-size: 13px;" />
+                    </mat-form-field>
+                </div>
+                <div *ngIf="regions.length > 1">
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">
+                            Regions<span>*</span>
+                        </mat-label>
+                        <mat-chip-grid #chipList aria-label="Region selection" style="font-size: 13px;">
+
+                            @for (region of selectedRegions; track region) {
+                            <mat-chip-row [removable]="true" (removed)="removeRegion(region)" style="font-size: 13px;">
+                                {{ region.name }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #regionInput placeholder="Search region..." [matAutocomplete]="auto"
+                                [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                                style="font-size: 13px;" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+                            <mat-option *ngFor="let region of filteredRegions | async" [value]="region"
+                                style="font-size: 13px;">
+                                <div style="display: flex; gap: 20px; width: 100%;" style="font-size: 13px;">
+                                    <span style="flex: 1;" style="font-size: 13px;">{{ region.name }}</span>
+                                    <mat-icon *ngIf="selectedRegions.includes(region)" color="primary"
+                                        style="margin-left: auto;">check</mat-icon>
+                                </div>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                </div>
+                <button mat-raised-button color="primary" (click)="addCompany()"
+                    [disabled]="companyForm.invalid || isLoading" style="font-size: x-small;" class="action-chip">
+                    SUBMIT
+                </button>
+
+            </form>
+        </div>
+    </div>
+</mat-expansion-panel>
+
+<div class="table-container" style="margin: 0px; margin-left: 0px !important; margin-top: 0px;">
+    <ng-container *ngIf="dataSource.length > 0; else emptyView">
+        <div class="header-bar">
+            <div class="record-count">
+                <label> {{ dataSource.length }} clients</label>
+            </div>
+            <button mat-icon-button (click)="exportToExcel()" *ngIf="dataSource.length > 0"
+                style="display: flex; width: 24px; height: 24px; border: none; background: transparent; box-shadow: none; margin-top: 4px;">
+                <mat-icon
+                    style="font-size: 20px; color: #001c4c; align-items: center; justify-content: center; margin-top: 0px;">download</mat-icon>
+            </button>
+        </div>
+
+        <table mat-table [dataSource]="dataSource" style="border-radius: 4px; overflow:hidden !important;">
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">CLIENT</th>
+                <td mat-cell *matCellDef="let company" style="font-size: 12px;">{{company?.name}}</td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="address">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">ADDRESS</th>
+                <td mat-cell *matCellDef="let company" style="font-size: 12px;">{{company.address}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">EMAIL</th>
+                <td mat-cell *matCellDef="let company" style="font-size: 12px;">
+                    {{company.email}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="phoneNumber">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">PHONE NUMBER</th>
+                <td mat-cell *matCellDef="let company" style="font-size: 12px;">
+                    {{company.phoneNumber}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="contactPerson">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">CONTACT PERSON</th>
+                <td mat-cell *matCellDef="let company" style="font-size: 12px;">
+                    {{company.contactPerson}}</td>
+            </ng-container>
+
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClicked(row)"></tr>
+        </table>
+    </ng-container>
+
+    <ng-template #emptyView>
+        <div *ngIf="!isLoading" class="empty-view">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No Companies Available</h2>
+            <p class="empty-description">There are currently no companies to display.</p>
+        </div>
+    </ng-template>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

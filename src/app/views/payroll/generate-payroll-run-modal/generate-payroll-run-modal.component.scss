@@ -1,0 +1,63 @@
+::ng-deep .mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: 12px;
+}
+
+h2[mat-dialog-title] {
+  font-size: 16px;
+  font-weight: 600;
+  color: #33344a;
+  margin-bottom: 4px;
+}
+
+div[mat-dialog-content] {
+  padding-top: 8px;
+  min-width: 360px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 4px 16px;
+
+  &.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.error-text {
+  color: #e53935;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+div[mat-dialog-actions] {
+  padding: 12px 0 4px;
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+@media (max-width: 420px) {
+  div[mat-dialog-content] {
+    min-width: 0;
+  }
+
+  .form-grid.two-col {
+    grid-template-columns: 1fr;
+  }
+}

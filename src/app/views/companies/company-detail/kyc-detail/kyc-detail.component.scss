@@ -1,0 +1,480 @@
+/* ============================================================
+   GLOBAL / BASE
+   ============================================================ */
+body {
+  overflow-x: hidden;
+}
+
+.progress-overlay {
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+}
+
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1050;
+  max-width: 80%;
+}
+
+.add-service {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+  margin-right: 20px;
+  margin-top: 12px;
+}
+
+
+/* ============================================================
+   COMPANY DETAILS CARD (identity header + detail-list grid)
+   Used on: company detail page, KYC page — any page showing
+   the collapsible company card at the top.
+   ============================================================ */
+
+.company-details-card {
+  box-shadow: 0 2px 12px rgba(63, 81, 181, 0.08);
+  border-radius: 14px;
+  border: 1px solid #edeef5;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Header row: identity block (left) + action buttons (right) */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 12px;
+  margin-right: 12px;
+  margin-top: 12px;
+}
+
+/* Avatar + name + consultancy badge */
+.company-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 12px;
+  margin-top: 12px;
+}
+
+.company-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.company-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #001c4c, #001c4c);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.company-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #26283b;
+  line-height: 1.3;
+}
+
+.consultancy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  background: #eef0fb;
+  color: #001c4c;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-top: 8px;
+  animation: fadeSlideIn 0.25s ease-out; /* smooths in once consultancy loads from API */
+
+  mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Action buttons inside card-header-actions (pill-style stroked buttons) */
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+/* Address / Email / Phone / Contact Person grid */
+.detail-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  margin-top: 6px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #eef0f5;
+}
+
+.detail-row-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 190px;
+  font-weight: 600;
+  color: #8a8a99;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.detail-icon {
+  color: #001c4c;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  flex: 1;
+  font-size: 13px;
+  color: #33344a;
+  font-weight: 500;
+  text-align: left;
+
+  &.empty {
+    color: #e53935;
+    font-style: italic;
+  }
+}
+
+/* Card view — mobile breakpoints */
+@media (max-width: 600px) {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card-header-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .card-header-actions .action-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .detail-row-label {
+    flex: none;
+  }
+
+  .detail-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================================
+   TABLE / LIST VIEW
+   ============================================================ */
+.mat-header-cell, .mat-cell {
+  padding: 8px 16px;
+}
+
+.mat-header-cell {
+  font-weight: bold;
+}
+
+table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-container {
+  overflow-x: auto;
+  width: 100%;
+  padding-top: 0px !important;
+}
+
+.mat-table {
+  border-radius: 8px;
+  overflow: hidden !important;
+}
+
+.action-icons {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 50px;
+}
+
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  color: #757575;
+  padding: 80px;
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #9e9e9e;
+}
+
+
+/* ============================================================
+   DOCUMENT UPLOAD FORM (KYC "ADD" panel)
+   ============================================================ */
+.neo-upload-form {
+  margin: 1rem auto;
+  padding: 1rem;
+  background: #f9fbfd;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+}
+
+.description-container {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.description-label {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+}
+
+.description-field {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #ecf0f1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.description-field:focus {
+  outline: none;
+  border-color: #001c4c;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.upload-card {
+  border: 2px dashed #bdc3c7;
+  border-radius: 12px;
+  padding: 2.5rem 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f9fbfd;
+}
+
+.upload-card:hover {
+  border-color: #001c4c;
+  background: rgba(52, 152, 219, 0.03);
+}
+
+.upload-card.dragging {
+  border-color: #27ae60;
+  background: rgba(39, 174, 96, 0.05);
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.upload-icon {
+  width: 48px;
+  height: 48px;
+  fill: #7f8c8d;
+  transition: fill 0.3s ease;
+}
+
+.upload-card:hover .upload-icon {
+  fill: #001c4c;
+}
+
+.upload-text {
+  text-align: center;
+  color: #7f8c8d;
+}
+
+.upload-text p {
+  margin: 0;
+  font-weight: 100;
+  color: #2c3e50;
+}
+
+.browse-link {
+  color: #001c4c;
+  text-decoration: underline;
+}
+
+.file-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 1rem 0;
+  flex: 1;
+}
+
+.file-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.file-type {
+  background: #001c4c;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.file-size {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+}
+
+.clear-file {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.clear-file svg {
+  width: 20px;
+  height: 20px;
+  fill: #e74c3c;
+  transition: fill 0.2s ease;
+}
+
+.clear-file:hover svg {
+  fill: #c0392b;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+.form-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.progress-container {
+  height: 8px;
+  background: #ecf0f1;
+  border-radius: 4px;
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #001c4c;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-container span {
+  position: absolute;
+  right: 0;
+  top: -1.5rem;
+  font-size: 0.9rem;
+  color: #001c4c;
+}
+
+.indeterminate-after-upload {
+  height: 8px !important;
+  border-radius: 4px;
+}

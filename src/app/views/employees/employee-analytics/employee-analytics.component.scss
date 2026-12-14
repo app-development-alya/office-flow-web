@@ -1,0 +1,810 @@
+─────────────────────────────────────────────────────────
+
+.progress-overlay {
+  position: fixed;
+ top: 0px;            // if your app has a fixed header, use its height, e.g. 64px
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+
+.employee-filter {
+  width: 100%;
+}
+
+.company-filter {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+
+
+// ── Summary strip ────────────────────────────────────────────────────────
+
+.summary-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+.summary-strip-value {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.summary-strip-divider {
+  color: #d1d5db;
+}
+
+.clear-selection-btn {
+  margin-left: auto;
+  font-size: 12px;
+  color: #001c4c;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 2px;
+    vertical-align: -3px;
+  }
+}
+
+// ── Overview grid + shared card shell ───────────────────────────────────
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.analytics-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  height: 100%;
+
+  &.mt-3 { margin-top: 16px; }
+}
+
+.analytics-card-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: #001c4c;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.header-hint {
+  font-size: 10px;
+  font-weight: 400;
+  color: #9ca3af;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 8px;
+}
+
+.analytics-card-body {
+  max-height: 280px;
+  padding: 14px 16px;
+  &.p-0 { padding: 0; }
+  // overflow: visible;  
+  overflow-y: auto;
+}
+
+.analytics-card-services {
+  padding: 14px 16px;
+  &.p-0 { padding: 0; }
+  overflow: visible;  
+  // overflow-y: auto;
+}
+
+.no-data-text {
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+  padding: 20px 0;
+  margin: 0;
+}
+
+// ── By employee panel ───────────────────────────────────────────────────
+
+.employee-summary-list {
+  // max-height: 280px;
+  overflow-y: auto;
+}
+
+.employee-row {
+  height: auto;          // was probably a fixed height — must be auto/min-height
+  min-height: 48px; 
+  padding: 8px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background 0.15s ease;
+
+  &:last-child { border-bottom: none; }
+  &.employee-row-selected { background: #eef2ff; }
+}
+
+.employee-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+
+  &.employee-row-disabled { cursor: default; opacity: 0.6; }
+}
+
+.employee-row-check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.checked { background: #001c4c; border-color: #001c4c; }
+  mat-icon { font-size: 14px; width: 14px; height: 14px; color: #fff; }
+}
+
+.employee-row-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.employee-row-total {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.employee-row-categories {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 4px;
+  padding: 3px 4px 3px 28px;
+  margin-top: 4px;
+  margin-left: -4px;
+  cursor: pointer;
+  transition: max-height 0.25s ease;
+
+  &.expanded {
+    flex-wrap: wrap;
+    overflow: visible;   // no cap, no inner scroll — grow to fit all chips
+    // max-height and overflow-y removed entirely
+  }
+}
+
+.category-chip {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+
+  &.category-chip-selected { box-shadow: 0 0 0 1.5px rgba(0, 28, 76, 1); }
+  &[disabled] { cursor: default; opacity: 0.6; }
+  &.category-chip-more { background: #f3f4f6 !important; color: #001c4c !important; cursor: pointer; }
+}
+
+// ── Breakdown panel (category / service toggle) ─────────────────────────
+
+.category-summary-card .analytics-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.view-toggle-btn {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+
+  &.view-toggle-active { background: #fff; color: #374151; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+}
+
+.category-chip-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-toggle-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+
+  &.category-toggle-chip-selected { box-shadow: 0 0 0 2px rgba(0, 28, 76, 1); }
+  &:disabled { cursor: default; opacity: 0.6; }
+}
+
+.category-toggle-count {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+// ── Services table ───────────────────────────────────────────────────────
+
+.service-table {
+  min-width: 980px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: middle; }
+  tbody tr:hover { background: #f9fafb; }
+  tbody tr:last-child td { border-bottom: none; }
+}
+
+.text-danger { color: #dc2626; }
+
+.overdue-icon {
+  font-size: 16px;
+  height: 16px;
+  width: 16px;
+  vertical-align: -3px;
+  margin-right: 2px;
+  color: #dc2626; // fallback; overridden below when explained
+}
+
+.due-date-explained {
+  color: #0891b2;
+  font-weight: 600;
+  .overdue-icon { color: #0891b2; }
+}
+
+.due-date-healthy {
+  color: #16a34a; // same green used for variance-healthy
+  font-weight: 600;
+}
+
+.due-date-unexplained {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #f3f4f6;
+  color: #6b7280;
+
+  &.status-todo { background: #f3f4f6; color: #6b7280; }
+  &.status-inprogress { background: #fffbeb; color: #b45309; }
+  &.status-completed { background: #ecfdf5; color: #047857; }
+}
+
+.tier-cell { min-width: 140px; }
+.tier-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.tier-bar-track { flex: 1; height: 5px; background: #f3f4f6; border-radius: 4px; overflow: hidden; min-width: 50px; }
+.tier-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.tier-bar-value { font-size: 11px; color: #6b7280; white-space: nowrap; }
+
+.remarks-cell { display: flex; align-items: center; gap: 4px; }
+.remarks-count { font-size: 11px; color: #6b7280; }
+
+
+.tier-bar-wrap {
+  &.variance-healthy .tier-bar-fill    { background-color: #16a34a; } // green
+  &.variance-explained .tier-bar-fill  { background-color: #0891b2; } // teal
+  &.variance-unexplained .tier-bar-fill { background-color: #dc2626; } // red
+}
+
+.variance-explained .tier-bar-value   { color: #0891b2; font-weight: 600; }
+.variance-unexplained .tier-bar-value { color: #dc2626; font-weight: 600; }
+// ── Responsive ──────────────────────────────────────────────────────────
+
+@media (max-width: 768px) {
+  .overview-grid { grid-template-columns: 1fr; }
+
+  .section-title-bar {
+    flex-direction: column;
+  }
+}
+
+.section-title-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.section-panel {
+  background-color: #f8f9fa;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: 20px;
+  padding-bottom: 12px;
+  border-radius: 12px;
+  margin-bottom: 0px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+}
+
+.section-header-row {
+  margin-bottom: 4px;
+
+  h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; color: #1f2937; }
+  p  { font-size: 13px; color: #6b7280; margin: 0 0 0px; }
+}
+
+.section-panel {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.section-header-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-title-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #001c4c;
+    margin: 0 0 2px;
+  }
+
+  p {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0;
+  }
+}
+
+.export-btn {
+  font-size: 12px;
+  height: 36px;
+  border-color: #d1d5db;
+  color: #374151;
+  flex-shrink: 0;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 4px; }
+
+  &:not([disabled]):hover { border-color: #001c4c; color: #001c4c; background: #eef2ff; }
+  &[disabled] { opacity: 0.5; cursor: not-allowed; }
+}
+
+
+@media (max-width: 768px) {
+  .overview-grid { grid-template-columns: 1fr; }
+  .section-title-bar { flex-direction: column; }
+
+  .employee-filter,
+  .company-filter {
+    ::ng-deep .mat-mdc-form-field-infix {
+      max-height: 140px; // a bit more room once it's the only thing on the line
+    }
+  }
+
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+.table-scroll-wrapper {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+
+  @media (max-width: 768px) {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, black calc(100% - 24px), transparent 100%);
+  }
+}
+
+.service-table td.due-date-healthy {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.service-table td.due-date-explained {
+  color: #0891b2;
+  font-weight: 600;
+
+  .overdue-icon { color: #0891b2; }
+}
+
+.service-table td.due-date-unexplained {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.employee-row-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 1px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+// ── Filters ────────────────────────────────────────────────────────────────
+// Replaces every filter-related rule in the old file:
+//   .dashboard-filters, .filter-field, .filters-main-row, .filter-row-employee,
+//   .employee-filter, .company-filter, .more-filters-*, .status-toggle-*,
+//   .filters-row, .status-filter, .filter-field-date, .action-chip,
+//   .overdue-toggle-field, and the filter rules inside both @media blocks.
+
+$navy: #001c4c;
+$navy-tint: #eef2ff;
+$border: #d1d5db;
+$text: #374151;
+$muted: #6b7280;
+$danger: #dc2626;
+$field-h: 40px;
+
+.dashboard-filters {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+
+  // Compact outline fields (Angular Material 18+ tokens)
+  --mat-form-field-container-height: #{$field-h};
+  --mat-form-field-container-vertical-padding: 10px;
+}
+
+.filter-field {
+  font-size: 13px;
+  width: 100%;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+  ::ng-deep .mat-mdc-form-field-icon-prefix > .mat-icon { padding: 0 6px 0 12px; color: $muted; }
+}
+
+// ── Primary row ───────────────────────────────────────────────────────────
+
+.filters-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.search-field   { flex: 1 1 240px; min-width: 200px; }   // takes all free width by default
+.has-employee-filter .search-field { flex: 0 1 240px; }  // fixed once Employees is shown
+.region-filter  { flex: 0 0 180px; }
+.employee-filter { flex: 1 1 280px; min-width: 240px; }
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: $field-h;
+  margin-left: auto;
+}
+
+.overdue-toggle {
+  display: flex;
+  align-items: center;
+  height: $field-h;
+  padding: 0 12px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  color: $text;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover { border-color: $muted; }
+
+  // Red tint when on, so an active "overdue" filter is noticeable at a glance
+  &.is-on {
+    border-color: $danger;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+}
+
+.more-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: $field-h;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  border-color: $border;
+  color: $text;
+  white-space: nowrap;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; margin: 0; }
+
+  &:hover,
+  &.more-filters-toggle-active {
+    border-color: $navy;
+    color: $navy;
+    background: $navy-tint;
+  }
+}
+
+.more-filters-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: $navy;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+// ── Collapsible panel ─────────────────────────────────────────────────────
+
+.more-filters-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden; // keeps collapsed fields out of the tab order
+  transition: grid-template-rows 0.25s ease, opacity 0.2s ease, margin-top 0.25s ease,
+    visibility 0s linear 0.25s;
+
+  &.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    margin-top: 12px;
+    transition-delay: 0s;
+  }
+}
+
+.more-filters-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.more-filters-inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  .filter-field { background: #fff; border-radius: 8px; }
+}
+
+.field-date      { grid-column: span 3; }
+.status-filter   { grid-column: span 6; }
+
+// Companies stretches into whatever space the quick-status controls leave
+.panel-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.company-filter { flex: 1 1 320px; min-width: 0; }
+
+.panel-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: $field-h;
+}
+
+.reset-btn {
+  font-size: 12px;
+  color: $navy;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 4px; }
+}
+
+// ── Segmented quick-status control ────────────────────────────────────────
+
+.status-toggle-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 8px;
+}
+
+.status-toggle-btn {
+  font-size: 12px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: $text;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover { background: #f3f4f6; }
+
+  &.status-toggle-active {
+    background: $navy;
+    color: #fff;
+  }
+}
+
+.more-filters-toggle:focus-visible,
+.status-toggle-btn:focus-visible,
+.overdue-toggle:focus-within {
+  outline: 2px solid $navy;
+  outline-offset: 2px;
+}
+
+// ── Chip fields: grow, then scroll ────────────────────────────────────────
+
+.employee-filter,
+.status-filter,
+.company-filter {
+  ::ng-deep .mat-mdc-form-field-infix {
+    max-height: 104px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb { background: $border; border-radius: 3px; }
+  }
+}
+
+// ── Autocomplete option content ───────────────────────────────────────────
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.option-label { flex: 1; }
+
+.option-check {
+  margin-left: auto;
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.option-all {
+  font-weight: 500;
+  border-bottom: 1px solid #eee;
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────
+
+@media (max-width: 1100px) {
+  .field-date     { grid-column: span 6; }
+  .status-filter  { grid-column: span 12; }
+}
+
+@media (max-width: 768px) {
+  .filters-toolbar { flex-direction: column; align-items: stretch; }
+
+  .search-field,
+  .region-filter,
+  .employee-filter { flex: 0 1 auto; min-width: 0; }
+
+  .toolbar-actions {
+    margin-left: 0;
+    height: auto;
+    flex-wrap: wrap;
+
+    .overdue-toggle,
+    .more-filters-toggle { flex: 1 1 auto; justify-content: center; }
+  }
+
+  .more-filters-inner { grid-template-columns: 1fr; }
+  .field-date,
+  .status-filter { grid-column: 1 / -1; }
+
+  .panel-row { flex-direction: column; align-items: stretch; }
+  .company-filter { flex: 0 1 auto; }
+  .panel-footer { justify-content: space-between; }
+
+  .status-toggle-group { flex: 1; }
+  .status-toggle-btn { flex: 1; text-align: center; }
+
+  .employee-filter,
+  .status-filter,
+  .company-filter {
+    ::ng-deep .mat-mdc-form-field-infix { max-height: 140px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-filters-panel,
+  .overdue-toggle,
+  .status-toggle-btn { transition: none; }
+}

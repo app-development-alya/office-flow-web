@@ -1,0 +1,82 @@
+<div class="centered-container">
+    @if(isLoading) {
+    <mat-progress-bar mode="indeterminate" style="margin-top: -20px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>{{ step === 'success' ? 'Message Sent' : 'Send Message' }}</h2>
+
+    <mat-dialog-content class="mat-typography">
+
+        <ng-container *ngIf="step === 'form'; else successView">
+
+            <form [formGroup]="messageForm" novalidate style="width: 100%;">
+                <mat-form-field appearance="fill" style="width: 100%;" *ngIf="isSuperAdmin()">
+                    <mat-label style="font-size: 13px;">Regions</mat-label>
+                    <mat-select formControlName="regionInput" name="regionInput" style="font-size: 13px;"
+                        (selectionChange)="onRegionChange()">
+                        <mat-option value="all" style="font-size: 13px;">All Regions</mat-option>
+                        <mat-option *ngFor="let region of regions" [value]="region" style="font-size: 13px;">
+                            {{ region.name }}
+                        </mat-option>
+
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Employees</mat-label>
+                    <mat-chip-grid #employeeChipList aria-label="Participants selection">
+                        @for (employee of selectedEmployees; track employee) {
+                        <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                            {{ employee.firstName }}
+                            <mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #participantsInput placeholder="Select employees..." [matAutocomplete]="participantsAuto"
+                            [formControl]="participantsInputControl" [matChipInputFor]="employeeChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                            style="font-size: 13px;" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #participantsAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee"
+                            style="font-size: 13px;">
+                            <div style="display: flex; gap: 20px; width: 100%;">
+                                <span style="flex: 1; font-size: 13px;">{{ employee.firstName }}
+                                    {{employee.lastName}}</span>
+                                <mat-icon *ngIf="selectedEmployees.includes(employee)" color="primary"
+                                    style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Message</mat-label>
+                    <textarea matInput formControlName="message" placeholder="Type your message"
+                        style="font-size: 13px;"></textarea>
+                </mat-form-field>
+
+            </form>
+            <mat-dialog-actions>
+                <button mat-button color="primary" type="button"
+                    [disabled]="messageForm.invalid || isLoading || selectedEmployees.length == 0"
+                    (click)="onSendMessage()" style="font-size: x-small;">
+                    SUBMIT
+                </button>
+            </mat-dialog-actions>
+
+        </ng-container>
+        <ng-template #successView>
+
+            <div class="success-container">
+                <p class="success-message">
+                    {{messageSuccess}}
+                </p>
+
+            </div>
+        </ng-template>
+
+    </mat-dialog-content>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

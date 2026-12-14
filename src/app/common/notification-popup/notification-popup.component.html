@@ -1,0 +1,7 @@
+<div class="notification-content" (click)="onNotificationClick($event)">
+    <button class="close-btn" (click)="close()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h4>{{ data.title }}</h4>
+    <p>{{ data.message }}</p>
+</div>

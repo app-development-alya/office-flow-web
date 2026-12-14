@@ -1,0 +1,69 @@
+<div class="centered-container">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h5 mat-dialog-title>EDIT SERVICE</h5>
+    <mat-dialog-content class="mat-typography" style="width: 100%; margin-top: 12px;">
+        <form [formGroup]="serviceForm">
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Staff Budgeted Time</mat-label>
+                <input matInput formControlName="staffAllocatedHours" placeholder="Format (1h30m, 2h, 15m etc)"
+                    name="staffAllocatedHoursInput" style="font-size: 13px;">
+                <mat-error *ngIf="serviceForm.get('staffAllocatedHours')?.hasError('pattern')" style="font-size: 13px;">
+                    Time must be in the format like 1h30m, 2h, 30m etc.
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Employee</mat-label>
+
+                <mat-select formControlName="employee" placeholder="Select an employee"
+                    panelClass="employee-select-panel" (openedChange)="onEmployeeDropdownOpen($event)">
+
+                    <mat-select-trigger style="font-size: 12px;">
+                        {{ serviceForm.get('employee')?.value?.firstName }}
+                        {{ serviceForm.get('employee')?.value?.lastName }}
+                    </mat-select-trigger>
+
+                    <div style="padding: 8px 12px; position: sticky; top: 0; background: white; z-index: 1;">
+                        <input #employeeSearch (keydown)="$event.stopPropagation()" (input)="onEmployeeSearch($event)"
+                            placeholder="Search employee..."
+                            style="width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; font-size: 12px; outline: none; box-sizing: border-box;" />
+                    </div>
+
+                    <mat-option *ngFor="let employee of filteredEmployeeList" [value]="employee"
+                        class="employee-option">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="avatar"
+                                style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #007bff; color: white; font-weight: 500; font-size: 13px;">
+                                <img *ngIf="employee.imageUrl" [src]="employee.imageUrl"
+                                    alt="{{ employee.firstName }} {{ employee.lastName }}" class="avatar-img"
+                                    style="width: 100%; height: 100%; object-fit: cover;">
+                                <ng-container *ngIf="!employee.imageUrl">
+                                    <div class="avatar-initials" [style.background-color]="getBgColor(employee.id!)"
+                                        [style.color]="getTextColor(getBgColor(employee.id!))"
+                                        style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                        {{ getInitials(employee.firstName, employee.lastName) }}
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <span class="employee-name" style="font-size: 12px;">
+                                {{ employee.firstName }} {{ employee.lastName }}
+                            </span>
+                        </div>
+                    </mat-option>
+
+                </mat-select>
+            </mat-form-field>
+
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="serviceForm.invalid" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

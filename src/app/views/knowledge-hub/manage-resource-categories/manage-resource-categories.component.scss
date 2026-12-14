@@ -1,0 +1,258 @@
+.table-container {
+    overflow-x: auto;
+    width: 100%;
+    padding-top: 0;
+  }
+  
+  .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: -20px;
+  }
+  
+  ::ng-deep {
+    div#mat-select-2-panel {
+      height: auto;
+      background: white !important;
+    }
+  }
+  
+  table {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  .mat-header-cell, .mat-cell {
+    padding: 8px 16px;
+  }
+  
+  .mat-header-cell {
+    font-weight: bold;
+  }
+  
+  body {
+    overflow-x: hidden; /* Prevent the whole page from scrolling horizontally */
+  }
+  
+  .add-button {
+    margin-left: auto;
+  }
+  
+  .action-icons {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 50px;
+  }
+  
+  .mat-table{    
+    border-radius: 8px;
+    overflow:hidden !important;
+  }
+  
+  .no-ripple .mat-chip {
+    pointer-events: none; /* This will also disable interactions like click */
+  }
+  
+  /* Alternative approach */
+  .no-ripple .mat-chip .mat-ripple-element {
+    display: none;
+  }
+  
+  .mat-mdc-row:hover {
+    background-color: lightgray;
+    cursor: pointer;
+  }
+  
+  .alert-bottom-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050; /* Ensure it appears above other elements */
+    max-width: 80%;
+  }
+  
+  .progress-overlay {
+    position: fixed; /* Ensures the overlay stays at the top of the viewport */
+    width: 100%;
+    z-index: 1000; /* Ensure it's above other elements */
+  }
+  
+  .empty-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    color: #757575;
+    padding: 80px;
+  }
+  
+  .empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    color: #bdbdbd;
+  }
+  
+  .empty-title {
+    font-size: 24px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  
+  .empty-description {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: #9e9e9e;
+  }
+
+.subcategory-header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 4rem;
+  height: 2px;
+  background: #3b82f6;
+}
+
+/* Resource Card Styling */
+.resource-card {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.resource-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  border-color: #bfdbfe;
+}
+
+.resource-card:hover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #3b82f6;
+}
+
+/* Resource Content Styling */
+.resource-description {
+  color: #4a5568;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.file-extension {
+  color: #718096;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Action Buttons Styling */
+.action-buttons {
+  padding-top: 1rem;
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.download-btn {
+
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+
+  transition: all 0.2s ease;
+}
+
+.download-btn:hover {
+  background: #eff6ff;
+}
+
+.delete-btn {
+  color: #ef4444;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.delete-btn:hover {
+  background: #fef2f2;
+}
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 16px;
+}
+
+.subcategory-section {
+  width: 100%;
+}
+
+/* Add these CSS styles */
+.category-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Delete button styles */
+.mat-icon-button[color="warn"] {
+  transition: all 0.2s ease;
+  background-color: rgba(211, 47, 47, 0.1);
+}
+
+.mat-icon-button[color="warn"]:hover {
+  background-color: rgba(211, 47, 47, 0.2);
+}
+
+.mat-icon-button[color="warn"] mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Add button styles */
+.add-subcategory-btn {
+  font-size: 0.75rem !important;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  padding: 0 12px;
+  height: 36px;
+  transition: all 0.2s ease;
+}
+
+.add-subcategory-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure proper vertical alignment */
+.subcategory-header {
+  display: flex;
+  align-items: center;
+  min-height: 40px; /* Match button height */
+}
+
+

@@ -1,0 +1,129 @@
+<div class="centered-container">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h2 mat-dialog-title>Edit Employee</h2>
+    <form [formGroup]="employeeForm">
+        <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+            <mat-label
+                style="display: block; text-align: left; padding-bottom: 8px; font-size: 13px; font-weight: bold;">
+                JOINING DATE
+            </mat-label>
+            <div style="width: 100%; display: flex; gap: 20px;">
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Joined On</mat-label>
+                    <input formControlName="joiningDate" matInput [matDatepicker]="joiningDateInput"
+                        style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="joiningDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #joiningDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('joiningDate')?.hasError('dateInvalid')">
+                    </mat-error>
+                </mat-form-field>
+
+            </div>
+
+
+        </mat-card>
+        <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+            <mat-label
+                style="display: block; text-align: left; padding-bottom: 8px; font-size: 13px; font-weight: bold;">
+                CONTRACT
+            </mat-label>
+            <div style="width: 100%; display: flex; gap: 20px;">
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Starts</mat-label>
+                    <input formControlName="contractStartDate" matInput [matDatepicker]="contractStartDateInput"
+                        (dateChange)="compareContractStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="contractStartDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #contractStartDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('contractStartDate')?.hasError('dateInvalid')">
+                        Start date must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Ends</mat-label>
+                    <input formControlName="contractEndDate" matInput [matDatepicker]="contractEndDateInput"
+                        (dateChange)="compareContractStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="contractEndDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #contractEndDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('contractEndDate')?.hasError('dateInvalid')">
+                        End date must be after start date
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+
+        </mat-card>
+        <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+            <mat-label
+                style="display: block; text-align: left; padding-bottom: 8px; font-size: 13px; font-weight: bold;">
+                VISA
+            </mat-label>
+            <div style="width: 100%; display: flex; gap: 20px;">
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Starts</mat-label>
+                    <input formControlName="visaStartDate" matInput [matDatepicker]="visaStartDateInput"
+                        (dateChange)="compareVisaStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="visaStartDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #visaStartDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('visaStartDate')?.hasError('dateInvalid')">
+                        Start date must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Ends</mat-label>
+                    <input formControlName="visaEndDate" matInput [matDatepicker]="visaEndDateInput"
+                        (dateChange)="compareVisaStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="visaEndDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #visaEndDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('visaEndDate')?.hasError('dateInvalid')">
+                        End date must be after start date
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        </mat-card>
+        <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+            <mat-label
+                style="display: block; text-align: left; padding-bottom: 8px; font-size: 13px; font-weight: bold;">
+                ILOE INSURANCE
+            </mat-label>
+            <div style="width: 100%; display: flex; gap: 20px;">
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Starts</mat-label>
+                    <input formControlName="iloeStartDate" matInput [matDatepicker]="iloeStartDateInput"
+                        (dateChange)="compareILOEStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="iloeStartDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #iloeStartDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('iloeStartDate')?.hasError('dateInvalid')">
+                        Start date must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label style="font-size: 13px;">Ends</mat-label>
+                    <input formControlName="iloeEndDate" matInput [matDatepicker]="iloeEndDateInput"
+                        (dateChange)="compareILOEStartAndEndDates()" style="font-size: 13px;" />
+                    <mat-datepicker-toggle matSuffix [for]="iloeEndDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #iloeEndDateInput></mat-datepicker>
+                    <mat-error style="font-size: 13px;"
+                        *ngIf="employeeForm.get('iloeEndDate')?.hasError('dateInvalid')">
+                        End date must be after start date
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        </mat-card>
+    </form>
+    <mat-dialog-actions style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: nowrap;">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+
+</div>

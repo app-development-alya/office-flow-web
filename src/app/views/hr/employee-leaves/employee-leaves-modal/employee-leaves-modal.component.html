@@ -1,0 +1,131 @@
+<div class="centered-container">
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -25px; margin-right: 0px; margin-top: -16px;"></mat-progress-bar>
+    }
+
+    <h2 mat-dialog-title class="dialog-title">
+        <mat-icon>event_available</mat-icon>
+        Add Leave
+    </h2>
+
+    <div>
+        <ng-container>
+            <form [formGroup]="leaveForm" class="leave-form">
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Leave type</mat-label>
+                    <mat-select formControlName="leaveType" name="leaveTypeInput"
+                        (selectionChange)="onLeaveTypeChange()">
+                        <mat-option *ngFor="let leaveType of dataSource" [value]="leaveType">
+                            {{ leaveType.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>From Date</mat-label>
+                        <input matInput [matDatepicker]="fromDatePicker" formControlName="fromDate" required
+                            (dateChange)="calculateLeaveDuration()">
+                        <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+                        <mat-datepicker #fromDatePicker></mat-datepicker>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>From Time</mat-label>
+                        <input matInput formControlName="fromTime" [ngxMatTimepicker]="fromTimePicker" [min]="minTime"
+                            [max]="maxTime" [format]="24">
+                        <ngx-mat-timepicker #fromTimePicker (timeSet)="onFromTimeSet($event)"
+                            [format]="24"></ngx-mat-timepicker>
+                    </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>To Date</mat-label>
+                        <input matInput [matDatepicker]="toDatePicker" formControlName="toDate" required
+                            (dateChange)="calculateLeaveDuration()">
+                        <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+                        <mat-datepicker #toDatePicker></mat-datepicker>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>To Time</mat-label>
+                        <input matInput formControlName="toTime" [ngxMatTimepicker]="toTimePicker" [min]="minTime"
+                            [max]="maxTime" [format]="24">
+                        <ngx-mat-timepicker #toTimePicker (timeSet)="onToTimeSet($event)"
+                            [format]="24"></ngx-mat-timepicker>
+                    </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline" class="full-width days-field">
+                    <mat-label>Total Leave (Days)</mat-label>
+                    <input matInput formControlName="days" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Reason</mat-label>
+                    <textarea matInput formControlName="reason" rows="3"></textarea>
+                </mat-form-field>
+
+                <div *ngIf="selectedLeaveTypeId === 2" class="upload-section">
+                    <div class="field-label">
+                        Supporting document
+                        <span class="field-hint">PDF, JPG or PNG · max 5MB</span>
+                    </div>
+
+                    <mat-form-field appearance="outline" class="full-width upload-field">
+                        <input matInput type="file" formControlName="document" (change)="onFileSelect($event)"
+                            accept=".pdf,.jpg,.jpeg,.png" hidden #fileInput>
+
+                        <div class="file-upload-container" [class.has-file]="leaveForm.get('document')?.value"
+                            [class.invalid]="leaveForm.get('document')?.invalid">
+                            <button mat-stroked-button type="button" (click)="fileInput.click()" class="upload-button">
+                                <mat-icon>cloud_upload</mat-icon>
+                                <span>Choose File</span>
+                            </button>
+
+                            <div class="file-info">
+                                <span class="file-name">
+                                    {{ selectedFile?.name || 'No file selected' }}
+                                </span>
+                                <mat-icon class="status-icon" *ngIf="leaveForm.get('document')?.value">
+                                    {{ leaveForm.get('document')?.invalid ? 'error' : 'check_circle' }}
+                                </mat-icon>
+                            </div>
+                        </div>
+                        <mat-error *ngIf="leaveForm.get('document')?.hasError('fileSize')">
+                            File size must be less than 5MB
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <mat-error class="date-error"
+                    *ngIf="leaveForm.get('toDate')?.hasError('minDate') || leaveForm.get('fromDate')?.hasError('minDate')">
+                    Dates must be at least 3 days from today
+                </mat-error>
+
+                <div class="info-note">
+                    <mat-icon>info</mat-icon>
+                    <span><strong>Note:</strong> Please make sure to reselect the dates after changing the leave
+                        type, as they may reset to default.</span>
+                </div>
+            </form>
+        </ng-container>
+
+        <div class="button-container">
+            <button mat-button type="button" mat-dialog-close class="cancel-btn" (click)="onCancel()">
+                Cancel
+            </button>
+            <button mat-flat-button color="primary" type="button" class="submit-btn" [disabled]="leaveForm.invalid"
+                (click)="onSubmit()">
+                Request
+            </button>
+        </div>
+    </div>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

@@ -1,0 +1,702 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" class="page-progress" aria-label="Loading"></mat-progress-bar>
+}
+<c-breadcrumb style="margin-left: 0px">
+    @if(isFromCompanyDetails) {
+    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    } @else if(isFromListServices) {
+    <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+        SERVICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+
+    } @else if(isFromInReviewServices) {
+    <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+        SERVICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+
+    } @else if(isFromCompanyInvoices) {
+    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoices()"
+        style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    } @else if(isFromDashboard) {
+    <c-breadcrumb-item url="/invoices/dashboard" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    }
+
+    @else {
+    <c-breadcrumb-item url="/invoices/all" style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    }
+</c-breadcrumb>
+
+@if(company) {
+<mat-card class="company-details-card expanded">
+    <mat-card-title>
+        <div class="card-header">
+            <div class="company-identity">
+                <div class="company-identity-text">
+                    <div class="company-name">
+                        <div class="company-avatar">{{ company.name?.charAt(0) }}</div>
+                        <span>{{ company.name }}</span>
+                    </div>
+                    @if (company.consultancy?.length) {
+                    <span class="consultancy-badge">
+                        <mat-icon>business_center</mat-icon>
+                        {{ getConsultancy() }}
+                    </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </mat-card-title>
+
+    <mat-card-content class="expanded-content">
+        <div class="detail-list">
+            <div class="detail-row">
+                <div class="detail-row-label service-label">
+                    <mat-icon class="detail-icon">design_services</mat-icon>
+                    Service
+                </div>
+                <span class="detail-value">{{ service?.name }} - {{ getServiceNumber() }}</span>
+            </div>
+        </div>
+
+        <div class="proposal-groups">
+            @if (proposal) {
+            @if (proposal.items?.length) {
+            <div class="proposal-group">
+                <div class="group-header">Fees</div>
+                <div class="grouped-list">
+                    @for (item of proposal.items; track item) {
+                    <div class="list-item">
+                        <span class="detail-label">{{ item.item }}:</span>
+                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{
+                            item.amount |
+                            number:'1.2-2' }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            @if (proposal.otherItems?.length) {
+            <div class="proposal-group">
+                <div class="group-header">Other Fees</div>
+                <div class="grouped-list">
+                    @for (item of proposal.otherItems; track item) {
+                    <div class="list-item">
+                        <span class="detail-label">{{ item.item }}:</span>
+                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{
+                            item.amount |
+                            number:'1.2-2' }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            @if (proposal.workDetails?.length) {
+            <div class="proposal-group">
+                <div class="group-header">Work Details</div>
+                <div class="grouped-list">
+                    @for (work of proposal.workDetails; track work) {
+                    <div class="list-item">
+                        <span class="detail-label">{{ work.work }}</span>
+                        <span class="block-text">
+                            @if (work.noOfTransactions) {
+                            {{ work.noOfTransactions }} transactions
+                            }
+                        </span>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+            @if(proposal.isUSD != undefined){
+            <div class="proposal-group">
+                <div class="group-header">Additional Details</div>
+                <div class="grouped-list">
+                    @if (proposal.isMonthly) {
+                    <div class="list-item">
+                        <span class="detail-label">Billing Frequency:</span>
+                        <span class="block-text" style="font-weight: bold; color: #001c4c;">Monthly (per month
+                            rate)</span>
+                    </div>
+                    }
+                    <div class="list-item">
+                        <span class="detail-label">Currency:</span>
+                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{proposal.isUSD ? 'USD'
+                            :'AED'}}</span>
+                    </div>
+
+                    <div class="list-item">
+                        <span class="detail-label">VAT:</span>
+                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{proposal.isVatIncluded ?
+                            'Included' :'Excluded'}}</span>
+                    </div>
+
+                </div>
+            </div>
+            }
+
+            @if (proposal.paymentTerms || proposal.notes) {
+            <div class="proposal-group">
+                <div class="group-header">Payment Terms/Notes</div>
+                <div class="group-content full-width">
+                    @if (proposal.paymentTerms) {
+                    <p class="block-text">
+                        {{ proposal.paymentTerms }}
+                    </p>
+                    }
+                    @if (proposal.notes) {
+                    <p class="block-text">
+                        {{ proposal.notes }}
+                    </p>
+                    }
+                </div>
+            </div>
+            }
+
+            } @else {
+            <div class="proposal-group">
+                <div class="group-content full-width no-proposal">
+                    <span>No proposal found for this service. Add proposal to generate invoce</span>
+                </div>
+            </div>
+            }
+        </div>
+
+        <div class="add-service" *ngIf="proposal">
+            <button mat-raised-button color="primary" (click)="togglePanel()" style="font-size: x-small;"
+                class="action-chip">{{
+                panelOpenState
+                ?
+                'CANCEL' : 'ADD INVOICE' }}</button>
+        </div>
+    </mat-card-content>
+</mat-card>
+}
+
+<mat-accordion style="margin: 0px">
+    <mat-expansion-panel id="invoice-expansion-panel" [expanded]="panelOpenState"
+        style="margin-left: 0px; margin-right: 0px;">
+        <ng-container *ngIf="step === 'form'; else successView">
+
+            <!-- ============ AI GENERATE ============ -->
+            <div class="ai-panel" [class.ai-panel--busy]="isGeneratingDraft">
+                <div class="ai-panel__head">
+                    <div class="ai-panel__icon"><mat-icon>auto_awesome</mat-icon></div>
+                    <div class="ai-panel__text">
+                        <div class="ai-panel__title">Generate with AI</div>
+                        <div class="ai-panel__sub">Describe the invoice in plain words and the form below is filled in
+                            for you. Review before submitting.</div>
+                    </div>
+                </div>
+
+                <div class="ai-panel__input-row">
+                    <mat-form-field appearance="outline" class="ai-panel__field" subscriptSizing="dynamic">
+                        <mat-label>Describe your invoice</mat-label>
+                        <input matInput #aiPromptInput maxlength="500" [disabled]="isGeneratingDraft"
+                            placeholder="e.g. audit fees 5% VAT, government charges 0% VAT, TRN 1000000000"
+                            (keyup.enter)="onGenerateWithAI(aiPromptInput.value)" [value]="DEFAULT_AI_PROMPT">
+                        <mat-hint align="end">{{ aiPromptInput.value.length }} / 500</mat-hint>
+                    </mat-form-field>
+                    <button mat-flat-button color="primary" type="button" class="action-chip" style="margin-top: 10px;"
+                        [disabled]="isGeneratingDraft" (click)="onGenerateWithAI(aiPromptInput.value)">
+                        <mat-icon>auto_awesome</mat-icon>
+                        {{ isGeneratingDraft ? 'Generating...' : 'Generate' }}
+                    </button>
+                </div>
+
+                <div class="ai-panel__examples">
+                    <span class="ai-panel__examples-label">Try:</span>
+                    <button type="button" class="ai-chip" [disabled]="isGeneratingDraft"
+                        (click)="aiPromptInput.value = ((aiPromptInput.value.trim() ? aiPromptInput.value.trim() + ', ' : '') + '50% advance').slice(0, 500); aiPromptInput.focus()">50%
+                        advance</button>
+                    <button type="button" class="ai-chip" [disabled]="isGeneratingDraft"
+                        (click)="aiPromptInput.value = ((aiPromptInput.value.trim() ? aiPromptInput.value.trim() + ', ' : '') + 'government charges').slice(0, 500); aiPromptInput.focus()">Government
+                        charges</button>
+                    <button type="button" class="ai-chip" [disabled]="isGeneratingDraft"
+                        (click)="aiPromptInput.value = ((aiPromptInput.value.trim() ? aiPromptInput.value.trim() + ', ' : '') + 'USD invoice').slice(0, 500); aiPromptInput.focus()">USD
+                        invoice</button>
+                </div>
+
+                @if (isGeneratingDraft) {
+                <div class="ai-status" role="status" aria-live="polite">
+                    <mat-icon class="ai-status__icon">auto_awesome</mat-icon>
+                    <div class="ai-status__msgs">
+                        <span>Reading your description...</span>
+                        <span>Filling in items and VAT...</span>
+                        <span>Almost done...</span>
+                    </div>
+                </div>
+                }
+
+                @if (aiWarnings?.length) {
+                <div class="ai-warn" role="alert">
+                    <div class="ai-warn__icon"><mat-icon>error_outline</mat-icon></div>
+                    <div class="ai-warn__body">
+                        <!-- <div class="ai-warn__title">
+                            {{ aiWarnings.length === 1 ? 'Please check 1 thing' : 'Please check ' + aiWarnings.length +
+                            ' things' }}
+                        </div> -->
+                        <ul class="ai-warn__list">
+                            @for (w of aiWarnings; track $index) {
+                            <li>{{ w }}</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                }
+                <div *ngIf="aiDrafted" style="font-size: 12px; opacity: .7; margin: 4px 0;">
+                    AI-generated draft from the proposal. Please review before submitting.
+                </div>
+            </div>
+
+
+            <!-- ============ FORM ============ -->
+            <form [formGroup]="invoicesForm" class="inv-form">
+
+                <!-- Invoice details -->
+                <section class="form-section">
+                    <h3 class="form-section__title">Invoice details</h3>
+
+                    <div class="form-grid">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Invoice number</mat-label>
+                            <input matInput formControlName="invoiceNumber" placeholder="Enter invoice number">
+                            <mat-error style="font-size: 11px;" *ngIf="invoicesForm.get('invoiceNumber')?.invalid">
+                                Invoice number is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>TRN number</mat-label>
+                            <input matInput type="text" formControlName="trnNumber" placeholder="Enter TRN number">
+                            <mat-error style="font-size: 11px;" *ngIf="invoicesForm.get('trnNumber')?.invalid">
+                                TRN number is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Invoice date</mat-label>
+                            <input matInput [matDatepicker]="invoiceDateInput" formControlName="invoiceDate" required
+                                placeholder="" />
+                            <mat-datepicker-toggle matSuffix [for]="invoiceDateInput"></mat-datepicker-toggle>
+                            <mat-datepicker #invoiceDateInput></mat-datepicker>
+                            <mat-error
+                                *ngIf="invoicesForm.get('invoiceDate')?.invalid && (invoicesForm.get('invoiceDate')?.touched || invoicesForm.get('invoiceDate')?.dirty)"
+                                style="font-size: 11px;">
+                                Invoice date is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Due date</mat-label>
+                            <input matInput [matDatepicker]="dueDateInput" formControlName="dueDate" required
+                                placeholder="" />
+                            <mat-datepicker-toggle matSuffix [for]="dueDateInput"></mat-datepicker-toggle>
+                            <mat-datepicker #dueDateInput></mat-datepicker>
+                            <mat-error
+                                *ngIf="invoicesForm.get('dueDate')?.invalid && (invoicesForm.get('dueDate')?.touched || invoicesForm.get('dueDate')?.dirty)"
+                                style="font-size: 11px;">
+                                Due date is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Terms</mat-label>
+                            <input matInput formControlName="terms" placeholder="Enter terms">
+                            <mat-error style="font-size: 11px;" *ngIf="invoicesForm.get('terms')?.invalid">
+                                Terms is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Subject</mat-label>
+                            <input matInput formControlName="subject" placeholder="Enter subject">
+                        </mat-form-field>
+                    </div>
+                </section>
+
+                <!-- Options -->
+                <section class="form-section">
+                    <h3 class="form-section__title">Options</h3>
+
+                    <div class="option-row">
+                        <div class="option-card" [class.option-card--on]="invoicesForm.get('isForConsultancy')?.value">
+                            <mat-slide-toggle color="primary" formControlName="isForConsultancy"
+                                (change)="onConsultancyToggle($event)">
+                                <label>For Consultancy</label>
+                            </mat-slide-toggle>
+                        </div>
+
+                        <div class="option-card" [class.option-card--on]="invoicesForm.get('isUSD')?.value">
+                            <mat-slide-toggle color="primary" formControlName="isUSD">
+                                <label>USD Invoice</label>
+                            </mat-slide-toggle>
+                        </div>
+                    </div>
+
+                    <mat-form-field appearance="outline" class="consultancy-select" subscriptSizing="dynamic"
+                        *ngIf="invoicesForm.get('isForConsultancy')?.value">
+                        <mat-label>Select Consultancy</mat-label>
+                        <mat-select formControlName="consultancy" (selectionChange)="onConsultancyChange($event)">
+                            <mat-option *ngFor="let consultancy of consultancies" [value]="consultancy">
+                                {{ consultancy.name }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </section>
+
+                <!-- Line items -->
+                <section class="form-section">
+                    <div class="form-section__bar">
+                        <h3 class="form-section__title">Items</h3>
+                        <button mat-stroked-button color="primary" type="button" (click)="addInvoiceForm()"
+                            class="add-items-btn">
+                            <mat-icon>add</mat-icon> Add Items
+                        </button>
+                    </div>
+
+                    <div formArrayName="invoicesFormArray" class="items-scroll">
+                        <div class="items-table">
+                            <div *ngFor="let invoice of invoicesFormArray().controls; let i = index" [formGroupName]="i"
+                                class="item-row">
+
+                                <mat-form-field appearance="outline" class="col-item" subscriptSizing="dynamic">
+                                    <mat-label>Item</mat-label>
+                                    <input matInput formControlName="item" placeholder="Select or type item"
+                                        [matAutocomplete]="itemAuto" (blur)="normalizeItem(i)">
+                                    <mat-autocomplete #itemAuto="matAutocomplete">
+                                        @for (option of getFilteredItems(invoice.get('item')?.value); track option) {
+                                        <mat-option [value]="option">{{ option }}</mat-option>
+                                        }
+                                    </mat-autocomplete>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="col-num" subscriptSizing="dynamic">
+                                    <mat-label>Quantity</mat-label>
+                                    <input type="number" matInput formControlName="quantity" required
+                                        onwheel="return false;" />
+                                    <mat-error
+                                        *ngIf="invoice.get('quantity')?.invalid && invoice.get('quantity')?.touched">
+                                        Enter quantity
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="col-num" subscriptSizing="dynamic">
+                                    <mat-label>Rate</mat-label>
+                                    <input type="number" matInput formControlName="rate" required
+                                        onwheel="return false;" />
+                                    <mat-error *ngIf="invoice.get('rate')?.invalid && invoice.get('rate')?.touched">
+                                        Enter rate
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="col-amt" subscriptSizing="dynamic">
+                                    <mat-label>Gross Amount</mat-label>
+                                    <input type="number" matInput formControlName="grossAmount" required
+                                        onwheel="return false;" />
+                                    <mat-error
+                                        *ngIf="invoice.get('grossAmount')?.invalid && invoice.get('grossAmount')?.touched">
+                                        Enter amount
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="col-vat" subscriptSizing="dynamic">
+                                    <mat-label>VAT %</mat-label>
+                                    <input type="number" matInput formControlName="vat" onwheel="return false;" />
+                                    <mat-error *ngIf="invoice.get('vat')?.invalid && invoice.get('vat')?.touched">
+                                        Enter VAT %
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline" class="col-amt" subscriptSizing="dynamic">
+                                    <mat-label>Total</mat-label>
+                                    <input type="number" matInput formControlName="total" required
+                                        onwheel="return false;" />
+                                    <mat-error *ngIf="invoice.get('total')?.invalid && invoice.get('total')?.touched">
+                                        Enter total amount
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <button mat-icon-button color="warn" type="button" class="col-del"
+                                    (click)="removeInvoiceForm(i)" matTooltip="Remove item">
+                                    <mat-icon color="warn">delete</mat-icon>
+                                </button>
+                            </div>
+
+                            @if (!invoicesFormArray().controls.length) {
+                            <div class="items-empty">
+                                <mat-icon>playlist_add</mat-icon>
+                                <span>No items yet. Click <strong>Add Items</strong> or use Generate with AI.</span>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </form>
+        </ng-container>
+        <ng-template #successView>
+            @if (isLoadingSendMail) {
+            <mat-progress-bar mode="indeterminate" style="margin-left: -25px; margin-right: 0px"></mat-progress-bar>
+            }
+            <div class="success-container">
+                <p class="success-message">
+                    {{invoiceSucessMessage}}
+                </p>
+                <form [formGroup]="emailForm" class="email-form" style="width: 100%;" *ngIf="!invoiceSendStatus">
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('email')?.invalid && emailForm.get('email')?.touched">
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['required']">
+                                Email is required.
+                            </ng-container>
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>CC</mat-label>
+                        <input matInput formControlName="cc" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('cc')?.invalid && emailForm.get('cc')?.touched">
+                            <ng-container *ngIf="emailForm.get('cc')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </form>
+
+            </div>
+        </ng-template>
+
+        <div class="button-container" style="display: flex; align-items: center; font-size: 13px; margin-top: 8px;">
+
+            @if(step === "form") {
+            <button mat-raised-button color="primary" type="button"
+                [disabled]="invoicesForm.invalid || uploadProgress > 0 || !hasInvoiceItems()" (click)="onUpload()"
+                style="font-size: x-small;" class="action-chip">
+                SUBMIT
+            </button>
+            <button mat-raised-button type="button" [disabled]="invoicesForm.invalid" (click)="onPreview()"
+                style="font-size: x-small; margin-left: 20px;" class="action-chip">
+                PREVIEW
+            </button>
+            } @else if(!invoiceSendStatus) {
+            <button mat-raised-button color="primary" type="button" (click)="onSendEmail()" style="font-size: x-small;"
+                [disabled]="emailForm.invalid || isLoadingSendMail" class="action-chip">
+                SEND
+            </button>
+            }
+
+        </div>
+    </mat-expansion-panel>
+
+</mat-accordion>
+@if (uploadProgress || isProcessing) {
+@if (isProcessing) {
+<mat-progress-bar mode="indeterminate" class="page-progress" aria-label="Processing"></mat-progress-bar>
+} @else {
+<mat-progress-bar mode="determinate" [value]="uploadProgress" class="page-progress"
+    aria-label="Uploading"></mat-progress-bar>
+}
+<div class="progress-pill" role="status" aria-live="polite">
+    <mat-icon>{{ isProcessing ? 'autorenew' : 'cloud_upload' }}</mat-icon>
+    <span>{{ isProcessing ? 'Processing invoice...' : 'Uploading ' + (uploadProgress | number:'1.0-0') + '%' }}</span>
+</div>
+}
+
+<div style="z-index: 100001 !important;">
+    @if (isLoading && !invoices.length) {
+    <div class="skeleton-wrap" aria-busy="true" aria-label="Loading invoices">
+        <div class="skeleton-summary">
+            <div class="sk-block">
+                <span class="sk sk-line sk-w-60"></span>
+                <span class="sk sk-line sk-lg sk-w-30"></span>
+            </div>
+            <div class="sk-block">
+                <span class="sk sk-line sk-w-60"></span>
+                <span class="sk sk-line sk-lg sk-w-40"></span>
+            </div>
+        </div>
+
+        @for (n of [1, 2, 3]; track n) {
+        <div class="skeleton-card">
+            <div class="skeleton-card__head">
+                <div class="skeleton-card__title">
+                    <span class="sk sk-line sk-lg" style="width: 110px;"></span>
+                    <span class="sk sk-line" style="width: 80px;"></span>
+                </div>
+                <span class="sk sk-pill"></span>
+            </div>
+            <div class="skeleton-card__amounts">
+                @for (a of [1, 2, 3, 4, 5, 6]; track a) {
+                <div class="sk-block">
+                    <span class="sk sk-line sk-sm sk-w-50"></span>
+                    <span class="sk sk-line sk-w-70"></span>
+                </div>
+                }
+            </div>
+            <div class="skeleton-card__footer">
+                <span class="sk sk-pill"></span>
+                <span class="sk sk-pill"></span>
+                <span class="sk sk-pill"></span>
+            </div>
+        </div>
+        }
+    </div>
+    }
+    @if (invoices.length) {
+    <!-- Summary bar -->
+    <div class="invoice-summary">
+        <div class="summary-item">
+            <span class="summary-label">Invoices</span>
+            <span class="summary-value">{{ invoices.length }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Remaining balance</span>
+            <span class="summary-value balance">{{ getRemainingBalance() | number:'1.2-2' }}</span>
+        </div>
+    </div>
+
+    <div class="invoice-list">
+        @for (invoice of $any(invoices); track $index) {
+        <div class="invoice-card" [style.cursor]="isAdmin() ? 'pointer' : 'default'"
+            (click)="isAdmin() ? navigateToEditInvoice(invoice) : null">
+
+            <!-- Header -->
+            <div class="invoice-card__header">
+                <div class="invoice-card__title">
+                    <span class="invoice-number">{{ invoice?.invoiceNumber }}</span>
+                    <span class="invoice-date">
+                        <mat-icon>event</mat-icon>
+                        {{ invoice?.invoiceDate | date:'dd/MM/yyyy' }}
+                    </span>
+                </div>
+                <div class="invoice-card__header-right">
+                    <span class="status-badge" [ngClass]="getStatusClass(invoice)">
+                        {{ getStatusLabel(invoice) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Amounts -->
+            <div class="invoice-card__amounts">
+                <div class="amount">
+                    <span class="amount__label">Gross</span>
+                    <span class="amount__value">{{ invoice?.gross | number:'1.2-2' }}</span>
+                </div>
+                <div class="amount">
+                    <span class="amount__label">VAT (%)</span>
+                    <span class="amount__value">{{ invoice?.vat }}</span>
+                </div>
+                <div class="amount">
+                    <span class="amount__label">Total</span>
+                    <span class="amount__value strong">{{ invoice?.total | number:'1.2-2' }}</span>
+                </div>
+                <div class="amount">
+                    <span class="amount__label">Credit note</span>
+                    <span class="amount__value">{{ invoice?.creditNoteTotal | number:'1.2-2' }}</span>
+                </div>
+                <div class="amount">
+                    <span class="amount__label">Paid</span>
+                    <span class="amount__value paid">{{ invoice?.paidAmount | number:'1.2-2' }}</span>
+                </div>
+                <div class="amount">
+                    <span class="amount__label">Balance</span>
+                    <span class="amount__value strong" [class.due]="getBalanceAmount(invoice) > 1">
+                        {{ getBalanceAmount(invoice) | number:'1.2-2' }}
+                    </span>
+                </div>
+            </div>
+
+
+            <!-- Footer actions -->
+            <div class="invoice-card__footer">
+
+                <!-- @if (isAdmin()) { -->
+                <button mat-button class="action-chip" (click)="navigateToEditInvoice(invoice)">
+                    <mat-icon fontIcon="edit" color="primary"></mat-icon>
+                    Edit invoice
+                </button>
+                <!-- } -->
+                <button mat-button class="action-chip" (click)="navigateToReceipt($event, invoice)">
+                    <mat-icon fontIcon="receipt" color="primary"></mat-icon>
+                    Receipt ({{ invoice.receiptsCount }})
+                </button>
+
+                <button mat-button class="action-chip" (click)="navigateToCreditNote($event, invoice)">
+                    <mat-icon fontIcon="description" color="primary"></mat-icon>
+                    Credit note ({{ invoice.creditNotesCount }})
+                </button>
+
+                @if (invoice?.hasFile) {
+                <button mat-button class="action-chip" (click)="downloadFile($event, invoice)">
+                    <mat-icon fontIcon="download" color="primary"></mat-icon>
+                    Download
+                </button>
+                }
+
+
+
+                @if (canGeneratePaymentLink(invoice)) {
+                <button mat-flat-button class="action-chip generate-link-btn"
+                    (click)="generatePaymentLink($event, invoice)" [disabled]="generatingLinkId !== undefined">
+                    <mat-icon fontIcon="add_link"></mat-icon>
+                    {{ generatingLinkId === invoice.id
+                    ? 'Generating...'
+                    : (getPaymentLink(invoice) ? 'Regenerate link' : 'Generate payment link') }}
+                </button>
+                }
+            </div>
+
+            <ng-container *ngIf="getPaymentLink(invoice) as link">
+                <div class="payment-link" (click)="$event.stopPropagation()">
+                    <mat-icon>link</mat-icon>
+                    <a [href]="link.url" target="_blank" rel="noopener" (click)="$event.stopPropagation()">{{ link.url
+                        }}</a>
+                    @if (link.expiresAt) {
+                    <span class="payment-link__expiry">
+                        Expires {{ link.expiresAt | date:'dd/MM/yyyy, HH:mm' }}
+                    </span>
+                    }
+                    <button mat-button type="button" class="send-link-btn"
+                        (click)="$event.stopPropagation(); openSendLinkDialog(invoice)">
+                        <mat-icon>send</mat-icon>
+                        Send
+                    </button>
+                    <button mat-button type="button"
+                        [matTooltip]="copiedInvoiceId === invoice.id ? 'Copied!' : 'Copy link'"
+                        (click)="$event.stopPropagation(); copyPaymentLink(invoice)">
+                        <mat-icon>{{ copiedInvoiceId === invoice.id ? 'check' : 'content_copy' }}</mat-icon>
+                    </button>
+                </div>
+            </ng-container>
+        </div>
+        }
+    </div>
+    } @else if (!isLoading) {
+    <div class="invoice-empty">
+        <mat-icon>hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No Invoices Available</h2>
+        <p class="empty-description">There are currently no invoices to display.</p>
+    </div>
+    }
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

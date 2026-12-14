@@ -1,0 +1,28 @@
+<div class="centered-container">
+    <h5 mat-dialog-title>EDIT SCHEDULE</h5>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="scheduleForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Time Spend (Logged time {{schedule?.timeSpend ??
+                    0}})</mat-label>
+                <input matInput formControlName="timeSpend" placeholder="Format (1h30m, 2h, 15m etc)"
+                    name="timeSpendInput" style="font-size: 13px;">
+                <mat-error *ngIf="scheduleForm.get('timeSpend')?.hasError('pattern')" style="font-size: 13px;">
+                    Time must be in the format like 1h30m, 2h, 30m etc.
+                </mat-error>
+            </mat-form-field>
+            @if(schedule?.isService == false) {
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Remarks</mat-label>
+                <textarea matInput formControlName="remarks" placeholder="Remarks" style="font-size: 13px;"></textarea>
+            </mat-form-field>
+            }
+
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="scheduleForm.invalid"
+            style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

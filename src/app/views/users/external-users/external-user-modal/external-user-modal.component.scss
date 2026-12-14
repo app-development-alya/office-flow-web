@@ -1,0 +1,12 @@
+.centered-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Center vertically */
+    align-items: center; /* Center horizontally */
+    text-align: center; /* Center text inside the container */  
+  }
+  .progress-overlay {
+    position: fixed; /* Ensures the overlay stays at the top of the viewport */
+    z-index: 1000; /* Ensure it's above other elements */
+  }
+  

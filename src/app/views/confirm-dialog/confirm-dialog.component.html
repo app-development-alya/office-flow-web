@@ -1,0 +1,12 @@
+<div style="padding: 8px;">
+    <h1 mat-dialog-title style="font-size: 13px;">{{ data.title }}</h1>
+    <div mat-dialog-content style="font-size: 13px; white-space: pre-line;">
+        <p>{{ data.message }}</p>
+    </div>
+    <div mat-dialog-actions class="dialog-actions">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">{{cancelButtonTitle.toUpperCase()}}</button>
+        <button mat-button color="warn" (click)="onConfirm()"
+            style="font-size: x-small;">{{confirmButtonTitle.toUpperCase()}}</button>
+    </div>
+
+</div>

@@ -1,0 +1,114 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" style="font-size: 14px;">CAMPAIGNS</c-breadcrumb-item>
+        </c-breadcrumb>
+        <div class="topbar-actions">
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ panelOpenState ? 'close' : 'add' }}</mat-icon>
+                {{ panelOpenState ? 'Cancel' : 'Add Campaign' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Add campaign ── -->
+    <mat-expansion-panel [expanded]="panelOpenState" class="add-panel">
+        <div class="add-panel-body">
+            <p class="add-panel-title">New Campaign</p>
+
+            <form [formGroup]="campaignForm" novalidate class="campaign-form">
+                <mat-form-field appearance="outline">
+                    <mat-label>Name</mat-label>
+                    <input matInput formControlName="name" />
+                    <mat-error *ngIf="campaignForm.get('name')?.invalid && campaignForm.get('name')?.touched">
+                        Name is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Title</mat-label>
+                    <textarea matInput formControlName="title" rows="2"></textarea>
+                    <mat-error *ngIf="campaignForm.get('title')?.invalid && campaignForm.get('title')?.touched">
+                        Title is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Body</mat-label>
+                    <textarea matInput formControlName="body" rows="5" cdkTextareaAutosize [cdkAutosizeMinRows]="3"
+                        [cdkAutosizeMaxRows]="10">
+                    </textarea>
+                    <mat-error *ngIf="campaignForm.get('body')?.invalid && campaignForm.get('body')?.touched">
+                        Body is required
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="form-footer">
+                    <button mat-flat-button color="primary" class="action-chip" (click)="addCampaign()"
+                        [disabled]="campaignForm.invalid || isLoading">
+                        <mat-icon>check</mat-icon> Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </mat-expansion-panel>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar" *ngIf="dataSource.length > 0">
+        <span class="summary-label">{{ pagination.totalRecords }} campaigns</span>
+    </div>
+
+    <!-- ── Campaign cards ── -->
+    <ng-container *ngIf="dataSource.length > 0; else emptyView">
+        <div class="campaign-list">
+            <div class="campaign-card" *ngFor="let element of dataSource" (click)="onRowClicked(element)">
+
+                <div class="avatar">
+                    <mat-icon>campaign</mat-icon>
+                </div>
+
+                <div class="cc-main">
+                    <div class="cc-name">{{ element.name }}</div>
+                    <div class="cc-title" [title]="element.title">{{ element.title }}</div>
+                </div>
+
+                <div class="cc-body" [title]="element.body">{{ element.body }}</div>
+
+                <div class="cc-actions">
+                    <button mat-icon-button class="delete-btn" aria-label="Delete campaign"
+                        (click)="onDelete($event, element)">
+                        <mat-icon fontIcon="delete"></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <ng-template #emptyView>
+        <div class="empty-view" *ngIf="!isLoading">
+            <mat-icon class="empty-icon">campaign</mat-icon>
+            <h2 class="empty-title">No campaigns found</h2>
+            <p class="empty-description">There are currently no campaigns to display. Create one using the Add
+                Campaign button above.</p>
+        </div>
+    </ng-template>
+
+    <!-- ── Paginator ── -->
+    @if((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+        (page)="onPageChange($event)" class="responsive-paginator">
+    </mat-paginator>
+    }
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

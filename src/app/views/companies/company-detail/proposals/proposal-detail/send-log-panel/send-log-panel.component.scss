@@ -1,0 +1,293 @@
+// src/app/features/proposals/send-log-panel/send-log-panel.component.scss
+
+.send-log-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.log-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  transition: background 0.15s;
+
+  &:hover { background: #f9fafe; }
+}
+
+.log-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.log-header-icon {
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+  color: #001c4c;
+}
+
+.log-header-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #001c4c;
+}
+
+.log-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-count {
+  font-size: 11px;
+  color: #999;
+}
+
+.chevron {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+  color: #999;
+  transition: transform 0.2s ease;
+
+  &.rotated { transform: rotate(-90deg); }
+}
+
+// ── Aging Badge ───────────────────────────────────────────────────────────────
+.aging-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+
+  .aging-icon {
+    font-size: 13px;
+    height: 13px;
+    width: 13px;
+  }
+
+  &.aging-none     { background: #f5f5f5; color: #9e9e9e; }
+  &.aging-fresh    { background: #e8f5e9; color: #2e7d32; }   // 0–3 days
+  &.aging-mild     { background: #fff8e1; color: #f57f17; }   // 4–6 days
+  &.aging-warm     { background: #fff3e0; color: #e65100; }   // 7–15 days
+  &.aging-hot      { background: #fce4ec; color: #c62828; }   // 16+ days
+}
+
+// ── Collapsible body ──────────────────────────────────────────────────────────
+.log-body {
+  border-top: 1px solid #f0f0f0;
+  max-height: 1000px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+  opacity: 1;
+
+  &.collapsed {
+    max-height: 0;
+    opacity: 0;
+    border-top-color: transparent;
+  }
+}
+
+// ── Action buttons ────────────────────────────────────────────────────────────
+.log-actions {
+  display: flex;
+  gap: 10px;
+  padding: 16px 20px 8px;
+  flex-wrap: wrap;
+}
+
+.log-action-btn {
+  font-size: 12px !important;
+  height: 34px;
+
+  mat-icon {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    margin-right: 4px;
+  }
+}
+
+// ── Loading skeleton ──────────────────────────────────────────────────────────
+.log-loading {
+  padding: 12px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.log-skeleton {
+  height: 48px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────────
+.log-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  color: #bbb;
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+// ── Timeline ──────────────────────────────────────────────────────────────────
+.log-timeline {
+  padding: 12px 20px 20px;
+}
+
+.log-entry {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+
+// Connector column (dot + vertical line)
+.entry-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 28px;
+}
+
+.entry-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 1;
+
+  .dot-icon {
+    font-size: 14px;
+    height: 14px;
+    width: 14px;
+    color: #fff;
+  }
+
+  &.dot-email    { background: #001c4c; }
+  &.dot-proposal_send    { background: #001c4c; }
+  &.dot-whatsapp { background: #25d366; }
+  &.dot-call     { background: #4caf50; }
+  &.dot-manual   { background: #9e9e9e; }
+  &.dot-followup   { background: #9e9e9e; }
+}
+
+.entry-line {
+  width: 2px;
+  flex: 1;
+  min-height: 16px;
+  background: #e8eaf6;
+  margin: 4px 0;
+}
+
+// Entry text content
+.entry-content {
+  flex: 1;
+  padding-bottom: 20px;
+  min-width: 0;
+}
+
+.log-entry.last .entry-content {
+  padding-bottom: 4px;
+}
+
+.entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.entry-type-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.entry-date {
+  font-size: 11px;
+  color: #999;
+}
+
+.entry-by,
+.entry-recipients,
+.entry-cc,
+.entry-notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.by-icon {
+  font-size: 13px;
+  height: 13px;
+  width: 13px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: #aaa;
+}
+
+.recipient-text {
+  word-break: break-all;
+  color: #555;
+}
+
+.entry-notes {
+  color: #555;
+  font-style: italic;
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}

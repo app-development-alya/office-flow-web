@@ -1,0 +1,21 @@
+.modal-container {
+  padding: 10px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  .mb-4 {
+    margin-bottom: 1.5rem;
+  }
+}
+
+mat-dialog-content {
+  padding-top: 8px !important;
+}
+
+mat-dialog-actions {
+  padding: 8px 0 4px !important;
+  justify-content: center;
+  gap: 12px;
+}

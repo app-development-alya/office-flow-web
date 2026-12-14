@@ -1,0 +1,15 @@
+<div class="centered-container">
+    <h2 mat-dialog-title>Edit Region</h2>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="regionForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Name</mat-label>
+                <input matInput formControlName="name" style="font-size: 13px;">
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

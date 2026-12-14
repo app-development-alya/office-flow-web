@@ -1,0 +1,388 @@
+<div *ngIf="isLoading || isExporting" class="progress-overlay" style="margin-left: -15px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="section-panel">
+    <div class="section-header-row">
+        <div class="section-title-bar">
+            <div>
+                <c-breadcrumb>
+                    <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">Service
+                        Analytics</c-breadcrumb-item>
+                    <c-breadcrumb-item [active]="true" class="breadcrumb-label" style="font-size: 14px;">Reviewers
+                        Overview</c-breadcrumb-item>
+                </c-breadcrumb>
+            </div>
+            <div>
+                <button mat-stroked-button class="export-btn action-chip" [disabled]="isExporting || !dashboard"
+                    (click)="exportServiceDashboardToExcel()">
+                    <mat-icon>download</mat-icon>
+                    {{ isExporting ? 'Exporting…' : 'Export' }}
+                </button>
+            </div>
+
+        </div>
+
+        <form [formGroup]="filterForm" class="dashboard-filters">
+
+            <!-- ── Primary row: always visible ─────────────────────────────────── -->
+            <div class="filters-toolbar" [class.has-employee-filter]="isSuperAdmin()">
+                <mat-form-field appearance="outline" class="filter-field employee-filter" *ngIf="isSuperAdmin()">
+                    <mat-label>Employees</mat-label>
+                    <mat-chip-grid #employeeChipList aria-label="Employee selection">
+                        @for (employee of selectedEmployeeObjects; track employee.id) {
+                        <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                            {{ employee.firstName }} {{ employee.lastName }}
+                            <mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input placeholder="Filter by employee…" [matAutocomplete]="employeeAuto"
+                            [formControl]="employeeInputControl" [matChipInputFor]="employeeChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="false" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #employeeAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option value="ALL" class="option-all">
+                            <div class="option-row">
+                                <mat-icon>select_all</mat-icon>
+                                <span>All employees</span>
+                            </div>
+                        </mat-option>
+                        <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee">
+                            <div class="option-row">
+                                <span class="option-label">{{ employee.firstName }} {{ employee.lastName }}</span>
+                                <mat-icon *ngIf="isEmployeeSelected(employee.id)" color="primary"
+                                    class="option-check">check</mat-icon>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <div class="toolbar-actions">
+                    <label class="overdue-toggle" [class.is-on]="filterForm.get('overdueOnly')?.value">
+                        <mat-slide-toggle formControlName="overdueOnly" color="warn" (change)="onFilterChange(true)">
+                            Overdue only
+                        </mat-slide-toggle>
+                    </label>
+
+                    <button type="button" mat-stroked-button class="more-filters-toggle"
+                        [class.more-filters-toggle-active]="showMoreFilters" [attr.aria-expanded]="showMoreFilters"
+                        aria-controls="more-filters-panel" (click)="toggleMoreFilters()" *ngIf="isSuperAdmin()">
+                        <mat-icon>tune</mat-icon>
+                        More filters
+                        <span class="more-filters-badge" *ngIf="activeMoreFiltersCount > 0">{{ activeMoreFiltersCount
+                            }}</span>
+                        <mat-icon class="more-filters-chevron">{{ showMoreFilters ? 'expand_less' : 'expand_more'
+                            }}</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Secondary filters: collapsible ──────────────────────────────── -->
+            <div class="more-filters-panel" id="more-filters-panel"
+                [class.expanded]="showMoreFilters || isEmployee() || isAdmin()">
+                <div class="more-filters-content">
+                    <div class="more-filters-inner">
+
+                        <mat-form-field appearance="outline" class="filter-field field-date">
+                            <mat-label>End date from</mat-label>
+                            <input formControlName="dateFrom" matInput [matDatepicker]="fromPicker"
+                                (dateChange)="onFilterChange(true)" />
+                            <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #fromPicker></mat-datepicker>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="filter-field field-date">
+                            <mat-label>End date to</mat-label>
+                            <input formControlName="dateTo" matInput [matDatepicker]="toPicker"
+                                (dateChange)="onFilterChange(true)" />
+                            <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #toPicker></mat-datepicker>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="filter-field status-filter">
+                            <mat-label>Statuses</mat-label>
+                            <mat-chip-grid #statusChipList aria-label="Status selection">
+                                @for (status of selectedStatuses; track status.id) {
+                                <mat-chip-row [removable]="true" (removed)="removeStatus(status)">
+                                    {{ status.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                                </mat-chip-row>
+                                }
+                                <input #statusInput placeholder="Search statuses…" [matAutocomplete]="statusAuto"
+                                    [formControl]="statusInputControl" [matChipInputFor]="statusChipList"
+                                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                    [matChipInputAddOnBlur]="true" />
+                            </mat-chip-grid>
+                            <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                                hideSingleSelectionIndicator>
+                                @for (status of filteredStatuses | async; track status.id) {
+                                <mat-option [value]="status">
+                                    <div class="option-row">
+                                        <span class="option-label">{{ status.name }}</span>
+                                        <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                            class="option-check">check</mat-icon>
+                                    </div>
+                                </mat-option>
+                                }
+                            </mat-autocomplete>
+                        </mat-form-field>
+
+                        <div class="panel-row">
+                            <mat-form-field appearance="outline" class="filter-field company-filter">
+                                <mat-label>Companies</mat-label>
+                                <mat-chip-grid #companyChipGrid aria-label="Company selection">
+                                    @for (company of selectedCompanies; track company) {
+                                    <mat-chip-row [removable]="true" (removed)="removeCompany(company)">
+                                        {{ company.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                                    </mat-chip-row>
+                                    }
+                                    <input #companyInput placeholder="Search companies…" [matAutocomplete]="companyAuto"
+                                        [formControl]="companyInputControl" [matChipInputFor]="companyChipGrid"
+                                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                                </mat-chip-grid>
+                                <mat-autocomplete #companyAuto="matAutocomplete"
+                                    (optionSelected)="selectCompany($event)" hideSingleSelectionIndicator>
+                                    <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                                        <div class="option-row">
+                                            <span class="option-label">{{ company.name }}</span>
+                                            <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                                class="option-check">check</mat-icon>
+                                        </div>
+                                    </mat-option>
+                                </mat-autocomplete>
+                            </mat-form-field>
+
+                            <div class="panel-footer">
+                                <div class="status-toggle-group" role="group" aria-label="Quick status filter">
+                                    <button type="button" *ngFor="let status of statusOptions" class="status-toggle-btn"
+                                        [class.status-toggle-active]="isStatusSelected(status.value)"
+                                        [attr.aria-pressed]="isStatusSelected(status.value)"
+                                        (click)="onStatusToggle(status.value)">
+                                        {{ status.label }}
+                                    </button>
+                                </div>
+
+                                <button type="button" mat-button class="reset-btn" *ngIf="activeMoreFiltersCount > 0"
+                                    (click)="resetMoreFilters()">
+                                    <mat-icon>restart_alt</mat-icon>
+                                    Clear filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="summary-strip" *ngIf="dashboard">
+    <button mat-button class="clear-selection-btn action-chip" *ngIf="hasSummarySelections"
+        (click)="clearSummarySelections()">
+        <mat-icon>close</mat-icon> Clear selection
+    </button>
+</div>
+
+<div class="overview-grid" *ngIf="dashboard">
+
+    <div class="analytics-card employee-summary-card" *ngIf="isSuperAdmin()">
+        <div class="analytics-card-header">
+            By employee <span class="header-hint">click name or a chip to filter · multi-select</span>
+        </div>
+        <div class="analytics-card-body p-0">
+            <div class="employee-summary-list" *ngIf="dashboard.summary.byEmployee.length; else noByEmployee">
+                <div class="employee-row" *ngFor="let e of dashboard.summary.byEmployee"
+                    [class.employee-row-selected]="isEmployeeSelected(e.employee.id)">
+                    <button type="button" class="employee-row-main" (click)="toggleEmployeeSelection(e.employee.id)">
+                        <span class="employee-row-check" [class.checked]="isEmployeeSelected(e.employee.id)">
+                            <mat-icon *ngIf="isEmployeeSelected(e.employee.id)">check</mat-icon>
+                        </span>
+                        <span class="employee-row-name">{{ e.employee.firstName }} {{ e.employee.lastName }}</span>
+                        <span class="employee-row-meta">
+                            <span class="employee-row-count">{{ e.totalServices }} {{ e.totalServices === 1 ? 'service'
+                                : 'services' }}</span>
+                            <span class="employee-row-time">{{ getReviewerTime(e.employee.id) }}</span>
+                        </span>
+                    </button>
+
+                    <div class="employee-row-categories" [class.expanded]="isEmployeeExpanded(e.employee.id)">
+                        <ng-container *ngIf="viewMode === 'category'; else serviceChipsTpl">
+                            <button type="button" class="category-chip"
+                                *ngFor="let c of getVisibleItems(e.categories, e.employee.id)"
+                                [class.category-chip-selected]="isCategorySelected(c.category.id, e.employee.id)"
+                                [disabled]="c.category.id === null"
+                                [style.background]="getCategoryColor(c.category.id).bg"
+                                [style.color]="getCategoryColor(c.category.id).text"
+                                (click)="toggleCategorySelection(c.category.id, e.employee.id)">{{ c.category.name }} ·
+                                {{
+                                c.totalServices }}</button>
+                            <button type="button" class="category-chip category-chip-more"
+                                *ngIf="getHiddenItemCount(e.categories, e.employee.id) > 0"
+                                (click)="toggleEmployeeExpand(e.employee.id)">
+                                +{{ getHiddenItemCount(e.categories, e.employee.id) }} more
+                            </button>
+                            <button type="button" class="category-chip category-chip-more"
+                                *ngIf="isEmployeeExpanded(e.employee.id) && e.categories.length > 3"
+                                (click)="toggleEmployeeExpand(e.employee.id)">
+                                Show less
+                            </button>
+                        </ng-container>
+                        <ng-template #serviceChipsTpl>
+                            <button type="button" class="category-chip"
+                                *ngFor="let s of getVisibleItems(e.services, e.employee.id)"
+                                [class.category-chip-selected]="isServiceSelected(s.service.id, e.employee.id)"
+                                [style.background]="getServiceColor(s.service.id).bg"
+                                [style.color]="getServiceColor(s.service.id).text"
+                                (click)="toggleServiceSelection(s.service.id, e.employee.id)">{{ s.service.name }} · {{
+                                s.totalServices
+                                }}</button>
+                            <button type="button" class="category-chip category-chip-more"
+                                *ngIf="getHiddenItemCount(e.services, e.employee.id) > 0"
+                                (click)="toggleEmployeeExpand(e.employee.id)">
+                                +{{ getHiddenItemCount(e.services, e.employee.id) }} more
+                            </button>
+                            <button type="button" class="category-chip category-chip-more"
+                                *ngIf="isEmployeeExpanded(e.employee.id) && e.services.length > 3"
+                                (click)="toggleEmployeeExpand(e.employee.id)">
+                                Show less
+                            </button>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+            <ng-template #noByEmployee>
+                <p class="no-data-text">No data.</p>
+            </ng-template>
+        </div>
+    </div>
+
+    <div class="analytics-card category-summary-card">
+        <div class="analytics-card-header">
+            Breakdown
+            <div class="view-toggle">
+                <button type="button" class="view-toggle-btn" [class.view-toggle-active]="viewMode === 'category'"
+                    (click)="setViewMode('category')">Category</button>
+                <button type="button" class="view-toggle-btn" [class.view-toggle-active]="viewMode === 'service'"
+                    (click)="setViewMode('service')">Service</button>
+            </div>
+        </div>
+        <div class="analytics-card-body">
+            <div class="category-chip-cloud" *ngIf="viewMode === 'category'; else serviceCloudTpl">
+                <button type="button" class="category-toggle-chip" *ngFor="let c of dashboard.summary.byCategory"
+                    [class.category-toggle-chip-selected]="isCategorySelected(c.category.id)"
+                    [disabled]="c.category.id === null" [style.background]="getCategoryColor(c.category.id).bg"
+                    [style.color]="getCategoryColor(c.category.id).text"
+                    (click)="toggleCategorySelection(c.category.id)">{{ c.category.name }} <span
+                        class="category-toggle-count">{{ c.totalServices }}</span></button>
+            </div>
+            <ng-template #serviceCloudTpl>
+                <div class="category-chip-cloud">
+                    <button type="button" class="category-toggle-chip" *ngFor="let s of dashboard.summary.byService"
+                        [class.category-toggle-chip-selected]="isServiceSelected(s.service.id)"
+                        [style.background]="getServiceColor(s.service.id).bg"
+                        [style.color]="getServiceColor(s.service.id).text"
+                        (click)="toggleServiceSelection(s.service.id)">{{ s.service.name }} <span
+                            class="category-toggle-count">{{ s.totalServices }}</span></button>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+</div>
+<div *ngIf="dashboard">
+    <span class="summary-strip-item">
+        <span class="summary-strip-value">{{ dashboard?.pagination?.totalRecords }}</span> services
+    </span>
+</div>
+
+
+<div class="analytics-card mt-3">
+
+    <div class="analytics-card-header">Services
+        <div class="totals-summary">
+            <div class="totals-stat">
+                <span class="totals-stat-label">Logged</span>
+                <span class="totals-stat-value">{{ formatMinutes(totalSpend) }}</span>
+            </div>
+            <div class="totals-stat-divider"></div>
+            <div class="totals-stat">
+                <span class="totals-stat-label">Allocated</span>
+                <span class="totals-stat-value">{{ formatMinutes(totalAllocated) }}</span>
+            </div>
+            <span class="totals-stat-badge" [ngClass]="'totals-badge-' + getTotalsVarianceStatus()">
+                {{ getTotalsPctLabel() }}
+            </span>
+        </div>
+    </div>
+
+    <div class="analytics-card-services p-0">
+        <div class="table-scroll-wrapper">
+            <table class="service-table" *ngIf="dashboard?.data?.length; else noServices">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Service</th>
+                        <th>Project Period</th>
+                        <th>Company</th>
+                        <th>Reviewer</th>
+                        <th>Employee</th>
+                        <th>Status</th>
+                        <th style="min-width: 150px;">End date</th>
+                        <!-- <th *ngFor="let tier of tierLabels">{{ tier.label }}</th> -->
+                        <th>Total</th>
+                        <!-- <th>Remarks</th> -->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of dashboard?.data" (click)="onOpenModal($event, row)" style="cursor: pointer;">
+                        <td>{{ row.serviceNumber }}</td>
+                        <td>{{ row.service?.name }}</td>
+                        <td>
+                            {{ row.fromDate ? (row.fromDate | date: 'MMM dd yyyy') : '--' }} - {{
+                            row.toDate ? (row.toDate | date: 'MMM dd yyyy') : '--' }}
+                        </td>
+                        <td>{{ row.company?.name }}</td>
+                        <td>{{ row.reviewer ? (row.reviewer.firstName + ' ' + row.reviewer.lastName) : 'Unassigned' }}
+                        </td>
+                        <td>{{ row.employee ? (row.employee.firstName + ' ' + row.employee.lastName) : 'Unassigned' }}
+                        </td>
+                        <td>
+                            <span class="status-badge"
+                                [ngClass]="'status-' + (row.status?.type || 'TODO').toLowerCase()">
+                                {{ row.status?.name || 'To do' }}
+                            </span>
+                        </td>
+                        <td [ngClass]="'due-date-' + getDueDateStatus(row)">
+                            <mat-icon *ngIf="isOverdue(row)" class="overdue-icon"
+                                matTooltip="Overdue">warning</mat-icon>
+                            {{ row.endDate | date: 'MMM d, y' }}
+                        </td>
+                        <td class="tier-cell">
+                            <ng-container *ngIf="getVarianceMeta(row) as variance">
+                                <div class="tier-bar-wrap" [ngClass]="variance.classes">
+                                    <div class="tier-bar-track">
+                                        <div class="tier-bar-fill"
+                                            [style.width.%]="getVariancePct(variance.allocated, variance.logged)"></div>
+                                    </div>
+                                    <span class="tier-bar-value">
+                                        {{ formatMinutes(variance.logged) }} / {{ formatMinutes(variance.allocated) }}
+                                        <span class="tier-bar-pct" *ngIf="variance.status === 'over'">({{
+                                            variance.pctLabel }})</span>
+                                    </span>
+                                </div>
+                            </ng-container>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ng-template #noServices>
+            <p class="no-data-text">No active services match these filters.</p>
+        </ng-template>
+    </div>
+</div>
+
+<!-- <mat-paginator *ngIf="dashboard" [length]="dashboard.pagination.totalRecords" [pageSize]="pageSize"
+    [pageIndex]="page - 1" [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPageChange($event)"></mat-paginator> -->
+
+<ngb-alert *ngIf="alertMessage" type="danger" (closed)="alertMessage = null">{{ alertMessage }}</ngb-alert>

@@ -1,0 +1,86 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap" #targetElement>
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">RESIGNATIONS</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Region filter (super admin only) ── -->
+    <div class="region-row" *ngIf="isSuperAdmin()">
+        <form [formGroup]="filterForm">
+            <div class="region-box">
+                <mat-icon>public</mat-icon>
+                <mat-select formControlName="regionInput" (selectionChange)="onRegionChange()"
+                    panelClass="region-select-panel" placeholder="Region" color="primary">
+                    <mat-option value="all">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region">
+                        {{ region.name }}
+                    </mat-option>
+                </mat-select>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Resignation cards ── -->
+    <div class="resignation-list" *ngIf="resignations.length > 0">
+        <div class="resignation-card" *ngFor="let resignation of resignations; trackBy: trackById"
+            [ngClass]="'status-' + resignation.status" (click)="onOpenModal($event, resignation)">
+
+            <div class="avatar">{{ initials(resignation.employee?.firstName, resignation.employee?.lastName) }}</div>
+
+            <!-- Employee + status -->
+            <div class="rc-main">
+                <div class="rc-name">
+                    {{ resignation.employee?.firstName }} {{ resignation.employee?.lastName }}
+                </div>
+                <span class="status-badge" [ngClass]="'status-' + resignation.status">
+                    {{ resignation.status?.toUpperCase() }}
+                </span>
+            </div>
+
+            <!-- Dates -->
+            <div class="rc-dates">
+                <div class="rc-line">
+                    <span class="rc-label">Resigned</span>
+                    {{ resignation.resignationDate ? (resignation.resignationDate | date:'dd/MM/yyyy') : '—' }}
+                </div>
+                <div class="rc-line">
+                    <span class="rc-label">Last day</span>
+                    {{ resignation.lastWorkingDate ? (resignation.lastWorkingDate | date:'dd/MM/yyyy') : '—' }}
+                </div>
+            </div>
+
+            <!-- Reason + notes -->
+            <div class="rc-remarks">
+                <div class="rc-remark" *ngIf="resignation.reason">
+                    <span class="rc-label">Reason</span>
+                    <span class="rc-remark-text" [title]="resignation.reason">{{ resignation.reason }}</span>
+                </div>
+                <div class="rc-remark" *ngIf="resignation.notes">
+                    <span class="rc-label">Notes</span>
+                    <span class="rc-remark-text" [title]="resignation.notes">{{ resignation.notes }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Empty state ── -->
+    @if (!isLoading && resignations.length === 0) {
+    <div class="empty-view">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No resignations found</h2>
+        <p class="empty-description">There are no resignations to display currently.</p>
+    </div>
+    }
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

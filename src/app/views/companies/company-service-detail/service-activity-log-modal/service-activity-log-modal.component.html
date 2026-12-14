@@ -1,0 +1,110 @@
+@if(isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container">
+    <div mat-dialog-title class="activity-log-header">
+        <span class="title">Activity Log</span>
+        <span class="subtitle">
+            {{ this.companyService?.company?.name }} •
+            {{ this.companyService?.serviceNumber }} -
+            {{ this.companyService?.service?.name }}
+        </span>
+    </div>
+    <button mat-icon-button color="primary" (click)="downloadAsPDF()"
+        style="position: absolute; top: 12px; right: 60px;" matTooltip="Download Activity Log as PDF">
+        <mat-icon>download</mat-icon>
+    </button>
+    <button mat-icon-button (click)="closeDialog()" style="position: absolute; top: 12px; right: 12px;">
+        <mat-icon>close</mat-icon>
+    </button>
+    <div class="mat-typography" style="width: 100%; padding-top: 8px; max-height: 80vh; overflow-y: auto;">
+
+        <div *ngIf="!isLoading && logs.length === 0" class="text-muted" style="text-align: center; padding: 16px;">
+            No activity logs found.
+        </div>
+
+        <div *ngFor="let log of logs" class="log-entry" style="margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <span style="font-weight: bold; ">{{
+                            log.message }}</span>
+                    </div>
+                    <div *ngIf="log.details" style="margin-top: 4px; margin-left: 0px; margin-bottom: 4px;">
+                        <ng-container *ngIf="isDateChange(log.details)">
+                            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                                <div *ngIf="log.details.oldValue" style="display: flex; align-items: center; gap: 4px;">
+                                    <span role="text" class="text-muted">From:</span>
+                                    <span style="font-weight: 500;" class="text-muted">
+                                        {{ (log.details?.oldValue | date: 'dd/MM/yyyy') ?? 'N/A' }}
+                                    </span>
+                                </div>
+                                <mat-icon *ngIf="log.details.oldValue"
+                                    style="font-size: 16px; width: 16px; height: 16px;">arrow_right_alt</mat-icon>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span *ngIf="log.details.oldValue" role="text">To:</span>
+                                    <span style="font-weight: 500;">
+                                        {{ (log.details?.newValue | date: 'dd/MM/yyyy') ?? 'N/A' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </ng-container>
+
+                        <ng-container *ngIf="isGenericChange(log.details)">
+                            <div style="font-size: 13px; width: 100%; text-align: left;"
+                                [ngClass]="{ 'remarks-layout': log.details.field === 'remarks' }">
+                                <div style="display: flex; align-items: center; gap: 8px;"
+                                    *ngIf="log.details.field !== 'remarks'">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span class="text-muted">{{ log.details.field | titlecase }}:</span>
+                                        <span
+                                            *ngIf="log.details.oldValue !== null && log.details.oldValue !== undefined"
+                                            class="text-muted">
+                                            {{ log.details.oldValue }}
+                                        </span>
+                                    </div>
+                                    <mat-icon
+                                        *ngIf="log.details.oldValue !== null && log.details.oldValue !== undefined"
+                                        style="font-size: 16px; width: 16px; height: 16px;">arrow_right_alt</mat-icon>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <span style="font-weight: 500;"
+                                            *ngIf="log.details.newValue !== null && log.details.newValue !== undefined">
+                                            {{ log.details.newValue }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Special layout for remarks -->
+                                <div *ngIf="log.details.field === 'remarks'"
+                                    style="display: flex; flex-direction: column; gap: 4px;">
+                                    <div *ngIf="log.details.oldValue !== null && log.details.oldValue !== undefined">
+                                        <span class="text-muted">Old Remarks:</span>
+                                    </div>
+                                    <div *ngIf="log.details.oldValue !== null && log.details.oldValue !== undefined"
+                                        style=" padding: 0px; border-radius: 4px;">{{
+                                        log.details.oldValue }}</div>
+
+                                    <div *ngIf="log.details.oldValue !== null && log.details.oldValue !== undefined"
+                                        style="margin-top: 0px;"><span class="text-muted">New Remarks:</span></div>
+                                    <div style="padding: 0px; font-weight: 500;">
+                                        {{ log.details.newValue || 'Empty' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="text-muted" style="font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                        <span>{{ log.user?.firstName || '' }} {{ log.user?.lastName || '' }}</span>
+                        <span>•</span>
+                        <span>{{ getTimeAgo(log.timestamp?.toString()) }}</span> •
+                        <span>{{ log.timestamp | date: 'dd/MM/yyyy, h:mm a' }}</span>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <mat-divider style="margin-top: 12px;"></mat-divider>
+        </div>
+    </div>
+</div>

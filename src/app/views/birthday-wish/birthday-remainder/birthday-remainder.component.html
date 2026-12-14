@@ -1,0 +1,124 @@
+<button class="birthday-fab" (click)="togglePanel()" [class.active]="isOpen">
+    <mat-icon class="icon-cake">cake</mat-icon>
+    <span class="badge" *ngIf="todayCount">{{ todayCount }}</span>
+</button>
+
+<div class="birthday-panel" [class.open]="isOpen">
+    <div class="panel-header">
+        <h6 class="mb-0">Birthdays</h6>
+        <button mat-icon-button (click)="togglePanel()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="panel-body">
+        <!-- Today's Birthdays -->
+        <div class="birthday-section" *ngIf="todayBirthdays.length">
+            <h6 class="section-title text-success">Today</h6>
+            <div class="birthday-card today" *ngFor="let b of todayBirthdays; let i = index">
+                <!-- Avatar + Info -->
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="avatar-circle">
+                        <ng-container *ngIf="b.imageUrl; else initials">
+                            <img [src]="b.imageUrl" class="avatar-img" [alt]="b.firstName" />
+                        </ng-container>
+
+                        <ng-template #initials>
+                            <div class="initials-wrapper" [style.background-color]="getBgColor(b.employeeId!)"
+                                [style.color]="getTextColor(getBgColor(b.employeeId!))">
+                                {{ getInitials(b.firstName, b.lastName) }}
+                            </div>
+                        </ng-template>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">{{ b.firstName }} {{ b.lastName }}</div>
+                    </div>
+                </div>
+
+                <!-- Inline Wish Input -->
+                <div class="wish-input" *ngIf="b.showInput">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Write a birthday wish...</mat-label>
+                        <textarea matInput rows="2" [(ngModel)]="b.message" placeholder="Happy Birthday!"></textarea>
+                    </mat-form-field>
+                    <div class="d-flex justify-content-end gap-2 mt-1">
+                        <button mat-button (click)="cancelWish(i, 'today')">Cancel</button>
+                        <button mat-raised-button color="primary" [disabled]="!b.message?.trim() || b.sending"
+                            (click)="sendWish(b)">
+                            <span *ngIf="!b.sending">Send</span>
+                            <mat-spinner diameter="18" *ngIf="b.sending"></mat-spinner>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Toggle Button -->
+                <div class="text-end mt-2" *ngIf="!b.showInput">
+                    <button mat-stroked-button size="small" (click)="b.showInput = true">
+                        <mat-icon fontSize="small">edit</mat-icon> Wish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Birthdays -->
+        <div class="birthday-section" *ngIf="upcomingBirthdays.length">
+            <h6 class="section-title">Upcoming</h6>
+            <div class="birthday-card" *ngFor="let b of upcomingBirthdays; let i = index">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="avatar-circle">
+
+                        <ng-container *ngIf="b.imageUrl; else initials">
+                            <img [src]="b.imageUrl" class="avatar-img" [alt]="b.firstName" />
+                        </ng-container>
+
+                        <ng-template #initials>
+                            <div class="initials-wrapper" [style.background-color]="getBgColor(b.employeeId!)"
+                                [style.color]="getTextColor(getBgColor(b.employeeId!))">
+                                {{ getInitials(b.firstName, b.lastName) }}
+                            </div>
+                        </ng-template>
+
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">{{ b.firstName }} {{ b.lastName }}</div>
+                        <small class="text-muted">
+                            {{ b.date | date:'MMM dd' }} (in {{ b.daysAway }} days)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Inline Wish Input -->
+                <div class="wish-input" *ngIf="b.showInput">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Write a birthday wish...</mat-label>
+                        <textarea matInput rows="2" [(ngModel)]="b.message" placeholder="Happy Birthday!"></textarea>
+                    </mat-form-field>
+                    <div class="d-flex justify-content-end gap-2 mt-1">
+                        <button mat-button (click)="cancelWish(i, 'upcoming')">Cancel</button>
+                        <button mat-raised-button color="primary" [disabled]="!b.message?.trim() || b.sending"
+                            (click)="sendWish(b)">
+                            <span *ngIf="!b.sending">Send</span>
+                            <mat-spinner diameter="18" *ngIf="b.sending"></mat-spinner>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Toggle Button -->
+                <div class="text-end mt-2" *ngIf="!b.showInput">
+                    <button mat-stroked-button size="small" (click)="b.showInput = true">
+                        <mat-icon fontSize="small">edit</mat-icon> Wish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state text-center py-5" *ngIf="!todayBirthdays.length && !upcomingBirthdays.length">
+            <div class="empty-icon-wrapper mb-3">
+                <mat-icon class="empty-icon">cake</mat-icon>
+            </div>
+            <h6 class="text-muted fw-medium mb-1">No Birthdays This Week</h6>
+            <p class="text-muted small">All celebrations are on pause. Check back soon!</p>
+        </div>
+    </div>
+</div>

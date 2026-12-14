@@ -1,0 +1,46 @@
+<div class="centered-container">
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -25px; margin-right: 0px; margin-top: -16px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>Add Time</h2>
+    <div>
+        <ng-container>
+            <form [formGroup]="leaveForm">
+                <div style="padding-top: 0px; margin-top: 12px;">
+
+                    <div style="width: 100%; display: flex; gap: 8px;">
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label>From Time</mat-label>
+                            <input matInput formControlName="fromTime" [ngxMatTimepicker]="fromTimePicker"
+                                [min]="minTime" [max]="maxTime" [format]="12">
+
+                            <ngx-mat-timepicker #fromTimePicker (timeSet)="onFromTimeSet($event)"
+                                [format]="12"></ngx-mat-timepicker>
+                        </mat-form-field>
+                    </div>
+
+                    <div style=" width: 100%; display: flex; gap: 8px; margin-top: 8px;">
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label>To Time</mat-label>
+                            <input matInput formControlName="toTime" [ngxMatTimepicker]="toTimePicker" [min]="minTime"
+                                [max]="maxTime" [format]="12">
+                            <ngx-mat-timepicker #toTimePicker (timeSet)="onToTimeSet($event)"
+                                [format]="12"></ngx-mat-timepicker>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </form>
+        </ng-container>
+        <div class="button-container"
+            style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+            <button mat-button color="primary" type="button" style="font-size: x-small;" [disabled]="leaveForm.invalid"
+                (click)="onSubmit()">
+                UPDATE
+            </button>
+        </div>
+    </div>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

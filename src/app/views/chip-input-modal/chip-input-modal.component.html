@@ -1,0 +1,49 @@
+<div style="padding: 16px; min-width: 300px;">
+    <h1 mat-dialog-title style="font-size: 16px; margin-bottom: 16px;">
+        {{ data.title }}
+    </h1>
+
+    <div mat-dialog-content>
+        <form [formGroup]="inputForm" novalidate>
+            <div *ngIf="regions.length > 1">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">
+                        Regions<span>*</span>
+                    </mat-label>
+                    <mat-chip-grid #chipList aria-label="Region selection" style="font-size: 13px;">
+
+                        @for (region of selectedRegions; track region) {
+                        <mat-chip-row [removable]="true" (removed)="removeRegion(region)" style="font-size: 13px;">
+                            {{ region.name }}
+                            <mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #regionInput placeholder="Search region..." [matAutocomplete]="auto"
+                            [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                            style="font-size: 13px;" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+                        <mat-option *ngFor="let region of filteredRegions | async" [value]="region"
+                            style="font-size: 13px;">
+                            <div style="display: flex; gap: 20px; width: 100%;" style="font-size: 13px;">
+                                <span style="flex: 1;" style="font-size: 13px;">{{ region.name }}</span>
+                                <mat-icon *ngIf="selectedRegions.includes(region)" color="primary"
+                                    style="margin-left: auto;">check</mat-icon>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+            </div>
+        </form>
+    </div>
+
+    <div mat-dialog-actions class="dialog-actions">
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">
+            {{ cancelButtonTitle.toUpperCase() }}
+        </button>
+        <button mat-raised-button color="primary" (click)="onConfirm()" style="font-size: x-small;">
+            {{ confirmButtonTitle.toUpperCase() }}
+        </button>
+    </div>
+</div>

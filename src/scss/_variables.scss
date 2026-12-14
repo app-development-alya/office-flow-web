@@ -1,0 +1,16 @@
+// Variable overrides
+//
+// If you want to customize your project please add your variables below.
+
+$enable-deprecation-messages: false !default;
+
+
+$primary: #001c4c;   // matches --cui-primary in styles.scss
+$primary-rgb: 0, 28, 76;
+
+// optional but recommended: keep the rest of the palette consistent
+$secondary: #64748b;
+$info: #0ea5e9;
+$success: #22c55e;
+$warning: #f59e0b;
+$danger: #ef4444;

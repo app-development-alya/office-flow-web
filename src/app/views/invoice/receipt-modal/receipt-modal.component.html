@@ -1,0 +1,153 @@
+@if (uploadProgress > 0 && uploadProgress < 100) { <mat-progress-bar mode="determinate" [value]="uploadProgress"
+    style="margin-top: 0px;"></mat-progress-bar>
+    }
+    @if (isProcessing) {
+    <mat-progress-bar mode="indeterminate" style="margin-top: 0px;"></mat-progress-bar>
+    }
+    <div class="centered-container">
+        <h2 mat-dialog-title>{{ step === 'success' ? 'Receipt Generated' : 'Generate Receipt' }}</h2>
+
+        <ng-container *ngIf="step === 'form'; else successView">
+            <form [formGroup]="receiptForm">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Receipt number</mat-label>
+                    <input matInput formControlName="receiptNumber" style="font-size: 13px;" readonly>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 15px;">Date</mat-label>
+                    <input matInput [matDatepicker]="receiptDateInput" matInput formControlName="date" required
+                        placeholder="" style="font-size: 15px;" />
+                    <mat-datepicker-toggle matSuffix [for]="receiptDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #receiptDateInput></mat-datepicker>
+                    <mat-error
+                        *ngIf="receiptForm.get('date')?.invalid && (receiptForm.get('date')?.touched || receiptForm.get('date')?.dirty)"
+                        style="font-size: 11px;">
+                        Receipt date is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Payment method</mat-label>
+                    <mat-select formControlName="paymentMethod" style="font-size: 13px;"
+                        (selectionChange)="onPaymentMethodChange($event)">
+                        <mat-option *ngFor="let paymentMethod of paymentMethods" [value]="paymentMethod"
+                            style="font-size: 13px;">
+                            {{ paymentMethod }}
+                        </mat-option>
+                    </mat-select>
+                    <mat-error
+                        *ngIf="receiptForm.controls['paymentMethod'].invalid && receiptForm.controls['paymentMethod'].touched"
+                        style="font-size: 13px;">
+                        Payment Method is required
+                    </mat-error>
+                </mat-form-field>
+
+                <div *ngIf="showCheckSection()">
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Cheque number</mat-label>
+                        <input matInput formControlName="chequeNumber" style="font-size: 13px;">
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 15px;">Cheque date</mat-label>
+                        <input matInput [matDatepicker]="chequeDateInput" matInput formControlName="chequeDate"
+                            placeholder="" style="font-size: 15px;" />
+                        <mat-datepicker-toggle matSuffix [for]="chequeDateInput"></mat-datepicker-toggle>
+                        <mat-datepicker #chequeDateInput></mat-datepicker>
+                        <mat-error
+                            *ngIf="receiptForm.get('chequeDate')?.invalid && (receiptForm.get('chequeDate')?.touched || receiptForm.get('chequeDate')?.dirty)"
+                            style="font-size: 11px;">
+                            Cheque date is required
+                        </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Bank</mat-label>
+                        <input matInput formControlName="bank" style="font-size: 13px;">
+                    </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Employee</mat-label>
+                    <mat-select formControlName="employee" name="employeeInput" style="font-size: 13px;" required>
+                        <mat-option *ngFor="let employee of employees" [value]="employee" style="font-size: 13px;">
+                            {{ employee.firstName }} {{ employee.lastName }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Amount</mat-label>
+                    <input type="number" matInput formControlName="invoiceAmount" required placeholder=""
+                        style="font-size: 13px;" onwheel="return false;" />
+                    <mat-error
+                        *ngIf=" receiptForm.get('invoiceAmount')?.invalid && receiptForm.get('invoiceAmount')?.touched"
+                        style="font-size: 11px;">
+                        Enter amount
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Remarks</mat-label>
+                    <input matInput formControlName="being" style="font-size: 13px;">
+                </mat-form-field>
+            </form>
+
+            <mat-dialog-actions>
+                <button mat-button color="primary" type="button"
+                    [disabled]="receiptForm.invalid || uploadProgress > 0 || isProcessing" (click)="onUpload()"
+                    style="font-size: x-small;">
+                    SUBMIT
+                </button>
+                <button mat-button type="button" [disabled]="receiptForm.invalid" (click)="onPreview()"
+                    style="font-size: x-small; margin-left: 20px;">
+                    PREVIEW
+                </button>
+            </mat-dialog-actions>
+
+        </ng-container>
+        <ng-template #successView>
+
+            <div class="success-container">
+                <p class="success-message">
+                    {{receiptSucessMessage}}
+                </p>
+                <form [formGroup]="emailForm" class="email-form" style="width: 100%;" *ngIf="!receiptSendStatus">
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('email')?.invalid && emailForm.get('email')?.touched">
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['required']">
+                                Email is required.
+                            </ng-container>
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>CC</mat-label>
+                        <input matInput formControlName="cc" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('cc')?.invalid && emailForm.get('cc')?.touched">
+                            <ng-container *ngIf="emailForm.get('cc')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </form>
+                <mat-dialog-actions>
+
+                    <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+                    <button mat-button (click)="onSendEmail()" color="primary"
+                        [disabled]="emailForm.invalid || isLoading" style="font-size: x-small;"
+                        *ngIf="!receiptSendStatus">
+                        SEND EMAIL
+                    </button>
+                </mat-dialog-actions>
+
+            </div>
+        </ng-template>
+
+        <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+            {{ alertMessage }}
+        </ngb-alert>
+    </div>

@@ -1,0 +1,30 @@
+@if (showBirthday) {
+<div class="birthday-overlay" [@slideDown]>
+    <div class="birthday-card">
+
+        <div class="birthday-content">
+
+            <div class="birthday-header">
+                <div class="profile-avatar">
+                    @if(user?.imageUrl) {
+                    <img [src]="user?.imageUrl" alt="{{ employeeName }}" class="avatar-img" />
+                    } @else {
+                    <div class="avatar-initials" [style.background-color]="getBgColor()" [style.color]="getTextColor()">
+                        {{ getInitials() }}
+                    </div>
+                    }
+                </div>
+                <h2>Happy Birthday, {{ employeeName }}!</h2>
+            </div>
+
+            <p class="birthday-message">
+                Wishing you a day full of joy, laughter, and sweet moments.
+            </p>
+
+            <button (click)="hideToday()">
+                Got it!
+            </button>
+        </div>
+    </div>
+</div>
+}

@@ -1,0 +1,143 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="users-page">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">EXTERNAL USERS</c-breadcrumb-item>
+        </c-breadcrumb>
+
+        <div class="header-actions">
+
+        </div>
+    </div>
+
+    <mat-expansion-panel [expanded]="isFilterPanelOpen" class="filter-panel">
+        <div class="filter-form-wrap">
+            <form [formGroup]="filterForm">
+                <div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Roles</mat-label>
+                        <mat-chip-grid #rolesChipList aria-label="Roles selection">
+                            @for (role of selectedRoles; track role) {
+                            <mat-chip-row [removable]="true" (removed)="removeRole(role)">
+                                {{ formatRole(role) }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #rolesInput placeholder="Select roles..." [matAutocomplete]="roleAuto"
+                                [formControl]="rolesInputControl" [matChipInputFor]="rolesChipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #roleAuto="matAutocomplete" (optionSelected)="selectRole($event)"
+                            hideSingleSelectionIndicator>
+                            <mat-option *ngFor="let role of filteredRoles | async" [value]="role">
+                                <div class="role-option">
+                                    <span class="role-option-name">{{ formatRole(role) }}</span>
+                                    <mat-icon *ngIf="selectedRoles.includes(role)" color="primary">check</mat-icon>
+                                </div>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+
+                    <div class="button-container">
+                        <button mat-raised-button color="primary" (click)="applyFilter()"
+                            [disabled]="filterForm.invalid">
+                            APPLY
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </mat-expansion-panel>
+
+    <!-- Search toolbar -->
+    <div class="users-toolbar">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input (keyup)="applySearchFilter($event)" [(ngModel)]="searchTerm" placeholder="Search users by name" />
+        </div>
+
+        <div class="toolbar-right">
+
+            <button mat-stroked-button color="primary" class="action-chip" (click)="clearFilterAndGetFetchUsers()"
+                [disabled]="isFilterChanged()">
+                <mat-icon>clear_all</mat-icon> Clear
+            </button>
+            <button mat-raised-button color="primary" class="action-chip" (click)="togglePanel()">
+                @if (!isFilterPanelOpen) {
+                <mat-icon>filter_list</mat-icon>
+                }
+                {{ isFilterPanelOpen ? 'Cancel' : 'Filters' }}
+            </button>
+        </div>
+    </div>
+    <span class="user-count">{{ pagination.totalRecords }} users</span>
+    <!-- User cards -->
+    @if (dataSource.length > 0) {
+    <div class="user-grid">
+        <div class="user-card" *ngFor="let element of dataSource">
+
+            <div class="card-top">
+                <div class="user-avatar">
+                    <img *ngIf="element.imageUrl" [src]="element.imageUrl"
+                        alt="{{ element.firstName }} {{ element.lastName }}">
+                    <ng-container *ngIf="!element.imageUrl">
+                        <div class="avatar-initials" [style.background-color]="getBgColor(element.id!)"
+                            [style.color]="getTextColor(getBgColor(element.id!))">
+                            {{ getInitials(element.firstName, element.lastName) }}
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="card-actions">
+                    <button mat-icon-button (click)="onOpenModal($event, element)" title="Edit"
+                        class="action-chip-icon">
+                        <mat-icon color="primary">edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="deleteUser($event, element)" title="Delete"
+                        class="action-chip-icon">
+                        <mat-icon class="delete-icon">delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="user-name">{{ element.firstName }} {{ element.lastName }}</div>
+                <span class="role-badge">{{ formatRole(element.role) }}</span>
+            </div>
+
+            <div class="card-footer">
+                <div class="contact-line" *ngIf="element.companyName">
+                    <mat-icon>business</mat-icon>
+                    <span>{{ element.companyName }}</span>
+                </div>
+                <div class="contact-line" *ngIf="element.email">
+                    <mat-icon>mail_outline</mat-icon>
+                    <span>{{ element.email }}</span>
+                </div>
+                <div class="contact-line" *ngIf="element.phoneNumber">
+                    <mat-icon>call</mat-icon>
+                    <span>{{ element.phoneNumber }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if ((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+        (page)="onPageChange($event)" class="users-paginator">
+    </mat-paginator>
+    }
+    } @else {
+    @if (!isLoading) {
+    <div class="empty-view">
+        <mat-icon>hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No Users Available</h2>
+        <p class="empty-description">There are no users to display.</p>
+    </div>
+    }
+    }
+</div>

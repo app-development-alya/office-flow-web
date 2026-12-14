@@ -1,0 +1,102 @@
+<div class="centered-container">
+
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -25px; margin-right: 0px; margin-top: -20px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>Edit Invoice Status</h2>
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <div style="width: 100%;">
+        <form [formGroup]="invoiceForm" style="width: 100%;">
+            <div>
+                <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+                    <mat-label style="padding-bottom: 8px; font-size: 1rem; font-size: 13px;">Invoice
+                        Date</mat-label>
+                    <div style="width: 100%; display: flex; gap: 20px;">
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label style="font-size: 13px;">From</mat-label>
+                            <input formControlName="fromDate" matInput [matDatepicker]="fromDateInput"
+                                (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                            <mat-datepicker-toggle matSuffix [for]="fromDateInput"></mat-datepicker-toggle>
+                            <mat-datepicker #fromDateInput></mat-datepicker>
+                            <mat-error style="font-size: 13px;"
+                                *ngIf="invoiceForm.get('fromDate')?.hasError('dateInvalid')">
+                                Start date must be before end date
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label style="font-size: 13px;">To</mat-label>
+                            <input formControlName="toDate" matInput [matDatepicker]="toDateInput"
+                                (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                            <mat-datepicker-toggle matSuffix [for]="toDateInput"></mat-datepicker-toggle>
+                            <mat-datepicker #toDateInput></mat-datepicker>
+                            <mat-error style="font-size: 13px;"
+                                *ngIf="invoiceForm.get('toDate')?.hasError('dateInvalid')">
+                                End date must be after start date
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </mat-card>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Company</mat-label>
+                    <mat-select formControlName="company" name="companyInput" style="font-size: 13px;"
+                        (selectionChange)="onCompanyChange($event)">
+                        <mat-option *ngFor="let company of companies" [value]="company" style="font-size: 13px;">
+                            {{ company.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="margin-top: 16px; width: 100%;">
+                    <mat-label style="font-size: 13px;">Invoice Status</mat-label>
+                    <mat-select formControlName="status" style="font-size: 13px;"
+                        (selectionChange)="onStatusChange($event)">
+                        <mat-option [value]="1">Paid</mat-option>
+                        <mat-option [value]="0">Unpaid</mat-option>
+                        <mat-option [value]="2">Partially Paid</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Invoices</mat-label>
+                    <mat-select formControlName="invoice" name="invoice" style="font-size: 13px;">
+                        <mat-option *ngFor="let invoice of invoices" [value]="invoice" style="font-size: 13px;">
+                            {{ invoice.invoiceNumber }}
+                        </mat-option>
+
+                    </mat-select>
+                </mat-form-field>
+
+            </div>
+            <!-- <div style="text-align: left; margin-bottom: 16px; margin-left: 4px;">
+                <mat-slide-toggle color="primary" formControlName="invoiceStatus"
+                    style="margin: 20px; margin-left: 0px;">
+                    <label style="font-size: 13px;">
+                        Completed
+                    </label>
+                </mat-slide-toggle>
+            </div> -->
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Remarks</mat-label>
+                <textarea matInput formControlName="remarks" placeholder="Remarks"></textarea>
+            </mat-form-field>
+        </form>
+
+
+        <div class="button-container"
+            style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+
+            <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+            <button mat-button (click)="onSave()" [disabled]="isLoading" style="font-size: x-small;">SAVE</button>
+        </div>
+    </div>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

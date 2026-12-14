@@ -1,0 +1,228 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div>
+  <div class="header-container">
+    <div style="margin-left: 0px; margin-top: 20px;">
+      <c-breadcrumb style="align-items: center;">
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICES</c-breadcrumb-item>
+      </c-breadcrumb>
+    </div>
+    <div>
+      <button mat-raised-button color="primary" style="margin-left: auto;" (click)="togglePanel()"
+        style="font-size: x-small;">
+        {{ panelOpenState ? 'CANCEL' : 'ADD' }}
+      </button>
+    </div>
+  </div>
+  <mat-accordion>
+    <mat-expansion-panel [expanded]="panelOpenState" style="margin: 0px;">
+      <div>
+        <div style="padding-top: 20px;">
+          <form [formGroup]="serviceForm">
+            <div>
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Service Name</mat-label>
+                <input matInput formControlName="name" required style="font-size: 13px;" />
+                <mat-error *ngIf="serviceForm.get('name')?.invalid && serviceForm.get('name')?.touched"
+                  style="font-size: 13px;">
+                  Service name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Period</mat-label>
+                <mat-select formControlName="period" required style="font-size: 13px;">
+                  <mat-option *ngFor="let period of periods" [value]="period" style="font-size: 13px;">
+                    {{ getPeriodLabel(period) }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="serviceForm.get('period')?.invalid && serviceForm.get('period')?.touched"
+                  style="font-size: 13px;">
+                  Period is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field appearance="fill" style="width: 100%; margin-top: 16px;  margin-bottom: 16px;">
+                <mat-label style="font-size: 13px;">Statuses</mat-label>
+                <mat-chip-grid #chipList aria-label="Enter statuses" required>
+                  @for (status of statuses(); track status) {
+                  <mat-chip-row [removable]="true" (removed)="removeStatus(status)" style="font-size: 13px;">
+                    <label style="font-size: 11px;">{{ status?.name }}</label>
+                    <mat-icon matChipRemove>cancel</mat-icon>
+                  </mat-chip-row>
+                  }
+
+                  <input placeholder="Input a status and hit enter..." [matChipInputFor]="chipList"
+                    [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="addOnBlur"
+                    (matChipInputTokenEnd)="addStatus($event)" required style="font-size: 13px;" />
+                </mat-chip-grid>
+                <mat-error *ngIf="serviceForm.get('statuses')?.invalid && serviceForm.get('statuses')?.touched"
+                  style="font-size: 13px;">
+                  Statuses cannot be empty
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <!-- Docman service categories -->
+            <div>
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Docman Categories</mat-label>
+                <mat-select formControlName="docmanCategoryIds" multiple style="font-size: 13px;">
+                  <div style="padding: 8px;">
+                    <input placeholder="search categories..." [formControl]="docmanSearchControl"
+                      (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" class="search-input"
+                      style="width: 100%; text-indent: 15px; border:none; border-bottom: 1px solid rgb(185, 185, 185);" />
+                  </div>
+                  <ng-container *ngFor="let parent of filteredDocmanCategories">
+                    <mat-option [value]="parent.id" style="font-weight: bold;font-size: 13px;">
+                      {{ parent.name }}
+                    </mat-option>
+                    <div *ngIf="parent.children?.length" style="padding-left: 24px; margin-top: -8px;">
+                      <div *ngFor="let child of parent.children"
+                        style="padding-left: 20px; color: gray; font-style: italic; font-size: 13px;">
+                        - {{ child.name }}
+                      </div>
+                    </div>
+                  </ng-container>
+                </mat-select>
+              </mat-form-field>
+              <!-- ⚠️ Warning message -->
+              <div *ngIf="!serviceForm.get('docmanCategoryIds')?.value?.length" style="
+                margin-top: -18px;
+                margin-bottom: 15px;
+                font-size: 12px;
+                color: #ed6c02;
+                display: flex;
+                align-items: center;
+              ">
+                <span style="display: flex; align-items: center; gap: 10px;" *ngIf="isDocmanLoading">
+                  <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                  Loading docman categories...
+                </span>
+                <mat-icon style="font-size: 16px; height:20px" *ngIf="!isDocmanLoading">warning</mat-icon>
+                <span *ngIf="!isDocmanLoading">If no Docman category is selected, the blueprint folder structure will
+                  NOT be created in Docman.</span>
+              </div>
+            </div>
+            <div appearance="fill">
+              <mat-slide-toggle color="primary" formControlName="hasOfficialDeadline"
+                style="width: 100%; margin-bottom: 16px; font-size: 13px;"> <label style="font-size: 13px;">Has
+                  Statutory Deadline</label></mat-slide-toggle>
+            </div>
+
+            <div style="display: flex; align-items: center; height: 56px; margin-bottom: 20px; font-size: 13px;">
+              <mat-slide-toggle color="primary" formControlName="hasPhase"
+                style="margin: 20px; margin-left: 0px; font-size: 13px;" (change)="hasPhaseChanged()">
+                <label style="font-size: 13px;">Has Phases</label>
+              </mat-slide-toggle>
+
+              <button mat-icon-button color="primary" type="button" *ngIf="serviceForm.get('hasPhase')?.value"
+                (click)="addPhase()" style="margin: 20px;">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+
+            <div formArrayName="phases" *ngIf="serviceForm.get('hasPhase')?.value">
+              <div *ngFor="let phase of phases().controls; let i = index" [formGroupName]="i"
+                style="display: flex; align-items: center;">
+                <mat-form-field appearance="fill" style="width: 70%; margin-right: 16px;">
+                  <mat-label style="font-size: 13px;">Phase Title</mat-label>
+                  <input matInput formControlName="name" required placeholder="Phase title" style="font-size: 13px;" />
+                  <mat-error
+                    *ngIf="phase.get('name')?.invalid && (phase.get('name')?.touched || phase.get('name')?.dirty)"
+                    style="font-size: 13px;">
+                    Title is required
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 20%; margin-right: 16px;">
+                  <mat-label style="font-size: 13px;">Percentage</mat-label>
+                  <input matInput type="number" formControlName="percentage" required placeholder="%"
+                    style="font-size: 13px;" />
+                  <mat-error
+                    *ngIf="phase.get('completionPercentage')?.invalid && phase.get('completionPercentage')?.touched"
+                    style="font-size: 13px;">
+                    Enter a valid percentage (0-100)
+                  </mat-error>
+                </mat-form-field>
+
+                <button mat-icon-button color="warn" (click)="removePhase(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="button-container" style="display: flex; align-items: center; font-size: 13px;">
+              <button mat-raised-button color="primary" type="button" [disabled]="serviceForm.invalid"
+                (click)="addService()" style="font-size: x-small;">
+                SUBMIT
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </mat-expansion-panel>
+  </mat-accordion>
+
+  <mat-tab-group (selectedTabChange)="onCategoryChange($event)" style="margin-top: -20px;">
+    <mat-tab *ngFor="let category of categories; let i = index" [label]="category.name">
+    </mat-tab>
+  </mat-tab-group>
+  <div
+    style="font-size: small; font-style: italic; color: gray; margin-left: 8px; margin-bottom: 8px; margin-top: 12px;">
+    <label style="font-size: medium; color: #001c4c;">
+      {{dataSource.length}} services
+    </label>
+  </div>
+  <div class="table-container">
+    @if (dataSource.length > 0) {
+
+    <table mat-table [fixedLayout]="false" [dataSource]="dataSource"
+      style="border-radius: 4px; overflow:hidden !important;">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> NAME </th>
+        <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{ element.name }} </td>
+      </ng-container>
+      <ng-container matColumnDef="period">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> PERIOD </th>
+        <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{ getPeriodLabel(element.period) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="statuses">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">STATUSES</th>
+        <td mat-cell *matCellDef="let element">
+          <mat-chip-set aria-label="Status selection">
+            <mat-chip *ngFor="let status of element.statuses" class="no-ripple">
+              <label style="font-size: 11px; font-weight: bold;"
+                [ngStyle]="{ 'color': getStatusColor(status?.type) || null }">{{
+                status?.name }}</label>
+            </mat-chip>
+          </mat-chip-set>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+        <td mat-cell *matCellDef="let element">
+          <!-- <button mat-button (click)="deleteService($event, element)">
+            <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+          </button> -->
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onOpenModal($event, row)"></tr>
+    </table>
+    }@else if (!isLoading) {
+    <div class="empty-view">
+      <mat-icon>hourglass_bottom</mat-icon>
+      <h2 class="empty-title">No Services Available</h2>
+      <p class="empty-description">There are no services to display. Please add services</p>
+    </div>
+    }
+
+  </div>
+  <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+    {{ alertMessage }}
+  </ngb-alert>
+</div>

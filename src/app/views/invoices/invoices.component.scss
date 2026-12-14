@@ -1,0 +1,545 @@
+$navy:   #001c4c;
+$border: #e0e0e0;
+$muted:  #6b7280;
+
+$bp-tablet: 1100px;
+$bp-mobile: 768px;
+$bp-small:  560px;
+
+@mixin icon-size($size) {
+  font-size: $size;
+  width: $size;
+  height: $size;
+}
+
+body {
+    overflow-x: hidden; /* Prevent the whole page from scrolling horizontally */
+  }
+  
+  .table-container {
+    overflow-x: auto;
+    width: 100%;
+    padding: 0px; /* Adjust as needed */
+    padding-top: 0px;
+    position: relative;
+  }
+  
+  .header-container {
+    display: flex;
+    align-items: center; /* Vertically centers the content */
+    justify-content: space-between; /* Ensures space between breadcrumb and button */
+    margin-top: -20px;
+  }
+    
+    .date-selection,
+    .category-selection {
+      min-width: 150px; /* Optional: Set a minimum width for each element */
+    }
+    
+    .mat-form-field {
+      width: 100%; /* Ensures the form fields use the full width of their container */
+    }
+    
+    
+    .mat-form-field {
+      width: 100%; /* Ensures the form fields use the full width of their container */
+    }
+    
+    
+    .mat-form-field {
+      width: 100%; /* Ensures the form fields use the full width of their container */
+    }
+    
+    .mat-mdc-row:hover {
+      background-color: white;
+      cursor: pointer;
+    }
+    
+    .mat-mdc-row:hover:not(:has(button:hover)) {
+      background-color: lightgray;
+  }
+  
+    .alert-bottom-right {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1050; /* Ensure it appears above other elements */
+      max-width: 80%;
+    }
+  
+    .progress-overlay {
+      position: fixed; /* Ensures the overlay stays at the top of the viewport */
+      width: 100%;
+      z-index: 1000; /* Ensure it's above other elements */
+    }
+  
+    .empty-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      color: #757575;
+      padding: 80px;
+    }
+    
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      color: #bdbdbd;
+    }
+    
+    .empty-title {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    .empty-description {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #9e9e9e;
+    }
+  
+    .custom-modal-class {
+      z-index: 1000001 !important;
+      position: relative
+    }
+  
+    .schedule-card {
+      background-color: #e9eef0; /* Light yellow background */
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-left: 0px;
+      margin-right: 0px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 4px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #333;
+      outline: none;
+      padding: 4px;
+    }
+    
+    .close-btn:hover {
+      color: #d32f2f;
+    }
+    
+    .card-body {
+      font-size: 14px;
+      color: #333;
+    }
+    .custom-chip {
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      max-width: 100% !important;
+      display: flex !important;  /* Use flex to allow dynamic height */
+      flex-wrap: wrap !important; /* Ensures text wraps properly */
+      align-items: center !important; /* Align content properly */
+      min-height: auto !important;  /* Allow chip to expand */
+      height: auto !important;  /* Let chip expand dynamically */
+      padding: 6px !important;
+  }
+  
+  .chip-text {
+      display: block !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      max-width: 100%;
+  }
+  
+  .chip-value {
+      color: #001c4c;
+      display: inline-block !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      max-width: 100%;
+  }
+
+  .header-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0px;
+  }
+
+  .company-link {
+  color: #001c4c;           // same blue as your breadcrumb      
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid #001c4c;
+    outline-offset: 2px;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.status-overdue    { background: #fce4ec; color: #c62828; } // Red - Unpaid
+  &.status-inprogress { background: #fff3e0; color: #e65100; } // Orange - Partial
+  &.status-completed  { background: #e8f5e9; color: #2e7d32; } // Green - Paid
+  &.status-cancelled  { background: #f5f5f5; color: #757575; } // Gray - Has credit notes
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+.missing-details-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #e9eef0;
+  border: 1px solid #c7d0e0;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #001c4c;
+  margin-bottom: 12px;
+}
+
+.missing-details-banner mat-icon {
+  color: #001c4c;
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+.missing-details-banner .banner-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ffecb3;
+  margin-top: 1px;
+}
+
+.missing-details-banner .banner-icon mat-icon {
+  color: #e65100;
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+}
+
+.missing-details-banner .banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.missing-details-banner .banner-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #663c00;
+  line-height: 1.4;
+}
+
+.missing-details-banner .banner-description {
+  font-size: 12.5px;
+  color: #7a5a00;
+  line-height: 1.5;
+}
+
+.missing-details-banner .banner-action {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #001c4c;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  align-self: center;
+  padding: 6px 12px;
+  border: 1px solid #001c4c;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.missing-details-banner .banner-action:hover {
+  background-color: rgba(0, 28, 76, 0.06);
+}
+
+.skeleton-caption {
+  height: 14px;
+  width: 90px;
+  margin: 4px 0 8px 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceff3 25%, #f5f6f9 37%, #eceff3 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+.skeleton-bar {
+  display: inline-block;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceff3 25%, #f5f6f9 37%, #eceff3 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+.skeleton-pill {
+  height: 18px;
+  border-radius: 100px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  margin-top:17px;
+
+  .toggle-group {
+    border-radius: 20px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+  padding: 0 14px;
+  height: 44px;
+  background: #fff;
+  border: 1px solid #e2e4ec;
+  border-radius: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  mat-icon:first-child {
+    @include icon-size(20px);
+    color: #9a9aab;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    background: transparent;
+    color: #33344a;
+
+    &::placeholder {
+      color: #b0b1c0;
+    }
+  }
+
+  .clear-btn {
+    @include icon-size(18px);
+    min-width: unset;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    ::ng-deep .mat-mdc-button-touch-target {
+      width: 18px;
+      height: 18px;
+    }
+
+    mat-icon {
+      @include icon-size(16px);
+      line-height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &:focus-within {
+    border-color: $navy;
+    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+  }
+}
+
+mat-button-toggle-group.toggle-group {
+  border-radius: 6px;
+  border: 0;
+  overflow: hidden;
+
+  mat-button-toggle {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  ::ng-deep .mat-button-toggle-label-content {
+    color: #374151;
+  }
+
+  ::ng-deep .mat-button-toggle-checked {
+    background-color: var(--cui-primary, #{$navy}) !important;
+
+    .mat-button-toggle-label-content {
+      color: white !important;
+    }
+
+    // cover every possible checkmark rendering mechanism
+    .mat-pseudo-checkbox {
+      color: white !important;
+      border-color: white !important;
+
+      &::after {
+        color: white !important;
+        border-color: white !important;
+      }
+    }
+
+    svg,
+    svg path {
+      fill: white !important;
+      stroke: white !important;
+    }
+
+    // MDC CSS custom properties some Material 18 builds use
+    --mat-minimal-pseudo-checkbox-selected-checkmark-color: white;
+    --mdc-checkbox-selected-checkmark-color: white;
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    .toggle-group {
+      margin-left: 0;
+      align-self: flex-start;
+    }
+  }
+
+  .search-box {
+    max-width: none;
+  }
+}
+
+.search-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.inv-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 0;
+  min-width: 0;
+}
+
+.inv-num {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: $muted;
+  letter-spacing: 0.02em;
+}
+
+.inv-service {
+  @include line-clamp(2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.inv-client {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 12px;
+
+  mat-icon { @include icon-size(14px); flex-shrink: 0; color: #9aa1b2; }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.table-container .mat-column-client { min-width: 240px; max-width: 340px; }
+
+.summary-export {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  ::ng-deep .mat-mdc-button-touch-target {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}

@@ -1,0 +1,60 @@
+<div class="center-container">
+
+    <h2 mat-dialog-title>{{ isEdit ? 'Edit template' : 'New template' }}</h2>
+    <button mat-icon-button class="close-button" type="button" (click)="cancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-dialog-content style="width: 100%;">
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="full-field">
+                    <mat-label>Template name</mat-label>
+                    <input matInput formControlName="name" placeholder="e.g. Standard onboarding" />
+                </mat-form-field>
+            </div>
+
+            <div class="questions-list" formArrayName="questions">
+                <div *ngFor="let q of questions.controls; let i = index" [formGroupName]="i" class="question-card">
+                    <div class="form-grid">
+                        <mat-form-field appearance="outline" class="full-field">
+                            <mat-label>Question</mat-label>
+                            <input matInput formControlName="label" />
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Type</mat-label>
+                            <mat-select formControlName="type">
+                                <mat-option *ngFor="let t of questionTypes" [value]="t.value">{{ t.label }}</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        <mat-checkbox formControlName="required" class="required-checkbox"
+                            color="primary">Required</mat-checkbox>
+
+                        <mat-form-field appearance="outline" class="full-field" *ngIf="needsOptions(i)">
+                            <mat-label>Options (comma separated)</mat-label>
+                            <input matInput formControlName="optionsText" placeholder="Option A, Option B" />
+                        </mat-form-field>
+                    </div>
+
+                    <button mat-icon-button type="button" class="remove-question-btn action-chip"
+                        (click)="removeQuestion(i)" [disabled]="questions.length === 1">
+                        <mat-icon class="delete-btn" style="color: #c62828;">delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <button mat-stroked-button type="button" class="action-chip" (click)="addQuestion()">
+                <mat-icon>add</mat-icon> Add question
+            </button>
+        </mat-dialog-content>
+
+        <mat-dialog-actions align="start">
+            <button mat-button type="button" (click)="cancel()" class="action-chip">Cancel</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="saving" class="action-chip">
+                {{ isEdit ? 'Save' : 'Create' }}
+            </button>
+        </mat-dialog-actions>
+    </form>
+</div>

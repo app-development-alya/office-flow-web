@@ -1,0 +1,24 @@
+<div class="search-container" (click)="onSearchContainerClick($event)">
+    <div class="search-input-container">
+        <input type="text" [formControl]="searchControl" placeholder="Search features..." class="search-input" />
+        <button *ngIf="searchControl.value" class="clear-btn" (click)="clearSearch()">&#10005;</button>
+    </div>
+
+    <!-- Show results dropdown only if there are results -->
+    @if(results.length > 0) {
+    <div class="results-dropdown">
+        <div *ngFor="let result of results" (click)="selectResult(result)" class="result-item">
+            <label style="font-size: 14px;">{{ result.title }}</label>
+            <p *ngIf="result.description">{{ result.description }}</p>
+        </div>
+    </div>
+    }@else if(searchControl.value) {
+    <div class="results-dropdown">
+        <div class="no-results">
+            No results found
+        </div>
+    </div>
+
+    }
+
+</div>

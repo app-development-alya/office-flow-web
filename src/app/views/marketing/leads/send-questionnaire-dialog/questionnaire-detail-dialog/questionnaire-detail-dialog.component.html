@@ -1,0 +1,53 @@
+<!-- questionnaire-detail-dialog.component.html -->
+<div class="dialog-header">
+    <h2 mat-dialog-title>{{ data.detail.title }}</h2>
+    <button mat-icon-button class="close-button" type="button" (click)="cancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
+
+<mat-dialog-content>
+    <div class="meta-row">
+        <span class="status-chip" [ngClass]="data.detail.status">
+            <mat-icon>{{ data.detail.status === 'completed' ? 'check_circle' : data.detail.status === 'expired' ?
+                'schedule' : 'hourglass_empty' }}</mat-icon>
+            {{ data.detail.status }}
+        </span>
+    </div>
+
+    <div class="provenance-row" *ngIf="data.detail.submittedAt || data.detail.source === 'manual'">
+        <div class="provenance-line" *ngIf="data.detail.submittedAt">
+            <mat-icon>event_available</mat-icon>
+            Submitted {{ data.detail.submittedAt | date: 'medium' }}
+        </div>
+        <div class="provenance-line manual" *ngIf="data.detail.source === 'manual' && data.detail.enteredBy">
+            <mat-icon>edit_note</mat-icon>
+            Entered manually by {{ data.detail.enteredBy.name }}
+        </div>
+    </div>
+
+    <div class="qa-list">
+        <div *ngFor="let q of data.detail.questions; let i = index" class="qa-item"
+            [class.answered]="data.detail.answers && data.detail.answers[q.id]">
+
+            <div class="qa-number">{{ i + 1 }}</div>
+
+            <div class="qa-body">
+                <div class="qa-question">
+                    {{ q.label }}
+                    <span *ngIf="q.required" class="required-mark">*</span>
+                </div>
+                <div class="qa-answer" [class.unanswered]="!data.detail.answers || !data.detail.answers[q.id]">
+                    {{ data.detail.answers ? formatAnswer(q, data.detail.answers[q.id]) : 'Not answered yet' }}
+                </div>
+            </div>
+        </div>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="exportToPdf()" [disabled]="exporting" class="action-chip">
+        <mat-icon>picture_as_pdf</mat-icon>
+        {{ exporting ? 'Generating...' : 'Export PDF' }}
+    </button>
+</mat-dialog-actions>

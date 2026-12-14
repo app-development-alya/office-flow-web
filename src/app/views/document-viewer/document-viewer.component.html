@@ -1,0 +1,16 @@
+@if(isLoading) {
+<div class="progress-overlay">
+    <mat-progress-bar mode="query"></mat-progress-bar>
+    <div class="progress-text"> Loading document... </div>
+</div>
+}
+
+@if(isPDF) {
+<ngx-doc-viewer [url]="url" viewer="google" (loaded)="onViewerLoaded()" (loadFailed)="onViewerError()"
+    class="document-viewer">
+</ngx-doc-viewer>
+} @else {
+<ngx-doc-viewer [url]="url" viewer="office" (loaded)="onViewerLoaded()" (loadFailed)="onViewerError()"
+    class="document-viewer">
+</ngx-doc-viewer>
+}

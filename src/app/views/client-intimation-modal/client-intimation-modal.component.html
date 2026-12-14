@@ -1,0 +1,50 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<div class="modal-container">
+    <h2 mat-dialog-title>Client Intimation Checklist</h2>
+
+    <mat-dialog-content>
+        <ngb-alert *ngIf="alertMessage" [type]="alertType" (closed)="alertMessage = null">
+            {{ alertMessage }}
+        </ngb-alert>
+
+        <form [formGroup]="form">
+            <div class="mb-4">
+                <p style="font-size: 13px; color: #555; margin: 0 0 8px 0;">
+                    Have you intimated the client about sending the following confirmations?
+                </p>
+
+                <ul style="font-size: 13px; color: #555; margin: 0 0 16px 0; padding-left: 20px;">
+                    <li>Bank account confirmation</li>
+                    <li>Debtors confirmation</li>
+                    <li>Creditors confirmation</li>
+                </ul>
+
+                <mat-radio-group formControlName="hasIntimatedClient" color="primary"
+                    style="display: flex; flex-direction: row; gap: 24px;">
+                    <mat-radio-button [value]="1">Yes</mat-radio-button>
+                    <mat-radio-button [value]="0">No</mat-radio-button>
+                </mat-radio-group>
+
+                <mat-error *ngIf="form.get('hasIntimatedClient')?.invalid && form.get('hasIntimatedClient')?.touched"
+                    style="font-size: 11px; margin-top: 6px; display: block;">
+                    Please select an option
+                </mat-error>
+            </div>
+
+            <mat-form-field appearance="fill" class="full-width">
+                <mat-label>Notes (optional)</mat-label>
+                <textarea matInput formControlName="notes" rows="3" style="font-size: 13px;"></textarea>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="center">
+        <button mat-button (click)="onCancel()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="submit()" [disabled]="isLoading">
+            @if (isLoading) { Saving... } @else { Save }
+        </button>
+    </mat-dialog-actions>
+</div>

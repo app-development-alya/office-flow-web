@@ -1,0 +1,62 @@
+<div *ngIf="loading" class="progress-overlay" style="margin-top: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div class="header-container">
+    <div style="margin-left: 0px; margin-top: 0px;">
+        <c-breadcrumb style="align-items: center;">
+            <c-breadcrumb-item [active]="true" style="font-size: 14px;">QUESTIONNAIRE TEMPLATES</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+    <div style="margin-top: -20px;">
+        <button mat-raised-button color="primary" style="margin-left: auto;" (click)="openCreateDialog()"
+            style="font-size: x-small;" class="action-chip">ADD</button>
+    </div>
+</div>
+
+<div class="table-container" *ngIf="templates.length > 0; else emptyState">
+    <table mat-table [dataSource]="templates">
+        <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Name</th>
+            <td mat-cell *matCellDef="let t" style=" font-size: 12px;">{{ t.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="questionCount">
+            <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Questions</th>
+            <td mat-cell *matCellDef="let t" style=" font-size: 12px;">{{ t.questions.length }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Created</th>
+            <td mat-cell *matCellDef="let t" style=" font-size: 12px;">{{ t.createdAt | date:
+                'mediumDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let t" style=" font-size: 12px;">
+                <div class="action-icons">
+                    <!-- <button mat-icon-button (click)="openEditDialog(t); $event.stopPropagation()">
+                        <mat-icon>edit</mat-icon>
+                    </button> -->
+                    <button mat-icon-button (click)="deleteTemplate(t); $event.stopPropagation()" class="action-chip">
+                        <mat-icon class="delete-btn" style="color: #c62828;">delete</mat-icon>
+                    </button>
+                </div>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="openEditDialog(row)"></tr>
+    </table>
+</div>
+
+<ng-template #emptyState>
+    <div class="empty-view" *ngIf="!loading">
+        <mat-icon class="empty-icon">assignment</mat-icon>
+        <div class="empty-title">No templates yet</div>
+        <div class="empty-description">Create a template to reuse common questions when sending questionnaires.</div>
+        <button mat-raised-button color="primary" (click)="openCreateDialog()">
+            <mat-icon>add</mat-icon> New template
+        </button>
+    </div>
+</ng-template>

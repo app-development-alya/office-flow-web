@@ -1,0 +1,109 @@
+<div class="centered-container">
+    <h2 mat-dialog-title>Edit Employee</h2>
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <mat-dialog-content class="mat-typography">
+        <form [formGroup]="employeeForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">First name</mat-label>
+                <input matInput formControlName="firstName" style="font-size: 13px;">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Last name</mat-label>
+                <input matInput formControlName="lastName" style="font-size: 13px;">
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Email</mat-label>
+                <input matInput formControlName="email" style="font-size: 13px;">
+            </mat-form-field>
+
+            <div style="width: 100%;">
+                <mat-form-field appearance="fill" style="width: 45%; margin-right: 3%;">
+                    <mat-label style="font-size: 13px;">Country Code</mat-label>
+                    <mat-select formControlName="countryCode" style="font-size: 13px;">
+                        <mat-option *ngFor="let country of countries" [value]="country.code" style="font-size: 13px;">
+                            {{ country.name }} ({{ country.code }})
+                        </mat-option>
+                    </mat-select>
+                    <mat-error
+                        *ngIf="employeeForm.controls['countryCode'].invalid && employeeForm.controls['countryCode'].touched"
+                        style="font-size: 13px;">
+                        Country code is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 52%;">
+                    <mat-label style="font-size: 13px;">Phone number</mat-label>
+                    <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$"
+                        style="font-size: 13px;" />
+                    <mat-error
+                        *ngIf="employeeForm.controls['phoneNumber'].invalid && employeeForm.controls['phoneNumber'].touched"
+                        style="font-size: 13px;">
+                        <ng-container *ngIf="employeeForm.controls['phoneNumber'].errors?.['required']"
+                            style="font-size: 13px;">
+                            Phone number is required
+                        </ng-container>
+                        <ng-container *ngIf="employeeForm.controls['phoneNumber'].errors?.['pattern']"
+                            style="font-size: 13px;">
+                            Please enter a valid phone number
+                        </ng-container>
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Designation</mat-label>
+                <mat-select formControlName="designation" name="designationInput" style="font-size: 13px;">
+                    <mat-option *ngFor="let designation of designations" [value]="designation" style="font-size: 13px;">
+                        {{ designation }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Birthday</mat-label>
+                <input matInput formControlName="birthday" [matDatepicker]="birthdayPicker" placeholder="dd/mm/yyyy"
+                    name="birthdayInput" style="font-size: 13px;" [min]="minDate" [max]="maxDate">
+                <mat-datepicker-toggle matSuffix [for]="birthdayPicker"></mat-datepicker-toggle>
+                <mat-datepicker #birthdayPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">
+                    Regions<span>*</span>
+                </mat-label>
+                <mat-chip-grid #chipList aria-label="Region selection" style="font-size: 13px;">
+
+                    @for (region of selectedRegions; track region) {
+                    <mat-chip-row [removable]="true" (removed)="removeRegion(region)" style="font-size: 13px;">
+                        {{ region.name }}
+                        <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip-row>
+                    }
+                    <input #regionInput placeholder="Search region..." [matAutocomplete]="auto"
+                        [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                        style="font-size: 13px;" required />
+                </mat-chip-grid>
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+                    <mat-option *ngFor="let region of filteredRegions | async" [value]="region"
+                        style="font-size: 13px;">
+                        <div style="display: flex; gap: 20px; width: 100%;" style="font-size: 13px;">
+                            <span style="flex: 1;" style="font-size: 13px;">{{ region.name }}</span>
+                            <mat-icon *ngIf="selectedRegions.includes(region)" color="primary"
+                                style="margin-left: auto;">check</mat-icon>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+            </mat-form-field>
+
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

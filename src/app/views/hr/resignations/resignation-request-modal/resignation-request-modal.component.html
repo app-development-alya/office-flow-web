@@ -1,0 +1,65 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<div class="dialog-head">
+    <h2 mat-dialog-title class="dialog-title">RESIGNATION REQUEST</h2>
+    <button mat-icon-button type="button" class="close-btn" mat-dialog-close aria-label="Close" (click)="onClose()">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
+
+<div class="modal-container">
+    <section class="detail-card">
+
+        <div class="employee-row">
+            <span class="avatar">
+                {{ resignation.employee?.firstName?.charAt(0) }}{{ resignation.employee?.lastName?.charAt(0) }}
+            </span>
+            <div class="employee-info">
+                <span class="leave-label">Employee</span>
+                <span class="employee-name">
+                    {{ resignation.employee?.firstName }} {{ resignation.employee?.lastName }}
+                </span>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail">
+                <span class="leave-label">Resignation date</span>
+                <span class="leave-value">{{ resignation.resignationDate | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail">
+                <span class="leave-label">Last working day</span>
+                <span class="leave-value">{{ resignation.lastWorkingDate | date: 'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+
+        <div class="text-block">
+            <span class="leave-label">Reason</span>
+            <p class="text-body">{{ resignation.reason || '—' }}</p>
+        </div>
+
+        <div class="text-block">
+            <span class="leave-label">Notes</span>
+            <p class="text-body">{{ resignation.notes || '—' }}</p>
+        </div>
+
+        <div class="text-block">
+            <span class="leave-label">Attachment</span>
+            <button mat-stroked-button type="button" class="doc-btn" (click)="downloadFile()">
+                <mat-icon>download</mat-icon> DOWNLOAD DOCUMENT
+            </button>
+        </div>
+
+    </section>
+</div>
+
+<mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button type="button" class="reject-btn" (click)="onReject()">
+        <mat-icon>close</mat-icon> REJECT
+    </button>
+    <button mat-flat-button type="button" class="approve-btn" (click)="onApprove()">
+        <mat-icon>check</mat-icon> APPROVE
+    </button>
+</mat-dialog-actions>

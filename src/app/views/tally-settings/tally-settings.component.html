@@ -1,0 +1,115 @@
+<div class="page-wrap">
+
+    <!-- ── Page header ── -->
+    <div class="page-header">
+        <div class="title-icon"><mat-icon>account_balance</mat-icon></div>
+        <div>
+            <h2>Tally settings</h2>
+        </div>
+    </div>
+
+    <mat-tab-group class="tabs" animationDuration="0ms">
+
+        <!-- ── Connection ── -->
+        <mat-tab label="Connection">
+            <div class="tab-pane">
+                <mat-card appearance="outlined" class="card">
+                    <form [formGroup]="form" (ngSubmit)="save()" class="form">
+
+                        <div class="section-label">Company</div>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Tally company name</mat-label>
+                            <input matInput formControlName="companyName" placeholder="Exactly as shown in Tally" />
+                            <mat-icon matSuffix>business</mat-icon>
+                            <mat-hint>Must match the company loaded in Tally, character for character</mat-hint>
+                        </mat-form-field>
+
+                        <div class="section-label">Ledger mapping</div>
+                        <mat-form-field appearance="outline">
+                            <mat-label>VAT output ledger</mat-label>
+                            <mat-select formControlName="vatLedger">
+                                <mat-option value="">None</mat-option>
+                                <mat-option *ngFor="let l of vatOptions" [value]="l">{{ l }}</mat-option>
+                            </mat-select>
+                            <!-- <mat-hint>Ledgers under Duties &amp; Taxes. Sync ledgers first.</mat-hint> -->
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Default sales ledger</mat-label>
+                            <mat-select formControlName="defaultSalesLedger">
+                                <mat-option value="">None</mat-option>
+                                <mat-option *ngFor="let l of salesOptions" [value]="l">{{ l }}</mat-option>
+                            </mat-select>
+                            <!-- <mat-hint>Used for all invoices until per-service mapping is added</mat-hint> -->
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Cash / bank ledger</mat-label>
+                            <mat-select formControlName="cashLedger">
+                                <mat-option value="">None</mat-option>
+                                <mat-option *ngFor="let l of cashOptions" [value]="l">{{ l }}</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Stripe clearing ledger</mat-label>
+                            <mat-select formControlName="stripeLedger">
+                                <mat-option value="">None</mat-option>
+                                <mat-option *ngFor="let l of stripeOptions" [value]="l">{{ l }}</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        <div class="actions">
+                            <button mat-flat-button class="save-btn" type="submit" [disabled]="saving">
+                                <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+                                {{ saving ? 'Saving…' : 'Save' }}
+                            </button>
+                            <button mat-stroked-button class="test-btn" type="button" (click)="testConnection()"
+                                [disabled]="testing">
+                                <mat-icon [class.pulse]="testing">wifi_tethering</mat-icon>
+                                {{ testing ? 'Testing…' : 'Test connection' }}
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- ── Connection status ── -->
+                    <div class="status" *ngIf="status" [class.ok]="status.company"
+                        [class.warn]="status.server && !status.company" [class.bad]="!status.server">
+                        <mat-icon>
+                            {{ status.company ? 'check_circle' : status.server ? 'warning' : 'error' }}
+                        </mat-icon>
+                        <div>
+                            <div class="msg">{{ status.message }}</div>
+                            <div class="meta" *ngIf="status.company">
+                                {{ status.ledgerCount }} ledgers readable · {{ status.ms }} ms
+                            </div>
+                        </div>
+                    </div>
+                </mat-card>
+            </div>
+        </mat-tab>
+
+        <mat-tab label="Item mapping">
+            <app-tally-item-mapping></app-tally-item-mapping>
+        </mat-tab>
+        <!-- ── Ledgers ── -->
+        <mat-tab label="Ledgers">
+            <div class="tab-pane">
+                <app-tally-ledgers [lastSync]="settings?.lastLedgerSync ?? null"
+                    (synced)="onLedgersSynced()"></app-tally-ledgers>
+            </div>
+        </mat-tab>
+
+
+        <!-- ── Clients ── -->
+        <mat-tab label="Clients">
+            <div class="tab-pane">
+                <app-tally-clients></app-tally-clients>
+            </div>
+        </mat-tab>
+        <!-- <mat-tab label="Vouchers">
+            <app-tally-vouchers [lastSync]="settings?.lastVoucherSync ?? null"
+                (synced)="loadSettings()"></app-tally-vouchers>
+        </mat-tab> -->
+    </mat-tab-group>
+</div>

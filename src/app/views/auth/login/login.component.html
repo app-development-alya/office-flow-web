@@ -1,0 +1,51 @@
+<div class="container">
+  <mat-card class="mx-4 login-card">
+    <mat-card-content class="p-4">
+      <form [formGroup]="loginForm">
+        <h1>Sign In</h1>
+        <p class="text-body-secondary">Sign in to your account</p>
+
+        <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null"
+          [class]="'alert-' + alertType">
+          {{ alertMessage }}
+        </ngb-alert>
+
+        <mat-form-field appearance="fill" class="mb-3">
+          <mat-label>Username</mat-label>
+          <input matInput autocomplete="username" placeholder="Username" formControlName="email" />
+          <mat-error *ngIf="loginForm.controls['email'].invalid && loginForm.controls['email'].touched">
+            Username is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="mb-4">
+          <mat-label>Password</mat-label>
+          <input matInput autocomplete="current-password" placeholder="Password" type="password"
+            formControlName="password" />
+          <mat-error *ngIf="loginForm.controls['password'].invalid && loginForm.controls['password'].touched">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <div class="forgot-password-container">
+          <p class="signup-prompt">
+            <a (click)="onResetPassword()" class="signup-link">Reset password</a>
+          </p>
+        </div>
+        <div class="d-grid position-relative">
+          <button mat-raised-button color="primary" [disabled]="loginForm.invalid || isLoading" type="button"
+            (click)="submit()">
+            Sign in
+            <mat-spinner *ngIf="isLoading" diameter="30" class="spinner-overlay"></mat-spinner>
+          </button>
+          <div class="signup-container">
+            <p class="signup-prompt">
+              Don't have an account?
+              <a (click)="onSignUp()" class="signup-link">Sign Up</a>
+            </p>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

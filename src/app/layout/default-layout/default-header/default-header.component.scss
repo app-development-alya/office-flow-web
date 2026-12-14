@@ -1,0 +1,156 @@
+/* Base Styles */
+.notification-icon {
+  cursor: pointer;
+  transition: color 0.3s ease;
+  color: black;
+  
+  &:hover {
+    color: black;
+  }
+}
+
+.top-banner {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+  color: #212529;
+  border-color: #dee2e6;
+  height: 56px; /* Fixed height for better consistency */
+}
+
+/* Dropdown Styles */
+.custom-dropdown-menu {
+  width: 250px;
+  padding: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: none;
+  
+  .custom-li {
+    padding: 4px;
+    text-align: left;
+  }
+  
+  .custom-li-email {
+    padding: 8px 12px;
+  }
+}
+
+.notification-list-item {
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  &:hover {
+    background-color: #f5f5f5 !important;
+  }
+}
+
+/* Header Icons */
+.header-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px;
+  color: #495057;
+  
+  &:hover {
+    color: #212529;
+  }
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 767.98px) {
+  .top-banner {
+    padding: 0 12px !important;
+    
+    c-header-nav {
+      margin-right: 4px !important;
+    }
+  }
+  
+  /* Mobile dropdown adjustments */
+  .custom-dropdown-menu {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 -12px !important;
+    border-radius: 0;
+  }
+  
+  /* Avatar adjustments */
+  c-avatar[size="md"] {
+    --c-avatar-size: 2rem !important;
+  }
+  
+  /* Better touch targets */
+  .header-icon, .mobile-icon {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 24px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Badge adjustments */
+  ::ng-deep .mat-badge-content {
+    transform: scale(0.8) translate(12px, -12px) !important;
+    font-size: 10px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+  }
+
+}
+
+/* Small mobile devices */
+@media (max-width: 575.98px) {
+  .notification-list-item {
+    padding: 10px 8px !important;
+    font-size: 13px;
+  }
+  
+  .custom-li-email {
+    padding: 8px !important;
+  }
+  
+  /* Reduce spacing between icons */
+  c-header-nav {
+    margin-right: 2px !important;
+  }
+}
+
+/* Ensure dropdowns are scrollable */
+.c-dropdown-menu {
+  max-height: 70vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+/* Hover effects */
+li:hover {
+  background-color: #f5f5f5;
+}
+
+/* Search container adjustment */
+c-header-nav .search-container {
+  min-width: 200px !important;
+  @media (min-width: 768px) {
+    min-width: 300px !important;
+  }
+}
+
+
+/* Avatar Edit Button Hover */
+.c-avatar .btn-rounded-circle {
+  transition: all 0.2s ease;
+}
+
+.c-avatar:hover .btn-rounded-circle {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2) !important;
+}

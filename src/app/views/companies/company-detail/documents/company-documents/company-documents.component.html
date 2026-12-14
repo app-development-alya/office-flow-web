@@ -1,0 +1,113 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container" style="padding: 16px;">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h2 mat-dialog-title>Documents</h2>
+    <form [formGroup]="uploadForm" class="neo-upload-form" style="width: 100% !important;">
+        <div class="upload-card" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.dragging]="isDragging">
+            <div class="upload-content">
+                <svg class="upload-icon" viewBox="0 0 24 24">
+                    <path
+                        d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                </svg>
+                <div class="upload-text">
+                    @if(selectedFile) {
+                    <p>{{ selectedFile.name }}</p>
+                    <small>Click to change file</small>
+                    } @else {
+                    <p>Drag & drop files or <span class="browse-link">browse</span></p>
+                    <small>Supported formats: DOC, XLS, PPT, PDF, EMAIL</small>
+                    }
+                </div>
+            </div>
+            <input type="file" hidden (change)="onFileChange($event)" #fileInput
+                accept=".pdf,.xls,.xlsx,.doc,.docx,.pptx,.ppt, .eml" />
+        </div>
+
+
+        @if(selectedFile) {
+        <div class="file-preview">
+            <div class="file-meta">
+                <span class="file-type">{{ getFileType() }}</span>
+                <span class="file-size">{{ getFileSize() }}</span>
+            </div>
+            <button class="clear-file" (click)="removeFile()">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+            </button>
+        </div>
+        }
+
+        <div class="description-container">
+            <textarea id="description" class="description-field" formControlName="description" rows="3"
+                placeholder="Enter Description..." required></textarea>
+        </div>
+        <div class="form-footer">
+            <div class="progress-container" *ngIf="uploadProgress > 0 && !isProcessing">
+                <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+                <span>{{ uploadProgress }}% Uploaded</span>
+
+            </div>
+            <div class="progress-container" *ngIf="isProcessing">
+                <mat-progress-bar mode="indeterminate" class="indeterminate-after-upload"></mat-progress-bar>
+            </div>
+
+            <div class="button-group">
+                <button class="submit-btn" type="button"
+                    [disabled]="uploadForm.invalid || !selectedFile || uploadProgress" (click)="onUpload()">
+                    UPLOAD
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <ng-container *ngIf="dataSource.length > 0; else emptyView">
+            <table mat-table [dataSource]="dataSource" style="border-radius: 4px; overflow:hidden !important;">
+                <ng-container matColumnDef="description">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold;">Description</th>
+                    <td mat-cell *matCellDef="let document">{{document.description}}</td>
+                </ng-container>
+                <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold;">Date</th>
+                    <td mat-cell *matCellDef="let document">{{
+                        document.updatedAt ?
+                        (document.updatedAt | date: 'dd/MM/yyyy') : '--'
+                        }}</td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+                    <td mat-cell *matCellDef="let element">
+                        <div class="action-icons">
+                            <button mat-button (click)=" downloadFile($event, element)">
+                                <mat-icon fontIcon="download" color="primary"></mat-icon>
+                            </button>
+                            <button mat-button (click)=" showDeleteConfirmation($event, element)">
+                                <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                            </button>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+        </ng-container>
+
+        <!-- Empty View Template -->
+        <ng-template #emptyView>
+            <div *ngIf="!isLoading" class="empty-view">
+                <mat-icon>hourglass_bottom</mat-icon>
+                <h2 class="empty-title">No Documents Available</h2>
+                <p class="empty-description">There are currently no documents to display.</p>
+            </div>
+        </ng-template>
+    </div>
+
+</div>

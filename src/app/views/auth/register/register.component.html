@@ -1,0 +1,113 @@
+<div class="container">
+  <mat-card class="mx-4">
+    <mat-card-content class="p-4">
+      <form [formGroup]="registerForm">
+        <h1>Register</h1>
+        <p class="text-body-secondary">Create your account</p>
+        <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null"
+          [class]="'alert-' + alertType">
+          {{ alertMessage }}
+        </ngb-alert>
+        @if(!isOTPGenerated) {
+        <mat-form-field appearance="fill" class="mb-3">
+          <mat-label>First Name</mat-label>
+          <input matInput autocomplete="given-name" placeholder="First Name" formControlName="firstName" />
+          <mat-error *ngIf="registerForm.controls['firstName'].invalid && registerForm.controls['firstName'].touched">
+            First name is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="mb-3">
+          <mat-label>Last Name</mat-label>
+          <input matInput autocomplete="family-name" placeholder="Last Name" formControlName="lastName" />
+          <mat-error *ngIf="registerForm.controls['lastName'].invalid && registerForm.controls['lastName'].touched">
+            Last name is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="mb-3">
+          <mat-label>Email</mat-label>
+          <input matInput autocomplete="email" placeholder="Email" formControlName="email" />
+          <mat-error *ngIf="registerForm.controls['email'].invalid && registerForm.controls['email'].touched">
+            Please enter a valid email
+          </mat-error>
+        </mat-form-field>
+
+        <div style="width: 100%;">
+          <mat-form-field appearance="fill" style="width: 55%; margin-right: 3%;">
+            <mat-label style="font-size: 13px;">Country Code</mat-label>
+            <mat-select formControlName="countryCode" style="font-size: 13px;">
+              <mat-option *ngFor="let country of countries" [value]="country.code" style="font-size: 13px;">
+                {{ country.name }} ({{ country.code }})
+              </mat-option>
+            </mat-select>
+            <mat-error
+              *ngIf="registerForm.controls['countryCode'].invalid && registerForm.controls['countryCode'].touched"
+              style="font-size: 13px;">
+              Country code is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" style="width: 42%;">
+            <mat-label style="font-size: 13px;">Phone number</mat-label>
+            <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$"
+              style="font-size: 13px;" />
+            <mat-error
+              *ngIf="registerForm.controls['phoneNumber'].invalid && registerForm.controls['phoneNumber'].touched"
+              style="font-size: 13px;">
+              <ng-container *ngIf="registerForm.controls['phoneNumber'].errors?.['required']" style="font-size: 13px;">
+                Phone number is required
+              </ng-container>
+              <ng-container *ngIf="registerForm.controls['phoneNumber'].errors?.['pattern']" style="font-size: 13px;">
+                Please enter a valid phone number
+              </ng-container>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" class="mb-3">
+          <mat-label>Password</mat-label>
+          <input matInput autocomplete="new-password" placeholder="Password" type="password"
+            formControlName="password" />
+          <mat-error *ngIf="registerForm.controls['password'].invalid && registerForm.controls['password'].touched">
+            Password must be at least 6 characters
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="mb-4">
+          <mat-label>Repeat Password</mat-label>
+          <input matInput autocomplete="new-password" placeholder="Repeat password" type="password"
+            formControlName="repeatPassword" />
+          <mat-error
+            *ngIf="registerForm.errors?.['passwordMismatch'] && registerForm.controls['repeatPassword'].touched">
+            Passwords must match
+          </mat-error>
+        </mat-form-field>
+        } @else {
+        <mat-form-field appearance="fill" style="width: 100%;" class="mb-4">
+          <mat-label>OTP</mat-label>
+          <input matInput placeholder="Enter OTP" formControlName="otp" />
+          <mat-error *ngIf="registerForm.controls['otp'].invalid && registerForm.controls['otp'].touched">
+            OTP is required
+          </mat-error>
+        </mat-form-field>
+        }
+
+        <div class="d-grid position-relative">
+          <button mat-raised-button color="primary" [disabled]="registerForm.invalid || isLoading" type="button"
+            (click)="isOTPGenerated ? register() : verifyEmail()">
+            {{ isOTPGenerated ? 'Register' : 'Submit' }}
+            <mat-spinner *ngIf="isLoading" diameter="30" class="spinner-overlay"></mat-spinner>
+          </button>
+
+          <div class="signup-container">
+            <p class="signup-prompt">
+              Already have an account?
+              <a (click)="navigateToLogin()" class="signup-link">Sign In</a>
+            </p>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

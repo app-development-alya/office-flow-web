@@ -1,0 +1,774 @@
+// ═════════════════════════════════════════════════════════════════
+//  Client services page
+// ═════════════════════════════════════════════════════════════════
+
+// ── Tokens ───────────────────────────────────────────────────────
+$navy:   #001c4c;
+$border: #e0e0e0;
+$muted:  #6b7280;
+
+// name, foreground, background
+$statuses:
+  (todo,       #6a1b9a, #f3e5f5),
+  (inprogress, #e65100, #fff3e0),
+  (completed,  #2e7d32, #e8f5e9);
+
+$bp-tablet: 1100px;
+$bp-mobile: 768px;
+$bp-small:  560px;
+
+// ── Mixins ───────────────────────────────────────────────────────
+@mixin icon-size($size) {
+  font-size: $size;
+  width: $size;
+  height: $size;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin shimmer {
+  background: linear-gradient(90deg, #eceff3 25%, #f5f6f9 37%, #eceff3 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+// ── Page shell ───────────────────────────────────────────────────
+.page-wrap {
+  padding: 0 0 20px;
+  max-width: 100%;
+  overflow-x: hidden;
+  margin-top: -4px;
+}
+
+.progress-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  margin: 0;
+}
+
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1100;
+  max-width: 400px;
+  border-radius: 8px;
+}
+
+// ── Top bar ──────────────────────────────────────────────────────
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.breadcrumb-label {
+  font-size: 14px;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  button {
+    font-size: 12px;
+    line-height: 32px;
+
+    mat-icon {
+      @include icon-size(17px);
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+  }
+}
+
+.action-chip {
+  font-size: 11px;
+  line-height: 30px;
+  border-radius: 20px;
+  padding: 0 14px;
+
+  mat-icon {
+    @include icon-size(16px);
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+}
+
+// ── Search row ───────────────────────────────────────────────────
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 0;
+
+  .toggle-group {
+    border-radius: 20px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+  padding: 0 14px;
+  height: 44px;
+  background: #fff;
+  border: 1px solid #e2e4ec;
+  border-radius: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  mat-icon:first-child {
+    @include icon-size(20px);
+    color: #9a9aab;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    background: transparent;
+    color: #33344a;
+
+    &::placeholder {
+      color: #b0b1c0;
+    }
+  }
+
+  .clear-btn {
+    @include icon-size(18px);
+    min-width: unset;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    ::ng-deep .mat-mdc-button-touch-target {
+      width: 18px;
+      height: 18px;
+    }
+
+    mat-icon {
+      @include icon-size(16px);
+      line-height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &:focus-within {
+    border-color: $navy;
+    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+  }
+}
+
+mat-button-toggle-group.toggle-group {
+  border-radius: 6px;
+  border: 0;
+  overflow: hidden;
+
+  mat-button-toggle {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  ::ng-deep .mat-button-toggle-label-content {
+    color: #374151;
+  }
+
+  ::ng-deep .mat-button-toggle-checked {
+    background-color: var(--cui-primary, #{$navy}) !important;
+
+    .mat-button-toggle-label-content {
+      color: white !important;
+    }
+
+    // cover every possible checkmark rendering mechanism
+    .mat-pseudo-checkbox {
+      color: white !important;
+      border-color: white !important;
+
+      &::after {
+        color: white !important;
+        border-color: white !important;
+      }
+    }
+
+    svg,
+    svg path {
+      fill: white !important;
+      stroke: white !important;
+    }
+
+    // MDC CSS custom properties some Material 18 builds use
+    --mat-minimal-pseudo-checkbox-selected-checkmark-color: white;
+    --mdc-checkbox-selected-checkmark-color: white;
+  }
+}
+
+// ── Filter panel ─────────────────────────────────────────────────
+.filter-panel {
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.option-check {
+  float: right;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.filter-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+
+  button mat-icon {
+    @include icon-size(17px);
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+}
+
+// ── Applied chips ────────────────────────────────────────────────
+.applied-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+
+.applied-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: #f5f5f5;
+  font-size: 12px;
+  border: 1px solid #e8e8e8;
+}
+
+.applied-chip-key {
+  color: #666;
+  font-weight: 500;
+}
+
+.applied-chip-val {
+  color: $navy;
+  font-weight: 500;
+}
+
+.applied-chip-remove {
+  @include icon-size(14px);
+  color: #999;
+  cursor: pointer;
+  margin-left: 2px;
+
+  &:hover {
+    color: $navy;
+  }
+}
+
+.search-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// ── Summary bar ──────────────────────────────────────────────────
+.summary-bar {
+  display: flex;
+  align-items: center;
+  margin: 16px 8px 4px;
+  // justify-content removed — default flex-start keeps everything on the left
+}
+
+.summary-group {          // new: this is what hugs its content, not the full-width bar
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;        // lets it shrink instead of overflowing on narrow screens
+}
+
+.summary-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: $navy;
+}
+
+.summary-export {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  ::ng-deep .mat-mdc-button-touch-target {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// ── Service cards ────────────────────────────────────────────────
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.service-card {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.2fr)   // service + client
+  minmax(0, 1.1fr)   // project dates
+  minmax(0, 1.1fr)   // work dates
+  minmax(0, 1.4fr)   // status + completion
+  minmax(0, 1.2fr)   // employee
+  minmax(0, 1fr);  // updated
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-left: 4px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #c9d1e3;
+    box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+    transform: translateY(-1px);
+  }
+
+  // Left bar + progress fill follow the status.
+  // Must stay AFTER :hover so the accent colour wins over the hover border-color.
+  @each $name, $fg, $bg in $statuses {
+    &.status-#{$name} {
+      // border-left-color: $fg;
+
+      .progress-fill {
+        background: $fg;
+      }
+    }
+  }
+
+  // Cancelled / struck-through services
+  &.is-striked {
+    .sc-name,
+    .sc-num,
+    .sc-dates,
+    .sc-emp-name {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .sc-main,
+    .sc-dates,
+    .sc-status,
+    .sc-employee,
+    .sc-updated {
+      opacity: 0.7;
+    }
+  }
+}
+
+// Service number + name + client
+.sc-main {
+  min-width: 0;
+}
+
+.sc-num {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: $muted;
+  letter-spacing: 0.02em;
+}
+
+.sc-name {
+  @include line-clamp(2);
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b1f2a;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.company-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $navy;
+  text-decoration: none;
+
+  mat-icon {
+    @include icon-size(14px);
+    flex-shrink: 0;
+    color: #9aa1b2;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover span {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid $navy;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+// Dates
+.sc-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sc-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.sc-label {
+  width: 36px;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9aa1b2;
+}
+
+.sc-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: $navy;
+}
+
+// Status + completion
+.sc-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f5f5f5;
+  color: #757575;
+
+  @each $name, $fg, $bg in $statuses {
+    &.status-#{$name} {
+      background: $bg;
+      color: $fg;
+    }
+  }
+}
+
+.sc-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 160px;
+  font-size: 11px;
+  color: #555;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 100px;
+  background: #eceff3;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: $navy;
+  transition: width 0.3s ease;
+}
+
+// Employee
+.sc-employee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.avatar-initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sc-emp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.sc-muted {
+  font-size: 12px;
+  font-style: italic;
+  color: #9e9e9e;
+}
+
+// Updated
+.sc-updated {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #9e9e9e;
+  white-space: nowrap;
+
+  mat-icon {
+    @include icon-size(14px);
+    flex-shrink: 0;
+  }
+}
+
+// ── Skeleton loading ─────────────────────────────────────────────
+.skeleton-bar {
+  display: inline-block;
+  height: 12px;
+  border-radius: 4px;
+  @include shimmer;
+}
+
+.skeleton-pill {
+  height: 18px;
+  border-radius: 100px;
+}
+
+.skeleton-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+// ── Empty state ──────────────────────────────────────────────────
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  color: #9e9e9e;
+  text-align: center;
+}
+
+.empty-icon {
+  @include icon-size(52px);
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #616161;
+}
+
+.empty-description {
+  font-size: 14px;
+  color: #9e9e9e;
+}
+
+// ── Paginator ────────────────────────────────────────────────────
+.responsive-paginator {
+  background-color: transparent;
+  border-top: 1px solid #f0f0f0;
+}
+
+// ═════════════════════════════════════════════════════════════════
+//  Responsive (keep at the bottom so these override the base rules)
+// ═════════════════════════════════════════════════════════════════
+@media (max-width: $bp-tablet) {
+  .service-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+
+    .sc-main {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    .toggle-group {
+      margin-left: 0;
+      align-self: flex-start;
+    }
+  }
+
+  .search-box {
+    max-width: none;
+  }
+}
+
+@media (max-width: $bp-small) {
+  .service-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.service-card {
+  position: relative; // skip if already set
+
+  .sc-hide {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 1;
+  }
+
+  &:hover .sc-hide { opacity: 1; }
+}
+
+// touch devices have no hover
+@media (hover: none) {
+  .service-card .sc-hide { opacity: 0.6; }
+}
+
+.hidden-note {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-left: 8px;
+}
+
+.hidden-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+  }
+
+  .hidden-bar-text { flex: 1; }
+
+  .hidden-bar-btn {
+    min-width: 0;
+    line-height: 28px;
+    padding: 0 8px;
+  }
+}

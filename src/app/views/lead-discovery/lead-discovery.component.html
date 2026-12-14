@@ -1,0 +1,320 @@
+<section class="ld">
+    <header class="ld-head">
+        <div class="ld-title">
+            <h1>Find new businesses</h1>
+            <p class="ld-sub">Search business listings, then analyse the ones worth a call.</p>
+        </div>
+        @if (usage(); as u) {
+        <div class="ld-usage" [class.low]="detailsLow()">
+            <div class="ld-usage-text">
+                <span>Analyses left this month</span>
+                <strong>{{ detailsLeft() }} <small>of {{ u.details_enterprise.cap }}</small></strong>
+            </div>
+            <div class="ld-usage-bar">
+                <div class="ld-usage-fill"
+                    [style.width.%]="u.details_enterprise.cap ? (detailsLeft()! / u.details_enterprise.cap) * 100 : 0">
+                </div>
+            </div>
+        </div>
+        }
+    </header>
+
+    <form class="ld-search" (ngSubmit)="search()" #f="ngForm">
+        <label class="ld-field">
+            <span>Business type</span>
+            <span class="ld-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input name="category" [(ngModel)]="category" maxlength="80" placeholder="e.g. interior design firms"
+                    autocomplete="off" required />
+            </span>
+        </label>
+        <label class="ld-field">
+            <span>Area</span>
+            <span class="ld-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <input name="area" [(ngModel)]="area" maxlength="80" placeholder="e.g. Business Bay, Dubai"
+                    autocomplete="off" required />
+            </span>
+        </label>
+        <button type="submit" class="ld-btn primary ld-submit" [disabled]="searching()">
+            {{ searching() ? 'Searching…' : 'Find businesses' }}
+        </button>
+    </form>
+
+    <div class="ld-status" aria-live="polite">
+        @if (searchError(); as e) {
+        <p class="ld-error" role="alert">{{ e }}</p>
+        }
+    </div>
+
+    <div class="ld-layout" [class.has-selection]="selected()" [class.has-results]="searched() && !searching()">
+        <!-- LIST -->
+        <div class="ld-list">
+            @if (searching()) {
+            <ul class="ld-rows ld-skeleton" aria-hidden="true">
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                <li>
+                    <div class="ld-skel-row">
+                        <span class="ld-skel-avatar"></span>
+                        <span class="ld-skel-lines"><i></i><i></i></span>
+                    </div>
+                </li>
+                }
+            </ul>
+            } @else if (!searched()) {
+            <div class="ld-empty-card">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <h3>Search for businesses</h3>
+                <p>
+                    Enter a business type and an area to see candidates. Businesses already in your
+                    portal are marked, so nobody is contacted twice.
+                </p>
+            </div>
+            } @else {
+            <div class="ld-listbar">
+                <span class="ld-count">{{ visible().length }} shown</span>
+                @if (hiddenCount() > 0 || !hideKnown()) {
+                <label class="ld-check">
+                    <input type="checkbox" [checked]="hideKnown()"
+                        (change)="hideKnown.set($any($event.target).checked)" />
+                    Hide those already in the portal
+                    @if (hideKnown()) {
+                    ({{ hiddenCount() }})
+                    }
+                </label>
+                }
+            </div>
+
+            @if (visible().length === 0) {
+            <div class="ld-empty-card">
+                <h3>No new businesses found</h3>
+                <p>Try a broader area or a different business type.</p>
+            </div>
+            }
+
+            <ul class="ld-rows">
+                @for (p of visible(); track p.placeId) {
+                <li>
+                    <button type="button" class="ld-row" [class.active]="p.placeId === selectedId()"
+                        [class.is-known]="p.duplicate" [attr.aria-pressed]="p.placeId === selectedId()"
+                        (click)="select(p)">
+                        <span class="ld-avatar" aria-hidden="true">{{ p.name.charAt(0) }}</span>
+                        <span class="ld-row-main">
+                            <span class="ld-row-name">{{ p.name }}</span>
+                            <span class="ld-row-addr">{{ p.address }}</span>
+                            @if (typeLabel(p)) {
+                            <span class="ld-row-type">{{ typeLabel(p) }}</span>
+                            }
+                        </span>
+                        <span class="ld-row-side">
+                            @if (p.duplicate; as d) {
+                            <span class="ld-tag known">{{ d.type === 'company' ? 'Client' : 'Lead' }}</span>
+                            } @else {
+                            @if (scoreFor(p.placeId); as a) {
+                            <span class="ld-tag" [class]="band(a).cls">{{ a.score }}</span>
+                            } @else {
+                            <span class="ld-tag pending">Not analysed</span>
+                            }
+                            }
+                        </span>
+                    </button>
+                </li>
+                }
+            </ul>
+
+            @if (nextPageToken()) {
+            <button type="button" class="ld-btn ld-more" (click)="loadMore()" [disabled]="loadingMore()">
+                {{ loadingMore() ? 'Loading…' : 'Show more businesses' }}
+            </button>
+            }
+            }
+        </div>
+
+        <!-- DETAIL -->
+        <aside class="ld-detail" aria-live="polite">
+            @if (selected(); as p) {
+            <button type="button" class="ld-back" (click)="closeDetail()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7" />
+                </svg>
+                Back to results
+            </button>
+
+            <div class="ld-detail-head">
+                <span class="ld-avatar large" aria-hidden="true">{{ p.name.charAt(0) }}</span>
+                <div>
+                    <h2>{{ p.name }}</h2>
+                    <p class="ld-addr">{{ p.address }}</p>
+                </div>
+            </div>
+
+            @if (createdFor(p.placeId); as c) {
+            <div class="ld-created" role="status">
+                <div class="ld-created-card">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M8 12.5l2.7 2.7L16 9.5" />
+                    </svg>
+                    <div>
+                        <strong class="ld-created-title">Lead created</strong>
+                        <p>{{ p.name }} is now in your leads. Open it now, or keep searching.</p>
+                    </div>
+                </div>
+                <div class="ld-actions">
+                    <button type="button" class="ld-btn primary" (click)="openLead(c)">Open lead</button>
+                    <button type="button" class="ld-btn" (click)="closeDetail()">Back to results</button>
+                </div>
+            </div>
+            } @else if (p.duplicate) {
+            <p class="ld-note known">
+                Already in the portal as {{ p.duplicate.type === 'company' ? 'a client' : 'a lead' }}:
+                {{ p.duplicate.name }}. No analysis needed.
+            </p>
+            } @else if (!enriched()) {
+            <div class="ld-cta">
+                <p>
+                    Analysing reads the business’s website and scores how well it fits your services.
+                    It uses one of this month’s analyses.
+                </p>
+                @if (analysingId() === p.placeId) {
+                <div class="ld-loading" role="status">
+                    <span class="ld-spinner" aria-hidden="true"></span>
+                    Reading the website and scoring the fit. This can take a few seconds.
+                </div>
+                }
+                @if (analyseError(); as e) {
+                <p class="ld-error" role="alert">{{ e }}</p>
+                }
+                <div class="ld-actions">
+                    <button type="button" class="ld-btn primary" (click)="analyse(p)"
+                        [disabled]="analysingId() !== null || detailsLeft() === 0">
+                        {{ analysingId() === p.placeId ? 'Reading website…' : 'Analyse this business' }}
+                    </button>
+                    <app-discovery-lead-create [place]="p" [enriched]="null" label="Add without analysis"
+                        [primary]="false" (created)="onCreated(p, $event)" />
+                </div>
+                @if (detailsLeft() === 0) {
+                <p class="ld-note">This month’s analyses are used up. You can still add the business as a lead.</p>
+                }
+            </div>
+            } @else {
+            @if (enriched(); as r) {
+            @if (analysis(); as a) {
+            <div class="ld-score" [class]="band(a).cls">
+                <div class="ld-score-top">
+                    <span class="ld-score-label">{{ band(a).label }}</span>
+                    <span class="ld-score-num">{{ a.score }}<small>/100</small></span>
+                </div>
+                <div class="ld-meter" role="img" [attr.aria-label]="'Fit score ' + a.score + ' out of 100'">
+                    <div class="ld-meter-fill" [style.width.%]="a.score"></div>
+                </div>
+            </div>
+
+            @if (a.isCompetitor) {
+            <p class="ld-note warn">
+                This looks like an accounting, tax or business-setup firm, so it is probably a
+                competitor.
+            </p>
+            }
+
+            @if (a.summary) {
+            <p class="ld-summary">{{ a.summary }}</p>
+            }
+
+            <ul class="ld-facts">
+                @if (a.businessType) {
+                <li>{{ a.businessType }}</li>
+                }
+                <li>{{ sizeLabel(a.sizeSignal) }}</li>
+                <li>{{ jurisdictionLabel(a.jurisdiction) }}</li>
+                <li>{{ a.trnVisible ? 'Tax number shown on website' : 'No tax number seen on the pages checked' }}</li>
+            </ul>
+
+            @if (a.suggestedService) {
+            <h3>Service to offer</h3>
+            <p class="ld-service">{{ a.suggestedService }}</p>
+            }
+
+            @if (a.reasons.length) {
+            <h3>Why this score</h3>
+            <ul class="ld-reasons">
+                @for (reason of a.reasons; track $index) {
+                <li [class.unverified]="!reason.verified">
+                    <p class="ld-reason-point">{{ reason.point }}</p>
+                    <blockquote>{{ reason.evidence }}</blockquote>
+                    <p class="ld-reason-src">
+                        {{ reason.verified ? 'Found on the website' : 'Could not be matched to the website text. Treat
+                        with care.' }}
+                    </p>
+                </li>
+                }
+            </ul>
+            }
+
+            @if (a.openingLine) {
+            <h3>Opening line</h3>
+            <div class="ld-opening">
+                <p>{{ a.openingLine }}</p>
+                <button type="button" class="ld-btn small" (click)="copyOpeningLine(a.openingLine)">
+                    {{ copied() ? 'Copied' : 'Copy' }}
+                </button>
+            </div>
+            }
+
+            @if (a.unknowns.length) {
+            <h3>Not found on the website</h3>
+            <p class="ld-muted">{{ a.unknowns.join('; ') }}</p>
+            }
+            }
+
+            <h3>Contact details</h3>
+            <dl class="ld-contact">
+                <dt>Phone</dt>
+                <dd>{{ r.draft.phoneNumber || 'Not listed' }}</dd>
+                <dt>Email</dt>
+                <dd>{{ r.draft.email || 'Not found on the website' }}</dd>
+                <dt>Website</dt>
+                <dd>
+                    @if (r.website) {
+                    <a [href]="r.website" target="_blank" rel="noopener noreferrer">{{ r.website }}</a>
+                    } @else {
+                    Not listed
+                    }
+                </dd>
+            </dl>
+
+            @for (w of r.warnings; track $index) {
+            <p class="ld-note warn">{{ w }}</p>
+            }
+
+            <div class="ld-actions ld-actions-final">
+                <app-discovery-lead-create [place]="p" [enriched]="r" [large]="true" (created)="onCreated(p, $event)" />
+            </div>
+            <p class="ld-muted ld-disclaimer">
+                The score is an AI estimate from public information. Check the evidence before
+                contacting the business.
+            </p>
+            }
+            }
+            } @else {
+            <div class="ld-empty-card flat">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="3" width="16" height="18" rx="2" />
+                    <path d="M8 8h8M8 12h8M8 16h5" />
+                </svg>
+                <h3>No business selected</h3>
+                <p>Select a business from the list to see its details.</p>
+            </div>
+            }
+        </aside>
+    </div>
+</section>

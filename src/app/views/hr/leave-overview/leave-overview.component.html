@@ -1,0 +1,110 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px; margin-top: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div #targetElement>
+    <div class="header-container">
+        <div class="header-row">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item style="font-size: 14px;" [active]="true">MONTHLY OVERVIEW</c-breadcrumb-item>
+            </c-breadcrumb>
+
+            <div class="topbar-actions">
+                <button mat-flat-button color="primary" (click)="openEmployeesLeaveOverview()" class="action-chip">
+                    <mat-icon>group</mat-icon>Employee Leave Summary
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Region filter (super admin only) -->
+    <div class="region-row" *ngIf="isSuperAdmin()">
+        <form [formGroup]="filterForm">
+            <div class="region-box">
+                <mat-icon>public</mat-icon>
+                <mat-select formControlName="regionInput" (selectionChange)="onRegionChange()"
+                    panelClass="region-select-panel" placeholder="Region" color="primary">
+                    <mat-option value="all">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region">
+                        {{ region.name }}
+                    </mat-option>
+                </mat-select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar-card">
+        <full-calendar #calendar [options]="calendarOptions" style="width: 100%; height: 100%;">
+            <ng-template #eventContent let-arg>
+                <label [ngStyle]="{
+'color': arg.event.textColor,
+            'white-space': 'normal', 
+            'word-wrap': 'break-word',
+            'overflow': 'hidden', 
+            'text-overflow': 'ellipsis', 
+            'display': 'block', 
+            'max-width': '100%',
+            'font-size' : '12px',
+            'padding-top': '20px',
+            'padding-bottom': '4px',
+            'padding-left': '4px'
+}">{{ arg.event.title }}</label>
+                @if(isSuperAdmin()) {
+                <mat-icon class="ev-icon ev-info" style="position: absolute; top: 0px; left: 2px; height: 18px; justify-content: center;
+ width:18px; padding: 2px; color: hsl(0, 0%, 100%); font-size: 16px; cursor: pointer;"
+                    (click)="getEventLog(arg.event); $event.stopImmediatePropagation()">info</mat-icon>
+                <mat-icon class="ev-icon ev-delete" style="position: absolute; top: 0px; right: 2px; height: 18px; justify-content: center;
+ width:18px; padding: 2px; color: hsl(0, 0%, 100%); font-size: 16px; cursor: pointer;"
+                    (click)="deleteEvent(arg.event); $event.stopImmediatePropagation()">delete</mat-icon>
+                }
+                @if(arg.event.extendedProps.hasDocument) {
+                <mat-icon class="ev-icon ev-download" style="position: absolute; top: 0px; left: 2px; height: 18px; justify-content: center;
+ width:18px; padding: 2px; color: hsl(0, 0%, 100%); font-size: 16px; cursor: pointer;"
+                    (click)="downloadDocument(arg.event); $event.stopImmediatePropagation()">download</mat-icon>
+                }
+            </ng-template>
+        </full-calendar>
+    </div>
+
+    <!-- Leave summary -->
+    <div class="summary-section" *ngIf="pivotData.employees.length > 0">
+        <div class="summary-heading">
+            <mat-icon>summarize</mat-icon>
+            <span>Leave Summary for {{getSelectedMonthYear()}}</span>
+        </div>
+
+        <div class="summary-card">
+            <table mat-table [dataSource]="pivotData.employees" class="summary-table">
+
+                <ng-container matColumnDef="employee">
+                    <th mat-header-cell *matHeaderCellDef> Employee </th>
+                    <td mat-cell *matCellDef="let emp" class="emp-cell">
+                        {{ emp.name }}
+                    </td>
+                </ng-container>
+
+                <ng-container *ngFor="let type of pivotData.leaveTypes" [matColumnDef]="type">
+                    <th mat-header-cell *matHeaderCellDef> {{type}} </th>
+                    <td mat-cell *matCellDef="let emp" [class.zero]="!pivotData.matrix[emp.id][type]">
+                        {{ pivotData.matrix[emp.id][type] ? (pivotData.matrix[emp.id][type] | number:'1.0-2') : '–' }}
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="total">
+                    <th mat-header-cell *matHeaderCellDef> Total </th>
+                    <td mat-cell *matCellDef="let emp" class="total-cell">
+                        {{ employeeTotal(emp.id) | number:'1.0-2' }}
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedPivotColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedPivotColumns;"></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

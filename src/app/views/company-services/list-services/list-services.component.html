@@ -1,0 +1,396 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+    <!-- ── Top bar ── -->
+    <div class="header-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">CLIENT SERVICES</c-breadcrumb-item>
+        </c-breadcrumb>
+        <div class="topbar-actions">
+            <mat-button-toggle-group [(ngModel)]="serviceType" (change)="onFilterChange()" class="toggle-group"
+                appearance="legacy" *ngIf="showTab()" color="primary" style="border-radius: 20px;">
+                <mat-button-toggle value="all">All</mat-button-toggle>
+                <mat-button-toggle value="assigned">Assigned</mat-button-toggle>
+                <mat-button-toggle value="unassigned">Unassigned</mat-button-toggle>
+            </mat-button-toggle-group>
+        </div>
+    </div>
+
+    <!-- ── Search + toggle ── -->
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="searchViaServiceNumber($event)"
+                placeholder="Search SR number, e.g. SR/2025/123" />
+            <button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <div class="search-row-actions">
+            <button mat-stroked-button (click)="clearFilterAndGetFetchServices()"
+                [disabled]="isFilterChanged() && hiddenIds.size === 0" class="action-chip">
+                <mat-icon>clear_all</mat-icon> Clear
+            </button>
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ isFilterPanelOpen ? 'close' : 'filter_list' }}</mat-icon>
+                {{ isFilterPanelOpen ? 'Cancel' : 'Filters' }}
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ── Filter panel ── -->
+    <div class="filter-panel" *ngIf="isFilterPanelOpen">
+        <form [formGroup]="filterForm">
+            <div class="filter-grid">
+
+                <!-- Project date range -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Project from</mat-label>
+                    <input formControlName="fromDate" matInput [matDatepicker]="fromPicker"
+                        (dateChange)="compareFromAndToDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #fromPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('fromDate')?.hasError('dateInvalid')">
+                        Must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Project to</mat-label>
+                    <input formControlName="toDate" matInput [matDatepicker]="toPicker"
+                        (dateChange)="compareFromAndToDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #toPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('toDate')?.hasError('dateInvalid')">
+                        Must be after start date
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Work end date range -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Work start</mat-label>
+                    <input formControlName="startDate" matInput [matDatepicker]="startPicker"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #startPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('startDate')?.hasError('dateInvalid')">
+                        Must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Work end</mat-label>
+                    <input formControlName="endDate" matInput [matDatepicker]="endPicker"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #endPicker></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('endDate')?.hasError('dateInvalid')">
+                        Must be after start date
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Status -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Status</mat-label>
+                    <mat-chip-grid #statusChipGrid>
+                        @for (status of selectedStatuses; track status) {
+                        <mat-chip-row [removable]="true" (removed)="removeStatus(status)">
+                            {{ status.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #statusInput placeholder="Add status…" [matAutocomplete]="statusAuto"
+                            [formControl]="statusInputControl" [matChipInputFor]="statusChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let status of filteredStatuses | async" [value]="status">
+                            <span>{{ status.name }}</span>
+                            <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Categories -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Categories</mat-label>
+                    <mat-chip-grid #categoryChipGrid>
+                        @for (category of selectedCategories; track category) {
+                        <mat-chip-row [removable]="true" (removed)="removeCategory(category)">
+                            {{ category.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #categoryInput placeholder="Add category…" [matAutocomplete]="categoryAuto"
+                            [formControl]="categoryInputControl" [matChipInputFor]="categoryChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #categoryAuto="matAutocomplete" (optionSelected)="selectCategory($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let category of filteredCategories | async" [value]="category">
+                            <span>{{ category.name }}</span>
+                            <mat-icon *ngIf="selectedCategories.includes(category)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Region (super admin only) -->
+                <mat-form-field appearance="outline" *ngIf="isSuperAdmin()">
+                    <mat-label>Region</mat-label>
+                    <mat-select formControlName="regionInput" (selectionChange)="onRegionChange()">
+                        <mat-option value="all">All Regions</mat-option>
+                        <mat-option *ngFor="let region of regions" [value]="region">{{ region.name }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Employees -->
+                <div style="display: flex; flex-direction: column; width: 100%;">
+                    <mat-form-field appearance="outline" *ngIf="showEmployeesFilter()">
+                        <mat-label>Employees</mat-label>
+                        <mat-chip-grid #employeeChipGrid>
+                            @for (employee of selectedEmployees; track employee) {
+                            <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                                {{ employee.firstName }} {{ employee.lastName }}<mat-icon
+                                    matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #employeeInput placeholder="Search employees…" [matAutocomplete]="employeeAuto"
+                                [formControl]="employeeInputControl" [matChipInputFor]="employeeChipGrid"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #employeeAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                            hideSingleSelectionIndicator>
+                            <mat-option [value]="'ALL'">
+                                <mat-icon
+                                    style="font-size: 18px; vertical-align: middle; margin-right: 6px;">select_all</mat-icon>
+                                All Employees
+                            </mat-option>
+                            <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee">
+                                <span>{{ employee.firstName }} {{ employee.lastName }}</span>
+                                <mat-icon *ngIf="isEmployeeSelected(employee)" color="primary"
+                                    class="option-check">check</mat-icon>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                    <mat-checkbox class="same-as-address-checkbox"
+                        style="width: 100%; margin-top: -20px; margin-bottom: 8px;" [checked]="excludeParticipants"
+                        (change)="excludeParticipants = $event.checked" color="primary">
+                        Exclude participants
+                    </mat-checkbox>
+                </div>
+
+
+                <!-- Companies -->
+                <mat-form-field appearance="outline" class="half-field">
+                    <mat-label>Companies</mat-label>
+                    <mat-chip-grid #companyChipGrid>
+                        @for (company of selectedCompanies; track company) {
+                        <mat-chip-row [removable]="true" (removed)="removeCompany(company)">
+                            {{ company.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #companyInput placeholder="Search companies…" [matAutocomplete]="companyAuto"
+                            [formControl]="companyInputControl" [matChipInputFor]="companyChipGrid"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #companyAuto="matAutocomplete" (optionSelected)="selectCompany($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                            <span>{{ company.name }}</span>
+                            <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Include Cancelled toggle -->
+                <div style="display: flex; align-items: center; grid-column: span 1;">
+                    <mat-slide-toggle color="primary" formControlName="showCancelled">
+                        <span style="font-size: 13px;">Include Cancelled</span>
+                    </mat-slide-toggle>
+                </div>
+
+            </div>
+
+            <div class="filter-footer">
+                <button type="button" mat-button (click)="togglePanel()">Cancel</button>
+                <button type="button" mat-flat-button color="primary" (click)="applyFilter()"
+                    [disabled]="filterForm.invalid" class="action-chip">
+                    <mat-icon>check</mat-icon> Apply
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Applied filter chips ── -->
+    <div class="applied-chips" *ngIf="appliedFilters.length > 0">
+        <ng-container *ngFor="let f of appliedFilters">
+            <span class="applied-chip" *ngFor="let val of f.value">
+                <span class="applied-chip-key">{{ f.key }}:</span>
+                <span class="applied-chip-val">{{ val }}</span>
+                <mat-icon class="applied-chip-remove" (click)="removeAppliedFilterValue(f.key, val)">close</mat-icon>
+            </span>
+        </ng-container>
+    </div>
+
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ serviceLabel }} {{ consultancyTitle }}</span>
+
+            <button mat-icon-button class="summary-export" *ngIf="!isLoadingServices && services.length > 0"
+                (click)="getServicesAndExport()" matTooltip="Export list" aria-label="Export services list">
+                <mat-icon color="primary">download</mat-icon>
+            </button>
+            <span class="hidden-note" *ngIf="hiddenIds.size > 0">
+                {{ hiddenIds.size }} hidden ·
+                <a href="javascript:void(0)" (click)="showAllHidden()">Show all</a>
+            </span>
+        </div>
+    </div>
+
+    <div class="service-list" *ngIf="isLoadingServices">
+        <div class="service-card" *ngFor="let row of skeletonRows">
+            <div class="sc-main">
+                <span class="skeleton-bar" style="width: 30%"></span>
+                <span class="skeleton-bar" style="width: 75%; height: 14px; margin-top: 8px"></span>
+                <span class="skeleton-bar" style="width: 45%; margin-top: 8px"></span>
+            </div>
+            <div class="sc-dates">
+                <span class="skeleton-bar" style="width: 80%"></span>
+                <span class="skeleton-bar" style="width: 80%; margin-top: 8px"></span>
+            </div>
+            <div class="sc-dates">
+                <span class="skeleton-bar" style="width: 80%"></span>
+                <span class="skeleton-bar" style="width: 80%; margin-top: 8px"></span>
+            </div>
+            <div class="sc-status">
+                <span class="skeleton-bar skeleton-pill" style="width: 80px"></span>
+                <span class="skeleton-bar" style="width: 100px; margin-top: 8px"></span>
+            </div>
+            <div class="sc-employee">
+                <span class="skeleton-bar skeleton-avatar"></span>
+                <span class="skeleton-bar" style="width: 60px"></span>
+            </div>
+            <div class="sc-updated">
+                <span class="skeleton-bar" style="width: 70px"></span>
+            </div>
+        </div>
+    </div>
+
+    <ng-container *ngIf="!isLoadingServices && services.length > 0">
+        <div class="service-list">
+            <!-- <div class="service-card" *ngFor="let service of services; trackBy: trackById" -->
+            <div class="service-card" *ngFor="let service of visibleServices; trackBy: trackById"
+                [ngClass]="[statusClass(service), isRowStriked(service) ? 'is-striked' : '']"
+                (click)="onOpenModal(service)">
+
+                <button mat-icon-button class="sc-hide" matTooltip="Hide from list" aria-label="Hide this service"
+                    (click)="hideService($event, service)">
+                    <mat-icon>visibility_off</mat-icon>
+                </button>
+
+                <!-- Service + client -->
+                <div class="sc-main">
+
+                    <span class="sc-num">{{ service?.serviceNumber }}</span>
+                    <div class="sc-name" [title]="service.service?.name">{{ service.service?.name }}</div>
+                    <a [href]="'#/companies/' + service.company?.id" target="_blank" class="company-link"
+                        [title]="service.company?.name" (click)="$event.stopPropagation()">
+                        <mat-icon>business</mat-icon>
+                        <span>{{ service.company?.name }}</span>
+                    </a>
+                </div>
+
+                <!-- Dates -->
+                <!-- Project dates -->
+                <div class="sc-dates">
+                    <div class="sc-group-title">Project</div>
+                    <div class="sc-line">
+                        <span class="sc-label">From</span>
+                        {{ service.fromDate ? (service.fromDate | date:'dd MMM yyyy') : '—' }}
+                    </div>
+                    <div class="sc-line">
+                        <span class="sc-label">To</span>
+                        {{ service.toDate ? (service.toDate | date:'dd MMM yyyy') : '—' }}
+                    </div>
+                </div>
+
+                <!-- Work dates -->
+                <div class="sc-dates">
+                    <div class="sc-group-title">Work</div>
+                    <div class="sc-line">
+                        <span class="sc-label">Start</span>
+                        {{ service.startDate ? (service.startDate | date:'dd MMM yyyy') : '—' }}
+                    </div>
+                    <div class="sc-line">
+                        <span class="sc-label">End</span>
+                        {{ service.endDate ? (service.endDate | date:'dd MMM yyyy') : '—' }}
+                    </div>
+                </div>
+
+                <!-- Status + completion -->
+                <div class="sc-status">
+                    <span class="status-badge" [ngClass]="statusClass(service)">{{ service.status?.name }}</span>
+                    <div class="sc-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill" [style.width.%]="phasePct(service)"></div>
+                        </div>
+                        <span>{{ getPhasePercentage(service.phase?.percentage) }}</span>
+                    </div>
+                </div>
+
+                <!-- Employee -->
+                <div class="sc-employee">
+                    <ng-container *ngIf="service.employee; else noEmployee">
+                        <div class="avatar" [title]="employeeName(service.employee)">
+                            <img *ngIf="service.employee.imageUrl" [src]="service.employee.imageUrl"
+                                [alt]="service.employee.firstName" />
+                            <div *ngIf="!service.employee.imageUrl" class="avatar-initials"
+                                [style.background-color]="getBgColor(service.employee.id!)"
+                                [style.color]="getTextColor(getBgColor(service.employee.id!))">
+                                {{ getInitials(service.employee.firstName, service.employee.lastName) }}
+                            </div>
+                        </div>
+                        <span class="sc-emp-name" [title]="employeeName(service.employee)">{{ service.employee.firstName
+                            }}</span>
+                    </ng-container>
+                    <ng-template #noEmployee><span class="sc-muted">Unassigned</span></ng-template>
+                </div>
+
+                <!-- Updated -->
+                <div class="sc-updated">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ getTimeAgo(service.updatedAt) }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="empty-view" *ngIf="visibleServices.length === 0">
+            <mat-icon class="empty-icon">visibility_off</mat-icon>
+            <h2 class="empty-title">All services on this page are hidden</h2>
+            <p class="empty-description">Use "Show all" or Clear to bring them back.</p>
+        </div>
+        <mat-paginator *ngIf="pagination && pagination.totalRecords && pagination.totalRecords > 10"
+            [length]="pagination.totalRecords" [pageSize]="pagination.pageSize" [pageSizeOptions]="[5, 10, 25, 100]"
+            [pageIndex]="pageIndex" aria-label="Select page" (page)="onPageChange($event)" class="responsive-paginator">
+        </mat-paginator>
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="!isLoadingServices && services.length === 0">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No services found</h2>
+        <p class="empty-description">Try adjusting your filters or search term.</p>
+    </div>
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

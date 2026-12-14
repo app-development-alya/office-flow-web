@@ -1,0 +1,97 @@
+<div class="public-questionnaire-wrapper">
+    <div class="public-questionnaire-page">
+
+        <div class="brand-header">
+            <img src="/assets/logo-full.png" alt="Alya Nexus Auditing" class="brand-logo" />
+        </div>
+
+        <div class="public-questionnaire-card">
+
+            <!-- loading -->
+            <div *ngIf="state === 'loading'" class="state-view">
+                <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+                <p>Loading questionnaire...</p>
+            </div>
+
+            <!-- invalid / expired -->
+            <div *ngIf="state === 'invalid'" class="state-view">
+                <mat-icon class="state-icon">link_off</mat-icon>
+                <h2>Link unavailable</h2>
+                <p>{{ errorMessage }}</p>
+            </div>
+
+            <!-- generic error -->
+            <div *ngIf="state === 'error'" class="state-view">
+                <mat-icon class="state-icon">error_outline</mat-icon>
+                <h2>Something went wrong</h2>
+                <p>{{ errorMessage }}</p>
+                <button mat-stroked-button (click)="loadQuestionnaire()">Try again</button>
+            </div>
+
+            <!-- submitted -->
+            <div *ngIf="state === 'submitted'" class="state-view">
+                <mat-icon class="state-icon success">check_circle</mat-icon>
+                <h2>Thank you</h2>
+                <p>Your response has been recorded.</p>
+            </div>
+
+            <!-- form -->
+            <form *ngIf="state === 'form'" [formGroup]="form" (ngSubmit)="submit()">
+                <h2 class="form-title">Questionnaire</h2>
+
+                <div *ngFor="let q of questions" class="question-block">
+                    <label class="question-label">
+                        {{ q.label }}
+                        <span *ngIf="q.required" class="required-mark">*</span>
+                    </label>
+
+                    <mat-form-field *ngIf="q.type === 'text' || q.type === 'number'" appearance="outline"
+                        class="full-field">
+                        <input matInput [type]="q.type === 'number' ? 'number' : 'text'" [formControlName]="q.id" />
+                    </mat-form-field>
+
+                    <mat-form-field *ngIf="q.type === 'textarea'" appearance="outline" class="full-field">
+                        <textarea matInput rows="4" [formControlName]="q.id"></textarea>
+                    </mat-form-field>
+
+                    <mat-form-field *ngIf="q.type === 'date'" appearance="outline" class="full-field">
+                        <input matInput [matDatepicker]="picker" [formControlName]="q.id" />
+                        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+
+                    <mat-form-field *ngIf="q.type === 'select'" appearance="outline" class="full-field">
+                        <mat-select [formControlName]="q.id">
+                            <mat-option *ngFor="let opt of q.options" [value]="opt">{{ opt }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-radio-group *ngIf="q.type === 'radio'" [formControlName]="q.id" class="radio-group">
+                        <mat-radio-button *ngFor="let opt of q.options" [value]="opt">{{ opt }}</mat-radio-button>
+                    </mat-radio-group>
+
+                    <div *ngIf="q.type === 'checkbox'" class="checkbox-group">
+                        <mat-checkbox *ngFor="let opt of q.options" [checked]="isCheckboxChecked(q.id, opt)"
+                            (change)="onCheckboxToggle(q.id, opt, $event.checked)" color="primary">
+                            {{ opt }}
+                        </mat-checkbox>
+                    </div>
+
+                    <mat-error class="field-error" *ngIf="form.get(q.id)?.invalid && form.get(q.id)?.touched">
+                        This field is required
+                    </mat-error>
+                </div>
+
+                <button mat-raised-button color="primary" type="submit" class="submit-btn" [disabled]="submitting">
+                    {{ submitting ? 'Submitting...' : 'Submit' }}
+                </button>
+            </form>
+
+        </div>
+
+        <div class="brand-footer">
+            <p>Copyright © 2026 Alya Nexus Auditing L.L.C. All rights reserved.</p>
+        </div>
+
+    </div>
+</div>

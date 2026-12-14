@@ -1,0 +1,47 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+<div class="centered-container">
+
+    <h5 mat-dialog-title>SEND PROPOSAL</h5>
+    <div class="success-container">
+        <p class="success-message" *ngIf="proposalSendStatus">
+            {{proposalSucessMessage}}
+        </p>
+        <form [formGroup]="emailForm" class="email-form" style="width: 100%;" *ngIf="!proposalSendStatus">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" appEmailAutocomplete />
+                <mat-error *ngIf="emailForm.get('email')?.invalid && emailForm.get('email')?.touched">
+                    <ng-container *ngIf="emailForm.get('email')?.errors?.['required']">
+                        Email is required.
+                    </ng-container>
+                    <ng-container *ngIf="emailForm.get('email')?.errors?.['invalidEmails']">
+                        Please enter valid email addresses separated by commas.
+                    </ng-container>
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>CC</mat-label>
+                <input matInput formControlName="cc" appEmailAutocomplete />
+                <mat-error *ngIf="emailForm.get('cc')?.invalid && emailForm.get('cc')?.touched">
+                    <ng-container *ngIf="emailForm.get('cc')?.errors?.['invalidEmails']">
+                        Please enter valid email addresses separated by commas.
+                    </ng-container>
+                </mat-error>
+            </mat-form-field>
+        </form>
+
+    </div>
+
+    <div class="action-buttons">
+        <button *ngIf="!proposalSendStatus" mat-button color="primary" type="button" (click)="onSendEmail()"
+            style="font-size: x-small;" [disabled]="emailForm.invalid || isLoading">
+            SEND
+        </button>
+        <button mat-button type="button" (click)="onCancel()" style="font-size: x-small;">
+            CLOSE
+        </button>
+    </div>
+</div>

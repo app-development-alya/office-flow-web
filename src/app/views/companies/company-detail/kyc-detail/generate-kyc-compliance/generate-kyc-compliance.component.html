@@ -1,0 +1,105 @@
+<div class="centered-container">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -14px; margin-right: -14px; margin-top: -14px; height: 10px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>Generate KYC Compliance</h2>
+    <mat-dialog-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container">
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Entity Name</mat-label>
+                <input matInput formControlName="entityName" />
+                <mat-error *ngIf="form.get('entityName')?.invalid && form.get('entityName')?.touched">
+                    Entity Name is required
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Legal Type</mat-label>
+                <input matInput formControlName="legalType" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Trading Name</mat-label>
+                <input matInput formControlName="tradingName" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Incorporation Date</mat-label>
+                <input matInput [matDatepicker]="incorpDatePicker" formControlName="incorporationDate" />
+                <mat-datepicker-toggle matSuffix [for]="incorpDatePicker"></mat-datepicker-toggle>
+                <mat-datepicker #incorpDatePicker></mat-datepicker>
+                <mat-error *ngIf="form.get('incorporationDate')?.invalid && form.get('incorporationDate')?.touched">
+                    Incorporation Date is required
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Incorporation Place</mat-label>
+                <input matInput formControlName="incorporationPlace" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Registration Authority</mat-label>
+                <input matInput formControlName="registrationAuthority" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>License Number</mat-label>
+                <input matInput formControlName="licenseNumber" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Registered Address</mat-label>
+                <textarea matInput formControlName="registeredAddress"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Business Address</mat-label>
+                <textarea matInput formControlName="businessAddress"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Industry Type</mat-label>
+                <input matInput formControlName="industryType" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Nature of Business</mat-label>
+                <input matInput formControlName="natureOfBusiness" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Operating Countries</mat-label>
+                <textarea matInput formControlName="operatingCountries"
+                    placeholder="Enter operating countries separated by commas"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Customer Nationalities</mat-label>
+                <textarea matInput formControlName="customerNationalities"
+                    placeholder="Enter customer nationalities separated by commas"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Supplier Nationalities</mat-label>
+                <textarea matInput formControlName="supplierNationalities"
+                    placeholder="Enter supplier nationalities separated by commas"></textarea>
+            </mat-form-field>
+
+            <div style="margin-top: 16px; display: flex; gap: 12px;">
+                <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">Submit</button>
+                <button mat-flat-button type="button" (click)="form.reset()">Reset</button>
+            </div>
+        </form>
+    </mat-dialog-content>
+
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

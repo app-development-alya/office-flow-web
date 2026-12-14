@@ -1,0 +1,66 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div #targetElement>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb>
+                <c-breadcrumb-item [active]="true" style="font-size: 14px;">HOLIDAYS</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+        <div>
+            <button mat-raised-button class="pill-btn" (click)="addHoliday()" color="primary"
+                style="font-size: x-small;">
+                <mat-icon>add</mat-icon>ADD HOLIDAY
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Region filter (currently disabled) -->
+    <div class="filter-row" *ngIf="false">
+        <form [formGroup]="filterForm" class="filter-row-form">
+            <div class="select-box" *ngIf="isSuperAdmin()">
+                <mat-icon>public</mat-icon>
+                <mat-select formControlName="regionInput" name="regionInput" (selectionChange)="onRegionChange()"
+                    placeholder="Region" panelClass="pill-select-panel" color="primary">
+                    <mat-option value="all">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region">{{ region.name }}</mat-option>
+                </mat-select>
+            </div>
+        </form>
+    </div>
+
+    <div style="display: flex; width: 100%; height: calc(80vh - 40px); align-items: flex-start;">
+        <div class="calendar-card" style="width: 100%; height: 100%; box-sizing: border-box; overflow: hidden;"
+            *ngIf="showCalendar">
+            <full-calendar #calendar [options]="calendarOptions" style="width: 100%; height: 100%;">
+                <ng-template #eventContent let-arg>
+                    <label [ngStyle]="{
+'color': arg.event.textColor,
+            'white-space': 'normal', 
+            'word-wrap': 'break-word',
+            'overflow': 'hidden', 
+            'text-overflow': 'ellipsis', 
+            'display': 'block', 
+            'max-width': '100%',
+            'font-size' : '12px',
+            'padding-top': '20px',
+            'padding-bottom': '4px',
+            'padding-left': '4px',
+            'cursor': 'pointer'
+}">{{ arg.event.title }}</label>
+                    @if(isSuperAdmin()) {
+                    <mat-icon style="position: absolute; top: 0px; right: 2px; height: 18px; justify-content: center;
+ width:18px; padding: 2px; color: red; font-size: 16px;"
+                        (click)="deleteEvent(arg.event); $event.stopImmediatePropagation()">delete</mat-icon>
+                    }
+                </ng-template>
+            </full-calendar>
+        </div>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

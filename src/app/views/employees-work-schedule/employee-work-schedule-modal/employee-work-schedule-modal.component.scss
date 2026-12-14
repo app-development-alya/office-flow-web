@@ -1,0 +1,111 @@
+/* Base mobile styles */
+.centered-container {
+  width: 100%;
+  max-width: 100vw;
+  margin-left: 0px;
+  margin-right: 0px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.modal-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.filter-buttons button {
+  flex: 1 1 45%;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.date-range-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  color: #757575;
+  padding: 80px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #9e9e9e;
+}
+
+/* Tablet and larger */
+@media (min-width: 768px) {
+  .modal-header {
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  .filter-buttons {
+    justify-content: flex-end;
+  }
+  
+  .filter-buttons button {
+    flex: 0 1 auto;
+  }
+  
+  .date-range-fields {
+    flex-direction: row;
+    gap: 20px;
+  }
+  
+}
+
+/* Ensure tables are scrollable on small screens */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  min-width: 600px;
+}
+
+/* Make sure form elements are mobile-friendly */
+mat-form-field {
+  width: 100%;
+}
+
+mat-chip-grid {
+  font-size: 12px;
+}
+

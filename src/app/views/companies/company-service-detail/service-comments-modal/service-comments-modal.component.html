@@ -1,0 +1,35 @@
+<div class="centered-container" style="width: 100%;">
+    <h5 mat-dialog-title>Comments</h5>
+    <button mat-icon-button (click)="closeDialog()" style="position: absolute; top: 12px; right: 12px;">
+        <mat-icon>close</mat-icon>
+    </button>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <div *ngFor="let comment of comments" class="comment-item"
+            [ngClass]="{'current-user': comment.userId === currentUserId, 'other-user': comment.userId !== currentUserId}"
+            style="width: 100%;">
+            <div class="comment-content">
+                <div class="comment-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="comment-user-name" style="font-weight: bold;">{{ comment.firstName }} {{ comment.lastName
+                        }}</p>
+                    <small class="comment-date">{{ getTimeAgo(comment?.createdAt) }}</small>
+                </div>
+                <p class="comment-text">{{ comment.comment }}</p>
+                <mat-divider></mat-divider>
+            </div>
+        </div>
+
+        <div style="width: 100%; margin-top: 10px;">
+            <form [formGroup]="commentForm" style="width: 100%;">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <textarea matInput placeholder="Add a comment..." formControlName="comment"
+                        style="font-size: 14px;"></textarea>
+                </mat-form-field>
+
+                <div style="display: flex; justify-content: flex-end; width: 100%;">
+                    <button mat-button color="primary" type="button" [disabled]="commentForm.invalid"
+                        (click)="addComment()">Send</button>
+                </div>
+            </form>
+        </div>
+    </mat-dialog-content>
+</div>

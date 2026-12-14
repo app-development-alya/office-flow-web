@@ -1,0 +1,196 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin-top: -25px; margin-left: -15px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="bank-details-page">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item url="/employees/list" style="color: #001c4c; font-size: 14px;"
+                *ngIf="isFromEmployees">EMPLOYEES</c-breadcrumb-item>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">BANK DETAILS</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    @if(isSuperAdmin()) {
+
+    <!-- Search + summary -->
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="applyFilter($event)" placeholder="Search by name" />
+            <button *ngIf="searchTerm" mat-icon-button aria-label="Clear" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <div class="toolbar-right">
+            <mat-slide-toggle (change)="onToggleChange()" color="primary">
+                Include Resigned
+            </mat-slide-toggle>
+            <span class="employee-count" (click)="exportToExcel()"><mat-icon>download</mat-icon> {{
+                pagination.totalRecords }} employees</span>
+        </div>
+    </div>
+
+    @if (dataSource.length > 0) {
+    <div class=" bank-grid">
+        <div class="bank-list-card" *ngFor="let element of dataSource" (click)="onOpenModal($event, element)">
+
+            <div class="card-top">
+                <div class="emp-avatar" [style.background-color]="getBgColor(element.employee?.id ?? '')">
+                    <img *ngIf="element.employee?.imageUrl" [src]="element.employee?.imageUrl"
+                        [alt]="element.employee?.firstName" class="avatar-img">
+                    <span *ngIf="!element.employee?.imageUrl"
+                        [style.color]="getTextColor(getBgColor(element.employee?.id ?? ''))">
+                        {{ getInitials(element.employee?.firstName, element.employee?.lastName) }}
+                    </span>
+                </div>
+
+                <div class="emp-identity">
+                    <div class="emp-name">{{ element.employee?.firstName }} {{ element.employee?.lastName }}
+                    </div>
+                    <div class="emp-email" *ngIf="element.employee?.email">{{ element.employee?.email }}</div>
+                </div>
+
+                <button mat-icon-button class="card-action-btn"
+                    (click)="onOpenModal($event, element); $event.stopPropagation()"
+                    [title]="element.bankDetails ? 'Edit bank details' : 'Add bank details'">
+                    <mat-icon color="primary">{{ element.bankDetails ? 'edit' : 'add_circle_outline'
+                        }}</mat-icon>
+                </button>
+            </div>
+
+            <div class="bank-fields" *ngIf="element.bankDetails; else noBankRow">
+                <div class="bank-field-row">
+                    <span class="field-label">Bank</span>
+                    <span class="field-value">{{ element.bankDetails?.bankName || 'Not added' }}</span>
+                </div>
+
+                <div class="bank-field-row">
+                    <span class="field-label">Account No.</span>
+                    <span class="field-value mono copyable" *ngIf="element.bankDetails?.accountNumber; else dashAcc">
+                        {{ element.bankDetails?.accountNumber }}
+                        <button mat-icon-button class="copy-btn"
+                            (click)="copyToClipboard(element.bankDetails?.accountNumber, $event); $event.stopPropagation()"
+                            title="Copy">
+                            <mat-icon>content_copy</mat-icon>
+                        </button>
+                    </span>
+                    <ng-template #dashAcc><span class="field-value text-muted">--</span></ng-template>
+                </div>
+
+                <div class="bank-field-row">
+                    <span class="field-label">IBAN/IFSC</span>
+                    <span class="field-value mono copyable" *ngIf="element.bankDetails?.iban; else dashIban">
+                        {{ element.bankDetails?.iban }}
+                        <button mat-icon-button class="copy-btn"
+                            (click)="copyToClipboard(element.bankDetails?.iban, $event); $event.stopPropagation()"
+                            title="Copy">
+                            <mat-icon>content_copy</mat-icon>
+                        </button>
+                    </span>
+                    <ng-template #dashIban><span class="field-value text-muted">--</span></ng-template>
+                </div>
+
+                <div class="bank-field-row">
+                    <span class="field-label">Branch</span>
+                    <span class="field-value">{{ element.bankDetails?.branch || '--' }}</span>
+                </div>
+            </div>
+
+            <ng-template #noBankRow>
+                <div class="bank-fields-empty">No bank details added</div>
+            </ng-template>
+        </div>
+    </div>
+
+    @if ((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+        (page)="onPageChange($event)" class="paginator">
+    </mat-paginator>
+    }
+    } @else {
+    @if (!isLoading) {
+    <div class="empty-view">
+        <mat-icon>account_balance</mat-icon>
+        <h2 class="empty-title">No Employees Available</h2>
+        <p class="empty-description">There are no employees to display. Please add employees.</p>
+    </div>
+    }
+    }
+
+    } @else {
+    <div class="bank-card" *ngIf="dataSource[0] as row">
+        <div class="bank-card-header">
+            <div class="bank-card-heading">
+                <div class="bank-icon"><mat-icon>account_balance</mat-icon></div>
+                <div>
+                    <h3>Bank Details</h3>
+                    <span class="bank-card-subtitle">
+                        {{ row.bankDetails ? 'Used for salary and reimbursements' : 'Add your account to receive
+                        payments' }}
+                    </span>
+                </div>
+            </div>
+            <button mat-stroked-button color="primary" (click)="onOpenModal($event, row)">
+                <mat-icon>{{ row.bankDetails ? 'edit' : 'add' }}</mat-icon>
+                {{ row.bankDetails ? 'Edit' : 'Add details' }}
+            </button>
+        </div>
+
+        <div *ngIf="row.bankDetails; else noBank" class="bank-fields">
+            <div class="bank-field">
+                <mat-icon class="field-icon">account_balance</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">Bank Name</span>
+                    <span class="field-value">{{ row.bankDetails.bankName }}</span>
+                </div>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">tag</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">Account Number</span>
+                    <span class="field-value mono">{{ row.bankDetails.accountNumber }}</span>
+                </div>
+                <button mat-icon-button class="copy-btn" (click)="copyToClipboard(row.bankDetails?.accountNumber)"
+                    title="Copy">
+                    <mat-icon>content_copy</mat-icon>
+                </button>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">badge</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">IBAN/IFSC</span>
+                    <span class="field-value mono">{{ row.bankDetails.iban }}</span>
+                </div>
+                <button mat-icon-button class="copy-btn" (click)="copyToClipboard(row.bankDetails?.iban)" title="Copy">
+                    <mat-icon>content_copy</mat-icon>
+                </button>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">location_on</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">Branch</span>
+                    <span class="field-value">{{ row.bankDetails?.branch || '—' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #noBank>
+            <div class="empty-view">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <p>No bank account added yet.</p>
+                <button mat-flat-button color="primary" (click)="onOpenModal($event, row)">Add bank details</button>
+            </div>
+        </ng-template>
+    </div>
+    }
+
+    <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

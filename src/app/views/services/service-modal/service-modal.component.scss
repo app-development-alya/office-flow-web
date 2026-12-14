@@ -1,0 +1,15 @@
+.centered-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Center vertically */
+    align-items: center; /* Center horizontally */
+    text-align: center; /* Center text inside the container */  
+    padding: 20px;
+  }
+  .search-input:focus {
+    border: none !important;
+    border-bottom: 1px solid rgb(185, 185, 185) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}

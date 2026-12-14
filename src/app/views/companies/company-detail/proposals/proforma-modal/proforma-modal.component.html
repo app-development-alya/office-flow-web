@@ -1,0 +1,163 @@
+<!-- @if (uploadProgress) {
+<mat-progress-bar mode="determinate" [value]=uploadProgress
+    style="margin-left: -25px; margin-right: 0px; margin-top: 0px;"></mat-progress-bar>
+} -->
+
+<div class="progress-container" *ngIf="uploadProgress > 0 && !isProcessing">
+    <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+    <span>{{ uploadProgress }}% Uploaded</span>
+
+</div>
+<div class="progress-container" *ngIf="isProcessing">
+    <mat-progress-bar mode="indeterminate" class="indeterminate-after-upload"></mat-progress-bar>
+</div>
+
+<div class="centered-container">
+    <button mat-icon-button class="close-button" (click)="onCancel()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <h2 mat-dialog-title> {{isEdit ? 'Edit Proforma Invoice' : 'Add Proforma Invoice'}}</h2>
+    <ng-container>
+        <form [formGroup]="invoicesForm">
+            <div style="padding-top: 0px; margin-top: 12px;">
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Invoice number</mat-label>
+                    <input matInput formControlName="invoiceNumber" placeholder="Enter invoice number">
+                    <mat-error style="font-size: 11px;" *ngIf="invoicesForm.get('invoiceNumber')?.invalid">
+                        Invoice number is required
+                    </mat-error>
+                </mat-form-field>
+                <div style="width: 100%; display: flex; gap: 8px;">
+                    <mat-form-field appearance="fill" style="flex: 1; width: 50%;">
+                        <mat-label style="font-size: 15px;">Invoice date</mat-label>
+                        <input matInput [matDatepicker]="invoiceDateInput" matInput formControlName="invoiceDate"
+                            required placeholder="" style="font-size: 15px;" />
+                        <mat-datepicker-toggle matSuffix [for]="invoiceDateInput"></mat-datepicker-toggle>
+                        <mat-datepicker #invoiceDateInput></mat-datepicker>
+                        <mat-error
+                            *ngIf="invoicesForm.get('invoiceDate')?.invalid && (invoicesForm.get('invoiceDate')?.touched || invoicesForm.get('invoiceDate')?.dirty)"
+                            style="font-size: 11px;">
+                            Invoice date is required
+                        </mat-error>
+                    </mat-form-field>
+
+                </div>
+                <!-- <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>TRN number</mat-label>
+                    <input matInput formControlName="trnNumber" placeholder="Enter TRN number">
+                    <mat-error style="font-size: 11px;" *ngIf="invoicesForm.get('trnNumber')?.invalid">
+                        TRN number is required
+                    </mat-error>
+                </mat-form-field> -->
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Subject</mat-label>
+                    <input matInput formControlName="subject" placeholder="Enter subject">
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%;">
+                    <mat-label>Notes</mat-label>
+                    <textarea matInput formControlName="notes" placeholder="Enter notes" rows="3"></textarea>
+                </mat-form-field>
+
+
+                <!-- <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                    <mat-slide-toggle color="primary" formControlName="isForConsultancy"
+                        (change)="onConsultancyToggle($event)">
+                        <label style="font-size: 13px;">For Consultancy</label>
+                    </mat-slide-toggle>
+                </div> -->
+
+                <!-- <mat-form-field appearance="fill" style="width: 100%;"
+                    *ngIf="invoicesForm.get('isForConsultancy')?.value">
+                    <mat-label>Select Consultancy</mat-label>
+                    <mat-select formControlName="consultancy" (selectionChange)="onConsultancyChange($event)">
+                        <mat-option *ngFor="let consultancy of consultancies" [value]="consultancy">
+                            {{ consultancy.name }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field> -->
+
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button mat-button color="primary" type="button" (click)="addInvoiceForm()"
+                        style="font-size: 13px; margin-bottom: 0;">
+                        Add Items <mat-icon>add</mat-icon>
+                    </button>
+
+                    <mat-slide-toggle color="primary" formControlName="isUSD" style="font-size: 13px;">
+                        <label style="font-size: 13px;">USD Invoice</label>
+                    </mat-slide-toggle>
+                </div>
+
+            </div>
+            <div *ngIf="invoicesForm" formArrayName="invoicesFormArray"
+                style="margin-top: 8px; overflow-x: auto; overflow-y: hidden; width: 100%;">
+                <div style="display: flex; flex-direction: column; width: 100%;">
+                    <div *ngFor="let invoice of invoicesFormArray().controls; let i = index" [formGroupName]="i"
+                        style="display: flex; flex-wrap: nowrap; align-items: flex-start; width: 100%; gap: 16px; padding-bottom: 8px;">
+
+                        <mat-form-field appearance="fill" style="flex: 3; min-width: 160px;">
+                            <mat-label>Item</mat-label>
+                            <input matInput formControlName="item" placeholder="Select or type item"
+                                [matAutocomplete]="itemAuto" (blur)="normalizeItem(i)">
+                            <mat-autocomplete #itemAuto="matAutocomplete">
+                                @for (option of getFilteredItems(invoice.get('item')?.value); track option) {
+                                <mat-option [value]="option">{{ option }}</mat-option>
+                                }
+                            </mat-autocomplete>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" style="flex: 1; min-width: 90px;">
+                            <mat-label>Quantity</mat-label>
+                            <input type="number" matInput formControlName="quantity" required onwheel="return false;" />
+                            <mat-error *ngIf="invoice.get('quantity')?.invalid && invoice.get('quantity')?.touched">
+                                Enter quantity
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" style="flex: 1; min-width: 90px;">
+                            <mat-label>Rate</mat-label>
+                            <input type="number" matInput formControlName="rate" required onwheel="return false;" />
+                            <mat-error *ngIf="invoice.get('rate')?.invalid && invoice.get('rate')?.touched">
+                                Enter rate
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" style="flex: 1; min-width: 110px;">
+                            <mat-label>Total</mat-label>
+                            <input type="number" matInput formControlName="amount" required onwheel="return false;" />
+                            <mat-error *ngIf="invoice.get('amount')?.invalid && invoice.get('amount')?.touched">
+                                Enter total amount
+                            </mat-error>
+                        </mat-form-field>
+
+                        <div style="display: flex; align-items: center; flex: 0 0 auto;">
+                            <button mat-icon-button color="warn" (click)="removeInvoiceForm(i)">
+                                <mat-icon color="warn">delete</mat-icon>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </form>
+    </ng-container>
+
+    <div class="button-container"
+        style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+
+        <button mat-button color="primary" type="button" [disabled]="invoicesForm.invalid || uploadProgress > 0"
+            (click)="onUpload()" style="font-size: x-small;">
+            SUBMIT
+        </button>
+        <button mat-button type="button" [disabled]="invoicesForm.invalid" (click)="onPreview()"
+            style="font-size: x-small; margin-left: 20px;">
+            PREVIEW
+        </button>
+    </div>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

@@ -1,0 +1,138 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item [active]="true" style="font-size: 14px;">RESOURCES</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+
+    </div>
+
+    <mat-tab-group (selectedTabChange)="onCategoryChange($event)" style="margin-top: -20px;">
+        <mat-tab *ngFor="let category of categories; let i = index" [label]="category?.name || ''">
+        </mat-tab>
+    </mat-tab-group>
+
+    <mat-accordion>
+        <mat-expansion-panel [expanded]="panelOpenState"
+            style="margin: 12px; background-color: transparent; border-width: 0px; border-radius: 0%;">
+            <form [formGroup]="resourceForm" class="neo-upload-form" style="width: 100% !important;">
+                <div class="upload-card" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
+                    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.dragging]="isDragging">
+                    <div class="upload-content">
+                        <svg class="upload-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                        </svg>
+                        <div class="upload-text">
+                            @if(selectedFile) {
+                            <p>{{ selectedFile.name }}</p>
+                            <small>Click to change file</small>
+                            } @else {
+                            <p>Drag & drop files or <span class="browse-link">browse</span></p>
+                            <small>Supported formats: DOC, XLS, PPT, PDF</small>
+                            }
+                        </div>
+                    </div>
+                    <input type="file" hidden (change)="onFileChange($event)" #fileInput
+                        accept=".pdf,.xls,.xlsx,.doc,.docx,.pptx,.ppt" />
+                </div>
+
+
+                @if(selectedFile) {
+                <div class="file-preview">
+                    <div class="file-meta">
+                        <span class="file-type">{{ getFileType() }}</span>
+                        <span class="file-size">{{ getFileSize() }}</span>
+                    </div>
+                    <button class="clear-file" (click)="removeFile()">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                        </svg>
+                    </button>
+                </div>
+                }
+
+                <div class="description-container">
+                    <textarea id="description" class="description-field" formControlName="description" rows="3"
+                        placeholder="Enter Description..." required></textarea>
+                </div>
+                <div class="form-footer">
+                    @if (uploadProgress) {
+                    <div class="progress-container">
+                        <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+                        <span>{{ uploadProgress }}% Uploaded</span>
+                    </div>
+                    }
+
+                    <div class="button-group">
+                        <button class="submit-btn" type="button" [disabled]="resourceForm.invalid || !selectedFile"
+                            (click)="onUpload()">
+                            UPLOAD
+                        </button>
+                        <button class="cancel-btn" type="button" (click)="togglePanel()">
+                            CANCEL
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </mat-expansion-panel>
+    </mat-accordion>
+
+
+    <div class="content-container">
+        @if (dataSource.length > 0) {
+        <div *ngFor="let group of dataSource" class="subcategory-section">
+
+            <!-- Subcategory Header -->
+            <div style="display: flex; align-items: center; width: 100%; gap: 8px;">
+                <h6 class="subcategory-title">{{ group.subcategoryName }}</h6>
+
+                <button *ngIf="isAdmin()" mat-button (click)="togglePanel(group)">
+                    <mat-icon color="primary">add</mat-icon>
+
+                </button>
+            </div>
+
+            <!-- Resource Grid -->
+            <div class="resource-grid">
+                <div *ngFor="let resource of group.resources" class="resource-card">
+                    <div class="resource-content" (click)="onRowClicked(resource)">
+                        <div class="resource-description">
+                            {{ resource.description }}
+                        </div>
+                        <span class="file-extension">{{ resource.extension }}</span>
+                    </div>
+                    <div class="action-buttons">
+                        <button mat-button (click)="download($event, resource)">
+                            <mat-icon fontIcon="download" color="primary"></mat-icon>
+                        </button>
+                        @if (isAdmin()) {
+                        <button mat-button (click)="deleteResource($event, resource)">
+                            <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                        </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        } @else if (!isLoading) {
+        <div class="empty-view">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No Documents Available</h2>
+            <p class="empty-description">There are no documents to display.</p>
+        </div>
+        }
+    </div>
+
+
+
+    <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

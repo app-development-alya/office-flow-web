@@ -1,0 +1,333 @@
+// ═════════════════════════════════════════════════════════════════
+//  Resignations page
+// ═════════════════════════════════════════════════════════════════
+
+// ── Tokens ───────────────────────────────────────────────────────
+$navy:   #001c4c;
+$border: #e0e0e0;
+$muted:  #6b7280;
+
+$orange: #e65100;
+$green:  #2e7d32;
+$red:    #c62828;
+
+$orange-bg: #fff3e0;
+$green-bg:  #e8f5e9;
+$red-bg:    #fce4ec;
+
+$bp-tablet: 1000px;
+$bp-mobile: 768px;
+
+// ── Mixins ───────────────────────────────────────────────────────
+@mixin icon-size($size) {
+  font-size: $size;
+  width: $size;
+  height: $size;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ── Page shell ───────────────────────────────────────────────────
+.page-wrap {
+  padding: 0 0 20px;
+  max-width: 100%;
+  overflow-x: hidden;
+  margin-top: -4px;
+}
+
+.progress-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  margin: 0;
+}
+
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1100;
+  max-width: 400px;
+  border-radius: 8px;
+}
+
+// ── Top bar ──────────────────────────────────────────────────────
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.breadcrumb-label {
+  font-size: 14px;
+}
+
+// ── Region filter ────────────────────────────────────────────────
+.region-row {
+  margin-bottom: 12px;
+}
+
+.region-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+  padding: 0 14px;
+  height: 44px;
+  background: #fff;
+  border: 1px solid #e2e4ec;
+  border-radius: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  mat-icon {
+    color: #9a9aab;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  mat-select {
+    flex: 1;
+    font-size: 13px;
+    color: #33344a;
+width: 100%;   
+    ::ng-deep .mat-mdc-select-trigger {
+      height: 44px;
+      width: 100%;     
+      display: flex;
+      align-items: center;
+    }
+
+    ::ng-deep .mat-mdc-select-value {
+      width: 100%;              // ← add this
+    }
+
+    ::ng-deep .mat-mdc-select-arrow-wrapper {
+      transform: none;
+    }
+  }
+
+  &:focus-within,
+  &.mat-mdc-select-panel-open {
+    border-color: #001c4c;
+    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .region-box {
+    max-width: none;
+  }
+}
+
+// ── Resignation cards ────────────────────────────────────────────
+.resignation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resignation-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.8fr) minmax(0, 1.2fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-left: 4px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #c9d1e3;
+    box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+    transform: translateY(-1px);
+  }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8edf7;
+  color: $navy;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+// Employee + status
+.rc-main {
+  min-width: 0;
+}
+
+.rc-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b1f2a;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.status-pending  { background: $orange-bg; color: $orange; }
+  &.status-approved { background: $green-bg;  color: $green; }
+  &.status-rejected { background: $red-bg;    color: $red; }
+}
+
+// Dates
+.rc-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rc-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.rc-label {
+  width: 56px;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9aa1b2;
+}
+
+// Reason + notes
+.rc-remarks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rc-remark {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #374151;
+  min-width: 0;
+
+  .rc-label {
+    margin-top: 1px;
+  }
+}
+
+.rc-remark-text {
+  @include line-clamp(2);
+  min-width: 0;
+  line-height: 1.35;
+}
+
+// ── Empty state ──────────────────────────────────────────────────
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  color: #9e9e9e;
+  text-align: center;
+}
+
+.empty-icon {
+  @include icon-size(52px);
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #616161;
+}
+
+.empty-description {
+  font-size: 14px;
+  color: #9e9e9e;
+}
+
+// ── Dialog title (used by the resignation modal opened by onOpenModal) ──
+h5[mat-dialog-title] {
+  text-align: center;
+  width: 100%;
+}
+
+// ═════════════════════════════════════════════════════════════════
+//  Responsive (keep at the bottom so these override the base rules)
+// ═════════════════════════════════════════════════════════════════
+@media (max-width: $bp-tablet) {
+  .resignation-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar main"
+      ".      dates"
+      ".      remarks";
+    row-gap: 10px;
+
+    .avatar     { grid-area: avatar; }
+    .rc-main    { grid-area: main; }
+    .rc-dates   { grid-area: dates; flex-direction: row; flex-wrap: wrap; gap: 6px 20px; }
+    .rc-remarks { grid-area: remarks; }
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  .region-field {
+    max-width: none;
+  }
+}
+
+::ng-deep .region-select-panel {
+  border-radius: 8px;
+
+  .mat-pseudo-checkbox {
+    color: #001c4c !important;
+
+    &::after {
+      color: #001c4c !important;
+    }
+  }
+
+  .mdc-list-item--selected .mdc-list-item__primary-text,
+  .mat-mdc-option.mdc-list-item--selected {
+    color: #001c4c;
+  }
+}

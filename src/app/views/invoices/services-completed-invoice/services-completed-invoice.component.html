@@ -1,0 +1,141 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div #targetElement class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="header-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">COMPLETED INVOICING</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ serviceLabel }}</span>
+            <button mat-icon-button class="summary-export" *ngIf="services.length !== 0" title="Export list"
+                aria-label="Export list" (click)="getAllInvoiceAndExport()">
+                <mat-icon color="primary">download</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Table ── -->
+    <div class="table-container" *ngIf="services.length !== 0">
+        <table mat-table [dataSource]="services">
+
+            <!-- Invoice number + service + client (merged cell) -->
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">INVOICE</th>
+                <td mat-cell *matCellDef="let service">
+                    <div class="inv-main">
+                        <span class="inv-num">{{ service.invoiceNumber }}</span>
+                        <a [href]="'#/companies/' + service.company?.id + '/service/' + service.id" target="_blank"
+                            class="company-link inv-service" [title]="service.service?.name"
+                            (click)="$event.stopPropagation()">
+                            <b>{{ service.serviceNumber }}</b> - {{ service.service?.name }}
+                        </a>
+                        <a [href]="'#/companies/' + service.company?.id" target="_blank" class="company-link inv-client"
+                            [title]="service.company?.name" (click)="$event.stopPropagation()">
+                            <mat-icon>business</mat-icon>
+                            <span>{{ service.company?.name }}</span>
+                        </a>
+                    </div>
+                </td>
+            </ng-container>
+
+            <!-- Kept for now: remove 'client' and 'invoiceNumber' from displayedColumns -->
+            <ng-container matColumnDef="client">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">CLIENT</th>
+                <td mat-cell *matCellDef="let service">
+                    <a [href]="'#/companies/' + service.company?.id" target="_blank" class="company-link"
+                        (click)="$event.stopPropagation()">
+                        {{ service.company?.name }}
+                    </a>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="invoiceNumber">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">INVOICE NUMBER</th>
+                <td mat-cell *matCellDef="let service">
+                    {{service.invoiceNumber}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="remarks">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">INVOICE REMARKS</th>
+                <td mat-cell *matCellDef="let service">
+                    <span class="remarks-text" [title]="service.invoiceRemarks">{{service.invoiceRemarks}}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="startdate">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">WORK
+                    START DATE</th>
+                <td mat-cell *matCellDef="let service">{{
+                    service.startDate ?
+                    (service.startDate | date: 'dd/MM/yyyy') : '--'
+                    }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="enddate">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">WORK
+                    END DATE</th>
+                <td mat-cell *matCellDef="let service">{{
+                    service.endDate
+                    ?
+                    (service.endDate |
+                    date: 'dd/MM/yyyy') : '--'
+                    }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="employee">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">EMPLOYEE</th>
+                <td mat-cell *matCellDef="let service">
+                    {{service.employee?.firstName}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="updatedat">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">
+                    UPDATED AT</th>
+                <td mat-cell *matCellDef="let service">{{getTimeAgo(service.updatedAt)}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+                <td mat-cell *matCellDef="let service">
+                    <div class="action-icons">
+                        <button mat-icon-button title="Delete" aria-label="Delete"
+                            (click)=" deleteInvoiceCompletedStatus($event, service)">
+                            <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                        </button>
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        @if( pagination && pagination.totalRecords || 10 > 10) {
+        <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+            [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+            (page)="onPageChange($event)" style="background-color: transparent; margin-top: 16px;">
+        </mat-paginator>
+        }
+    </div>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="services.length === 0 && !isLoading">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No Services Available</h2>
+        <p class="empty-description">There are currently no services to display.</p>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

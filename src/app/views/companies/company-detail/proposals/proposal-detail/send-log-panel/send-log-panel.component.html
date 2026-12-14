@@ -1,0 +1,109 @@
+<!-- src/app/features/proposals/send-log-panel/send-log-panel.component.html -->
+<div class="send-log-card">
+
+    <!-- Card Header -->
+    <div class="log-card-header" (click)="toggle()">
+        <div class="log-header-left">
+            <mat-icon class="log-header-icon">history</mat-icon>
+            <span class="log-header-title">Send & Activity Log</span>
+            <span *ngIf="hasAnySendActivity" class="aging-badge" [ngClass]="getAgingClass()" [matTooltip]="latestSend?.sentAt 
+        ? ('Last sent ' + (latestSend?.sentAt | date:'dd MMM yyyy, h:mm a')) 
+        : ''">
+                <mat-icon class="aging-icon">schedule</mat-icon>
+                {{ getAgingLabel() }}
+            </span>
+
+            <!-- Has activity logs but no actual email send -->
+            <span *ngIf="!hasAnySendActivity && hasAnyActivity" class="aging-badge aging-none">
+                <mat-icon class="aging-icon">edit_note</mat-icon>
+                Activity logged
+            </span>
+
+            <!-- No logs at all -->
+            <span *ngIf="!hasAnyActivity" class="aging-badge aging-none">
+                <mat-icon class="aging-icon">radio_button_unchecked</mat-icon>
+                Not sent yet
+            </span>
+        </div>
+        <div class="log-header-right">
+            <span class="log-count" *ngIf="logs.length > 0">{{ logs.length }} entr{{ logs.length === 1 ? 'y' : 'ies'
+                }}</span>
+            <mat-icon class="chevron" [class.rotated]="!expanded">expand_more</mat-icon>
+        </div>
+    </div>
+
+    <!-- Collapsible Body -->
+    <div class="log-body" [class.collapsed]="!expanded">
+
+        <!-- Action buttons -->
+        <div class="log-actions">
+            <button mat-stroked-button color="primary" (click)="resend.emit(); $event.stopPropagation()"
+                class="log-action-btn action-chip">
+                <mat-icon>send</mat-icon>
+                Resend Proposal
+            </button>
+            <button mat-stroked-button (click)="logActivity.emit(); $event.stopPropagation()"
+                class="log-action-btn action-chip">
+                <mat-icon>add_comment</mat-icon>
+                Log Activity
+            </button>
+            <button mat-stroked-button color="primary" (click)="sendFollowUp.emit()" class="action-chip">
+                <mat-icon>forward_to_inbox</mat-icon> Follow-Up
+            </button>
+        </div>
+
+        <!-- Loading state -->
+        <div *ngIf="loading" class="log-loading">
+            <div class="log-skeleton" *ngFor="let i of [1,2,3]"></div>
+        </div>
+
+        <!-- Empty state -->
+        <div *ngIf="!loading && logs.length === 0" class="log-empty">
+            <mat-icon>inbox</mat-icon>
+            <span>No activity logged yet</span>
+        </div>
+
+        <!-- Timeline entries -->
+        <div *ngIf="!loading && logs.length > 0" class="log-timeline">
+            <div class="log-entry" *ngFor="let log of logs; let last = last" [class.last]="last">
+
+                <!-- Timeline connector -->
+                <div class="entry-connector">
+                    <div class="entry-dot" [ngClass]="'dot-' + (log.type || 'manual')">
+                        <mat-icon class="dot-icon">{{ getTypeIcon(log.type) }}</mat-icon>
+                    </div>
+                    <div class="entry-line" *ngIf="!last"></div>
+                </div>
+
+                <!-- Entry content -->
+                <div class="entry-content">
+                    <div class="entry-header">
+                        <span class="entry-type-label">{{ getTypeLabel(log.type) }}</span>
+                        <span class="entry-date">{{ log.sentAt | date: 'dd MMM yyyy · h:mm a' }}</span>
+                    </div>
+
+                    <div class="entry-by" *ngIf="log.sentByFirstName">
+                        <mat-icon class="by-icon">person</mat-icon>
+                        {{ log.sentByFirstName }} {{ log.sentByLastName }}
+                    </div>
+
+                    <div class="entry-recipients" *ngIf="log.sentTo && log.sentTo !== 'manual-followup'">
+                        <mat-icon class="by-icon">alternate_email</mat-icon>
+                        <span class="recipient-text">{{ log.sentTo }}</span>
+                    </div>
+
+                    <div class="entry-cc" *ngIf="log.sentCc">
+                        <mat-icon class="by-icon">people_outline</mat-icon>
+                        <span class="recipient-text">CC: {{ log.sentCc }}</span>
+                    </div>
+
+                    <div class="entry-notes" *ngIf="log.notes">
+                        <mat-icon class="by-icon">notes</mat-icon>
+                        {{ log.notes }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

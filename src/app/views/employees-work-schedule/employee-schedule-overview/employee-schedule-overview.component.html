@@ -1,0 +1,53 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div #targetElement>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item style="font-size: 14px;" [active]="true">AVAILABLE EMPLOYEES</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+    </div>
+
+    <!-- Region filter (super admin only) -->
+    <div class="filter-row" *ngIf="isSuperAdmin()">
+        <form [formGroup]="filterForm" class="filter-row-form">
+            <div class="select-box">
+                <mat-icon>public</mat-icon>
+                <mat-select formControlName="regionInput" name="regionInput" (selectionChange)="onRegionChange()"
+                    placeholder="Region" panelClass="pill-select-panel" color="primary">
+                    <mat-option value="all">All Regions</mat-option>
+                    <mat-option *ngFor="let region of regions" [value]="region">{{ region.name }}</mat-option>
+                </mat-select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar-card">
+        <full-calendar #calendar [options]="calendarOptions">
+            <ng-template #eventContent let-arg (click)="handleDateClick(arg)">
+                <label [ngStyle]="{
+                    'color': arg.event.textColor,
+                    'white-space': 'normal', 
+                    'word-wrap': 'break-word',
+                    'overflow': 'hidden', 
+                    'text-overflow': 'ellipsis', 
+                    'display': 'block', 
+                    'max-width': '100%',
+                    'font-size' : '12px',
+                    'text-align': arg.event.extendedProps.isHoliday ? 'center' : 'left',
+                    'padding-top': arg.event.extendedProps.isHoliday ? '16px' : '0px',
+                    'padding-bottom': arg.event.extendedProps.isHoliday ? '16px' : '0px',
+                  }">
+                    {{ arg.event.title }}
+                </label>
+            </ng-template>
+        </full-calendar>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

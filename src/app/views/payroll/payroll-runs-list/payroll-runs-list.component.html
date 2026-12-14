@@ -1,0 +1,95 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="payroll-runs-page">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">PAYROLL</c-breadcrumb-item>
+        </c-breadcrumb>
+
+        <div class="header-actions">
+            <button mat-flat-button color="primary" (click)="openGenerateModal()" class="action-chip">
+                <mat-icon>add</mat-icon>
+                Generate Payroll
+            </button>
+        </div>
+    </div>
+
+    @if (dataSource.length > 0) {
+
+    <!-- Currency filter -->
+    @if (currencyOptions.length > 1) {
+    <div class="filter-bar">
+        <span class="filter-label">Currency</span>
+        <div class="filter-pills">
+            <button type="button" class="filter-pill" [class.active]="currencyFilter === 'ALL'"
+                (click)="setFilter('ALL')">
+                All <span class="pill-count">{{ dataSource.length }}</span>
+            </button>
+            @for (opt of currencyOptions; track opt.code) {
+            <button type="button" class="filter-pill" [class.active]="currencyFilter === opt.code"
+                (click)="setFilter(opt.code)">
+                {{ opt.code }} <span class="pill-count">{{ opt.count }}</span>
+            </button>
+            }
+        </div>
+    </div>
+    }
+    <!-- Month groups -->
+    @for (group of groups; track group.key) {
+    <section class="month-group">
+        <div class="month-header">
+            <h3 class="month-title">
+                {{ monthLabel(group.month) }} <span class="month-year">{{ group.year }}</span>
+            </h3>
+            <span class="month-meta">
+                {{ group.runs.length }} {{ group.runs.length === 1 ? 'run' : 'runs' }}
+            </span>
+            <span class="month-line"></span>
+        </div>
+
+        <div class="run-grid">
+            @for (run of group.runs; track run.id) {
+            <div class="run-card" [attr.data-currency]="run.currency" (click)="openRun(run)">
+                <div class="run-card-top">
+                    <div class="currency-chip">
+                        <span class="currency-code">{{ run.currency }}</span>
+                        <span class="currency-name">{{ currencyName(run.currency) }}</span>
+                    </div>
+                    <span class="status-badge" [ngClass]="run.status === 'paid' ? 'status-paid' : 'status-processed'">
+                        {{ run.status === 'paid' ? 'Paid' : 'Processed' }}
+                    </span>
+                </div>
+
+                <div class="run-card-stats">
+                    <div class="run-stat">
+                        <span class="run-stat-label">Employees</span>
+                        <span class="run-stat-value">{{ run.employeeCount }}</span>
+                    </div>
+                    <div class="run-stat run-stat-net">
+                        <span class="run-stat-label">Total Net Pay</span>
+                        <span class="run-stat-value">{{ run.totalNetPay | money: run.currency }}</span>
+                    </div>
+                </div>
+
+            </div>
+            }
+        </div>
+    </section>
+    }
+
+    } @else {
+    @if (!isLoading) {
+    <div class="empty-view">
+        <mat-icon>payments</mat-icon>
+        <h2 class="empty-title">No Payroll Runs Yet</h2>
+        <p class="empty-description">Generate your first payroll run to get started.</p>
+    </div>
+    }
+    }
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

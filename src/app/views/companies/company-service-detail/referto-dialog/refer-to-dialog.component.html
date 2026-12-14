@@ -1,0 +1,43 @@
+<div class="centered-container">
+    <h5 mat-dialog-title>Refer Service</h5>
+    <mat-dialog-content class="mat-typography" style="width: 100%; padding-top: 4px;">
+        <mat-form-field appearance="outline" class="filter-field employee-filter" style=" padding-top: 4px;">
+            <mat-label style="font-size: 12px;">Refer To</mat-label>
+            <input matInput placeholder="Search employee..." [matAutocomplete]="employeeAuto"
+                [formControl]="employeeInputControl" />
+            <button mat-icon-button matSuffix *ngIf="selectedEmployee"
+                (click)="clearEmployee(); $event.stopPropagation()" aria-label="Clear selected employee">
+                <mat-icon>close</mat-icon>
+            </button>
+            <mat-autocomplete #employeeAuto="matAutocomplete" [displayWith]="displayEmployee"
+                (optionSelected)="selectEmployee($event)">
+                <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee"
+                    style="font-size: 13px;">
+                    <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
+                        <span style="flex: 1;">{{ employee.firstName }} {{ employee.lastName }}</span>
+                        <mat-icon *ngIf="isEmployeeSelected(employee.id ?? '')" color="primary"
+                            style="font-size: 18px; margin-left: auto;">check</mat-icon>
+                    </div>
+                </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="!selectedEmployee && employeeTouched" style="font-size: 12px;">
+                Please select an employee
+            </mat-error>
+        </mat-form-field>
+        <div class="referral-section">
+            <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>Message</mat-label>
+                <textarea matInput [(ngModel)]="message" rows="3" [ngModelOptions]="{standalone: true}"></textarea>
+            </mat-form-field>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;" class="action-chip">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="isLoading || isFormInvalid()" style="font-size: x-small;"
+            class="action-chip" color="primary">REFER</button>
+    </mat-dialog-actions>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

@@ -1,0 +1,75 @@
+<h1 mat-dialog-title>Replace Document</h1>
+
+<mat-dialog-content>
+    <form [formGroup]="form">
+        <div class="upload-card" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.dragging]="isDragging">
+            <div class="upload-content">
+                <svg class="upload-icon" viewBox="0 0 24 24">
+                    <path
+                        d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                </svg>
+                <div class="upload-text">
+                    @if(selectedFile) {
+                    <p>{{ selectedFile.name }}</p>
+                    <small>Click to change file</small>
+                    } @else {
+                    <p>Drag & drop files or <span class="browse-link">browse</span></p>
+                    <small>Supported formats: DOC, XLS, PPT, PDF</small>
+                    }
+                </div>
+            </div>
+            <input type="file" hidden (change)="onFileChange($event)" #fileInput
+                accept=".pdf,.xls,.xlsx,.doc,.docx,.pptx,.ppt" />
+        </div>
+
+        <div class="file-preview" *ngIf="selectedFile">
+            <div class="file-meta">
+                <span class="file-type">{{ getFileType() }}</span>
+                <span class="file-size">{{ getFileSize() }}</span>
+            </div>
+        </div>
+
+        <mat-form-field appearance="fill" class="full-width" *ngIf="data.isKYC">
+            <mat-label>Type</mat-label>
+            <mat-select formControlName="type">
+                <mat-option *ngFor="let type of kycTypes" [value]="type">{{ type.name }}</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width" *ngIf="data.isKYC">
+            <mat-label>Expiry</mat-label>
+            <input matInput [matDatepicker]="expiryPicker" formControlName="expiry">
+            <mat-datepicker-toggle matSuffix [for]="expiryPicker"></mat-datepicker-toggle>
+            <mat-datepicker #expiryPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width" *ngIf="!data.isKYC">
+            <mat-label>Run By</mat-label>
+            <input matInput [matDatepicker]="runByPicker" formControlName="goamlRunBy">
+            <mat-datepicker-toggle matSuffix [for]="runByPicker"></mat-datepicker-toggle>
+            <mat-datepicker #runByPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+        </mat-form-field>
+
+    </form>
+</mat-dialog-content>
+<div class="progress-container" *ngIf="uploadProgress > 0 && !isProcessing">
+    <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+    <span>{{ uploadProgress }}% Uploaded</span>
+
+</div>
+<div class="progress-container" *ngIf="isProcessing">
+    <mat-progress-bar mode="indeterminate" class="indeterminate-after-upload"></mat-progress-bar>
+</div>
+<mat-dialog-actions align="center">
+    <button mat-button (click)="cancel()">Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!selectedFile || form.invalid || uploadProgress > 0"
+        (click)="onReplace()">
+        Replace
+    </button>
+</mat-dialog-actions>

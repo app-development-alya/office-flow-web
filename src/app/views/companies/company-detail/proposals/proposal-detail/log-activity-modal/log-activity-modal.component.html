@@ -1,0 +1,61 @@
+<!-- src/app/features/proposals/log-activity-modal/log-activity-modal.component.html -->
+<div class="log-modal">
+    <div class="modal-header">
+        <mat-icon class="modal-icon">add_comment</mat-icon>
+        <div>
+            <h2 class="modal-title">Log Activity</h2>
+            <p class="modal-sub" *ngIf="data?.proposalNumber">Proposal {{ data.proposalNumber }}</p>
+        </div>
+    </div>
+
+    <div class="modal-body">
+
+        <!-- Activity type -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Activity Type</mat-label>
+            <mat-select [(ngModel)]="type" name="type">
+
+                <!-- Custom trigger: controls what's shown when an option is selected -->
+                <mat-select-trigger>
+                    <div class="type-option" *ngIf="getSelectedTypeOption() as selected">
+                        <mat-icon class="type-opt-icon">{{ selected.icon }}</mat-icon>
+                        {{ selected.label }}
+                    </div>
+                </mat-select-trigger>
+
+                <!-- Dropdown options (unchanged) -->
+                <mat-option *ngFor="let opt of typeOptions" [value]="opt.value">
+                    <div class="type-option">
+                        <mat-icon class="type-opt-icon">{{ opt.icon }}</mat-icon>
+                        {{ opt.label }}
+                    </div>
+                </mat-option>
+
+            </mat-select>
+        </mat-form-field>
+
+        <!-- Recipient (email / whatsapp only) -->
+        <mat-form-field appearance="outline" class="full-width" *ngIf="requiresRecipient">
+            <mat-label>{{ type === 'email' ? 'To (email addresses)' : 'WhatsApp number / contact' }}</mat-label>
+            <input matInput [(ngModel)]="sentTo" name="sentTo"
+                [placeholder]="type === 'email' ? 'email@example.com, email2@example.com' : '+971 50 000 0000'" />
+            <mat-hint *ngIf="type === 'email'">Comma-separated for multiple</mat-hint>
+        </mat-form-field>
+
+        <!-- Notes -->
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes</mat-label>
+            <textarea matInput [(ngModel)]="notes" name="notes" rows="3"
+                placeholder="What was discussed or communicated?"></textarea>
+        </mat-form-field>
+
+    </div>
+
+    <div class="modal-actions">
+        <button mat-button (click)="cancel()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="confirm()" [disabled]="!isValid">
+            <mat-icon>save</mat-icon>
+            Save Activity
+        </button>
+    </div>
+</div>

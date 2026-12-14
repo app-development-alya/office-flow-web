@@ -1,0 +1,284 @@
+<div class="centered-container">
+  <button mat-icon-button class="close-button" (click)="onCancel()">
+    <mat-icon>close</mat-icon>
+  </button>
+  <h5 mat-dialog-title>EDIT CLIENT</h5>
+  <div style="width: 100%; margin-top: 12px;">
+    <form [formGroup]="companyForm" novalidate>
+      <div class="form-grid">
+
+        <!-- Name -->
+        <mat-form-field appearance="outline">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" />
+          <mat-error *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">
+            Name is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Trading Name -->
+        <div class="name-field-group"
+          style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+          <mat-form-field appearance="outline" style="width: 100%;">
+            <mat-label>Trading Name</mat-label>
+            <input matInput formControlName="tradingName" />
+          </mat-form-field>
+          <mat-checkbox class="same-as-name-checkbox"
+            style="align-self: flex-start; text-align: left; margin-top: -20px; margin-bottom: 8px;"
+            [checked]="sameAsTradingName" (change)="onSameAsNameChange('tradingName', $event.checked)" color="primary">
+            Same as Name
+          </mat-checkbox>
+        </div>
+
+        <!-- Registration Authority -->
+        <mat-form-field appearance="outline">
+          <mat-label>Registration Authority</mat-label>
+          <input matInput formControlName="registrationAuthority" [matAutocomplete]="authorityAuto" />
+          <mat-autocomplete #authorityAuto="matAutocomplete">
+            <mat-option *ngFor="let authority of filteredAuthorities | async" [value]="authority">
+              {{ authority }}
+            </mat-option>
+            <mat-option
+              *ngIf="(filteredAuthorities | async)?.length === 0 && companyForm.get('registrationAuthority')?.value"
+              [value]="companyForm.get('registrationAuthority')?.value">
+              Use "{{ companyForm.get('registrationAuthority')?.value }}"
+            </mat-option>
+          </mat-autocomplete>
+          <mat-error
+            *ngIf="companyForm.get('registrationAuthority')?.invalid && companyForm.get('registrationAuthority')?.touched">
+            Registration authority is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Address -->
+        <mat-form-field appearance="outline">
+          <mat-label>Address</mat-label>
+          <textarea matInput formControlName="address"></textarea>
+          <mat-error *ngIf="companyForm.get('address')?.invalid && companyForm.get('address')?.touched">
+            Address is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Registered Address -->
+        <div class="address-field-group"
+          style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+          <mat-form-field appearance="outline" style="width: 100%;">
+            <mat-label>Registered Address</mat-label>
+            <textarea matInput formControlName="registeredAddress"></textarea>
+          </mat-form-field>
+          <mat-checkbox class="same-as-address-checkbox"
+            style="align-self: flex-start; text-align: left; margin-top: -20px; margin-bottom: 8px;"
+            [checked]="sameAsAddressRegistered" (change)="onSameAsAddressChange('registeredAddress', $event.checked)"
+            color="primary">
+            Same as Address
+          </mat-checkbox>
+        </div>
+
+        <!-- Business Address -->
+        <div class="address-field-group"
+          style="display: flex; flex-direction: column; align-items: flex-start; width: 100%;">
+          <mat-form-field appearance="outline" style="width: 100%;">
+            <mat-label>Business Address</mat-label>
+            <textarea matInput formControlName="businessAddress"></textarea>
+          </mat-form-field>
+          <mat-checkbox class="same-as-address-checkbox"
+            style="align-self: flex-start; text-align: left; margin-top: -20px; margin-bottom: 8px;"
+            [checked]="sameAsAddressBusiness" (change)="onSameAsAddressChange('businessAddress', $event.checked)"
+            color="primary">
+            Same as Address
+          </mat-checkbox>
+        </div>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" />
+          <mat-error *ngIf="companyForm.get('email')?.invalid && companyForm.get('email')?.touched">
+            <ng-container *ngIf="companyForm.get('email')?.errors?.['required']">Email is required</ng-container>
+            <ng-container *ngIf="companyForm.get('email')?.errors?.['invalidEmails']">
+              Please enter valid email addresses separated by commas.
+            </ng-container>
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Contact Person -->
+        <mat-form-field appearance="outline">
+          <mat-label>Contact Person</mat-label>
+          <input matInput formControlName="contactPerson" />
+          <mat-error *ngIf="companyForm.get('contactPerson')?.invalid && companyForm.get('contactPerson')?.touched">
+            Contact person is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Phone row -->
+        <div class="phone-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Country Code</mat-label>
+            <mat-select formControlName="countryCode">
+              <mat-option *ngFor="let country of countries" [value]="country.code">
+                {{ country.name }} ({{ country.code }})
+              </mat-option>
+            </mat-select>
+            <mat-error
+              *ngIf="companyForm.controls['countryCode'].invalid && companyForm.controls['countryCode'].touched">
+              Country code is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone Number</mat-label>
+            <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$" />
+            <mat-error
+              *ngIf="companyForm.controls['phoneNumber'].invalid && companyForm.controls['phoneNumber'].touched">
+              <ng-container *ngIf="companyForm.controls['phoneNumber'].errors?.['required']">Phone number is
+                required</ng-container>
+              <ng-container *ngIf="companyForm.controls['phoneNumber'].errors?.['pattern']">Please enter a valid phone
+                number</ng-container>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Financial Year Start Date -->
+        <mat-form-field appearance="outline">
+          <mat-label>Financial Year Start Date</mat-label>
+          <input matInput [matDatepicker]="fyStartDatePicker" formControlName="financialYearStartDate" />
+          <mat-datepicker-toggle matSuffix [for]="fyStartDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #fyStartDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Financial Year End Date -->
+        <mat-form-field appearance="outline">
+          <mat-label>Financial Year End Date</mat-label>
+          <input matInput [matDatepicker]="fyEndDatePicker" formControlName="financialYearEndDate" />
+          <mat-datepicker-toggle matSuffix [for]="fyEndDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #fyEndDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>TRN Number</mat-label>
+          <input type="number" matInput formControlName="trnNumber" />
+        </mat-form-field>
+
+        <!-- Legal Type -->
+        <mat-form-field appearance="outline">
+          <mat-label>Legal Type</mat-label>
+          <input matInput formControlName="legalType" [matAutocomplete]="legalTypeAuto" />
+          <mat-autocomplete #legalTypeAuto="matAutocomplete">
+            <mat-option *ngFor="let type of filteredLegalTypes | async" [value]="type">
+              {{ type }}
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <!-- Incorporation Date -->
+        <mat-form-field appearance="outline">
+          <mat-label>Incorporation Date</mat-label>
+          <input matInput [matDatepicker]="incDatePicker" formControlName="incorporationDate" />
+          <mat-datepicker-toggle matSuffix [for]="incDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #incDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Incorporation Place -->
+        <mat-form-field appearance="outline">
+          <mat-label>Incorporation Place</mat-label>
+          <input matInput formControlName="incorporationPlace" />
+        </mat-form-field>
+
+        <!-- License Number -->
+        <mat-form-field appearance="outline">
+          <mat-label>License Number</mat-label>
+          <input matInput formControlName="licenseNumber" />
+        </mat-form-field>
+
+        <!-- Industry Type -->
+        <!-- Industry Type -->
+        <mat-form-field appearance="outline">
+          <mat-label>Industry Type</mat-label>
+          <mat-chip-grid #industryChipList aria-label="Industry type selection">
+            @for (industry of selectedIndustryTypes; track industry) {
+            <mat-chip-row [removable]="true" (removed)="removeIndustryType(industry)">
+              {{ industry }}<mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+            }
+            <input #industryInput placeholder="Search or type to add..." [matAutocomplete]="industryAuto"
+              [formControl]="industryInputControl" [matChipInputFor]="industryChipList"
+              [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+              (matChipInputTokenEnd)="addIndustryTypeFromInput($event)" (blur)="onIndustryInputBlur()" />
+          </mat-chip-grid>
+
+          <mat-autocomplete #industryAuto="matAutocomplete" (optionSelected)="selectIndustryType($event)">
+            @for (industry of filteredIndustryTypes | async; track industry) {
+            <mat-option [value]="industry">
+              <span>{{ industry }}</span>
+              <mat-icon *ngIf="selectedIndustryTypes.includes(industry)" color="primary"
+                style="float: right; font-size: 16px; line-height: 24px;">check</mat-icon>
+            </mat-option>
+            }
+            <mat-option *ngIf="showAddIndustryOption()" [value]="industryInputControl.value">
+              Use "{{ industryInputControl.value }}"
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <!-- Activities -->
+        <mat-form-field appearance="outline">
+          <mat-label>Activities</mat-label>
+          <textarea matInput formControlName="natureOfBusiness" rows="3" cdkTextareaAutosize cdkAutosizeMinRows="3"
+            cdkAutosizeMaxRows="8">
+  </textarea>
+        </mat-form-field>
+
+        <!-- Regions -->
+        <mat-form-field appearance="outline" *ngIf="regions.length > 1">
+          <mat-label>Regions <span>*</span></mat-label>
+          <mat-chip-grid #chipList aria-label="Region selection">
+            @for (region of selectedRegions; track region) {
+            <mat-chip-row [removable]="true" (removed)="removeRegion(region)">
+              {{ region.name }}<mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+            }
+            <input #regionInput placeholder="Search region…" [matAutocomplete]="auto" [formControl]="regionInputControl"
+              [matChipInputFor]="chipList" [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+              [matChipInputAddOnBlur]="true" />
+          </mat-chip-grid>
+          <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+            <mat-option *ngFor="let region of filteredRegions | async" [value]="region">
+              <span>{{ region.name }}</span>
+              <mat-icon *ngIf="selectedRegions.includes(region)" color="primary"
+                style="float: right; font-size: 16px; line-height: 24px;">check</mat-icon>
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <!-- Docman Clients -->
+        <mat-form-field appearance="outline">
+          <mat-label>Docman Client</mat-label>
+          <input type="text" matInput [formControl]="docmanSearchControl" [matAutocomplete]="docmanAuto"
+            placeholder="Search client..." (focus)="onDocmanFocus()" />
+          <mat-autocomplete #docmanAuto="matAutocomplete" (optionSelected)="onDocmanSelect($event)">
+            @for (client of filteredDocmanClients; track client) {
+            <mat-option [value]="client.id">{{ client.username }}</mat-option>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+
+        <div class="docman-warning" *ngIf="!companyForm.get('docmanClientId')?.value">
+          <ng-container *ngIf="isDocmanLoading">
+            <mat-progress-spinner diameter="16" mode="indeterminate"></mat-progress-spinner>
+            Loading docman clients...
+          </ng-container>
+        </div>
+
+      </div>
+    </form>
+    <div class="button-container"
+      style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+      <button mat-button (click)="onCancel()" style="font-size: x-small;" class="action-chip">CANCEL</button>
+      <button mat-button (click)="onSave()" [disabled]="companyForm.invalid" style="font-size: x-small;"
+        class="action-chip" color="primary">SAVE</button>
+    </div>
+  </div>
+  <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+  </ngb-alert>
+</div>

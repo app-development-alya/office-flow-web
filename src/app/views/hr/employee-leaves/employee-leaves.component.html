@@ -1,0 +1,116 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div #targetElement>
+    <div class="header-container">
+        <div class="header-row">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item style="font-size: 14px;" [active]="true">LEAVES</c-breadcrumb-item>
+            </c-breadcrumb>
+
+            <div class="topbar-actions">
+                <button *ngIf="!isOnNoticePeriod" mat-flat-button color="primary" (click)="addLeave()"
+                    class="action-chip">
+                    <mat-icon>add</mat-icon>Request Leave
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar-card">
+        <full-calendar #calendar [options]="calendarOptions" style="width: 100%; height: 100%;">
+            <ng-template #eventContent let-arg>
+                <label [ngStyle]="{
+                    'color': arg.event.textColor,
+                    'white-space': 'normal',
+                    'word-wrap': 'break-word',
+                    'overflow': 'hidden',
+                    'text-overflow': 'ellipsis',
+                    'display': 'block',
+                    'max-width': '100%',
+                    'font-size' : '12px',
+                    'padding-top': '20px',
+                    'padding-bottom': '4px',
+                    'padding-left': '4px',
+                    'cursor': 'pointer'
+                }">{{arg.event.title}}</label>
+                <mat-icon style="position: absolute; top: 0px; left: 2px; height: 18px; justify-content: center;
+                    width:18px; padding: 2px; color: hsl(0, 0%, 100%); font-size: 16px;"
+                    (click)="getEventLog(arg.event); $event.stopImmediatePropagation()">info</mat-icon>
+                @if(arg.event.extendedProps.hasDocument) {
+                <mat-icon style="position: absolute; top: 0px; right: 2px; height: 18px; justify-content: center;
+                    width:18px; padding: 2px; color: hsl(0, 0%, 100%); font-size: 16px;"
+                    (click)="downloadDocument(arg.event); $event.stopImmediatePropagation()">download</mat-icon>
+                }
+            </ng-template>
+        </full-calendar>
+    </div>
+</div>
+
+<!-- Leave balance -->
+<div class="summary-section">
+    <div class="summary-heading">
+        <mat-icon>event_available</mat-icon>
+        <span>Leave Balance</span>
+    </div>
+
+    <div class="summary-card">
+        <table mat-table [dataSource]="leaveSummary" class="summary-table">
+
+            <ng-container matColumnDef="leaveType">
+                <th mat-header-cell *matHeaderCellDef> LEAVE TYPE </th>
+                <td mat-cell *matCellDef="let leave" class="emp-cell">
+                    <span>{{ leave.leaveTypeName }}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef> TOTAL LEAVE </th>
+                <td mat-cell *matCellDef="let leave"> {{ leave.leaveQuota | number:'1.0-1' }} days </td>
+            </ng-container>
+
+            <ng-container matColumnDef="taken">
+                <th mat-header-cell *matHeaderCellDef> TAKEN </th>
+                <td mat-cell *matCellDef="let leave"> {{ leave.totalLeavesTaken | number:'1.0-1' }} days </td>
+            </ng-container>
+
+            <ng-container matColumnDef="remaining">
+                <th mat-header-cell *matHeaderCellDef> REMAINING </th>
+                <td mat-cell *matCellDef="let leave" class="total-cell"> {{ leave.remainingLeaves | number:'1.0-1' }}
+                    days </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Leave policy -->
+<div class="summary-section">
+    <div class="summary-heading">
+        <mat-icon>policy</mat-icon>
+        <span>Leave Policy</span>
+    </div>
+
+    <div class="leave-policy-plain">
+        <div *ngFor="let leaveType of leaveTypes" class="leave-item">
+            <div class="leave-header">
+                <h4 class="leave-name">{{ leaveType.name }}</h4>
+                <span class="leave-days">{{ leaveType.days }} days</span>
+            </div>
+            <p class="leave-desc" *ngIf="leaveType.description; else noDesc">
+                {{ leaveType.description }}
+            </p>
+            <ng-template #noDesc>
+                <p class="leave-desc empty">No description available</p>
+            </ng-template>
+        </div>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

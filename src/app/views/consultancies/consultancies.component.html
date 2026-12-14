@@ -1,0 +1,222 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px; margin-top: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">CONSULTANCIES</c-breadcrumb-item>
+        </c-breadcrumb>
+        <div class="topbar-actions" *ngIf="isSuperAdmin()">
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ panelOpenState ? 'close' : 'add' }}</mat-icon>
+                {{ panelOpenState ? 'Cancel' : 'Add Consultancy' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Add consultancy panel ── -->
+    <div class="add-panel" *ngIf="panelOpenState">
+        <p class="add-panel-title">New Consultancy</p>
+        <form [formGroup]="consultancyForm" novalidate>
+            <div class="form-grid">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Name</mat-label>
+                    <input matInput formControlName="name" />
+                    <mat-error *ngIf="consultancyForm.get('name')?.invalid && consultancyForm.get('name')?.touched">
+                        Name is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Contact Person</mat-label>
+                    <input matInput formControlName="contactPerson" />
+                    <mat-error
+                        *ngIf="consultancyForm.get('contactPerson')?.invalid && consultancyForm.get('contactPerson')?.touched">
+                        Contact person is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-field">
+                    <mat-label>Address</mat-label>
+                    <textarea matInput formControlName="address"></textarea>
+                    <mat-error
+                        *ngIf="consultancyForm.get('address')?.invalid && consultancyForm.get('address')?.touched">
+                        Address is required
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Email</mat-label>
+                    <input matInput formControlName="email" />
+                    <mat-error *ngIf="consultancyForm.get('email')?.invalid && consultancyForm.get('email')?.touched">
+                        <ng-container *ngIf="consultancyForm.get('email')?.errors?.['required']">Email is
+                            required</ng-container>
+                        <ng-container *ngIf="consultancyForm.get('email')?.errors?.['invalidEmails']">
+                            Please enter valid email addresses separated by commas.
+                        </ng-container>
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>TRN Number</mat-label>
+                    <input matInput formControlName="trnNumber" />
+                </mat-form-field>
+
+                <!-- Phone row -->
+                <div class="phone-row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Country Code</mat-label>
+                        <mat-select formControlName="countryCode">
+                            <mat-option *ngFor="let country of countries" [value]="country.code">
+                                {{ country.name }} ({{ country.code }})
+                            </mat-option>
+                        </mat-select>
+                        <mat-error
+                            *ngIf="consultancyForm.controls['countryCode'].invalid && consultancyForm.controls['countryCode'].touched">
+                            Country code is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Phone Number</mat-label>
+                        <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$" />
+                        <mat-error
+                            *ngIf="consultancyForm.controls['phoneNumber'].invalid && consultancyForm.controls['phoneNumber'].touched">
+                            <ng-container *ngIf="consultancyForm.controls['phoneNumber'].errors?.['required']">
+                                Phone number is required
+                            </ng-container>
+                            <ng-container *ngIf="consultancyForm.controls['phoneNumber'].errors?.['pattern']">
+                                Please enter a valid phone number
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Companies -->
+                <mat-form-field appearance="outline" class="full-field" *ngIf="companies.length > 1">
+                    <mat-label>Companies</mat-label>
+                    <mat-chip-grid #chipList aria-label="Company selection">
+                        @for (company of selectedCompanies; track company) {
+                        <mat-chip-row [removable]="true" (removed)="removeCompany(company)">
+                            {{ company.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #companyInput placeholder="Search company…" [matAutocomplete]="auto"
+                            [formControl]="companyInputControl" [matChipInputFor]="chipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectCompany($event)">
+                        <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                            <span>{{ company.name }}</span>
+                            <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                style="float: right; font-size: 16px; line-height: 24px;">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <!-- Submit -->
+                <div class="panel-footer">
+                    <button mat-flat-button color="primary" (click)="addConsultancy()"
+                        [disabled]="consultancyForm.invalid || isLoading" class="action-chip">
+                        <mat-icon>check</mat-icon> Submit
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Search ── -->
+    <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input #searchInput (keyup)="applyFilter($event)" placeholder="Search consultancies" />
+        <button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)" class="clear-btn">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="summary-bar">
+        <span class="summary-label">{{ pagination.totalRecords }} consultancies</span>
+    </div>
+
+    <!-- ── Loading skeleton ── -->
+    <div class="consultancy-list" *ngIf="isLoading && dataSource.length === 0">
+        <div class="consultancy-card" *ngFor="let i of [1, 2, 3, 4, 5]">
+            <div class="skeleton-bar skeleton-avatar"></div>
+            <div class="cc-main">
+                <span class="skeleton-bar" style="width: 55%; height: 14px"></span>
+                <span class="skeleton-bar" style="width: 80%; margin-top: 8px"></span>
+            </div>
+            <div class="cc-contact">
+                <span class="skeleton-bar" style="width: 70%"></span>
+                <span class="skeleton-bar" style="width: 40%; margin-top: 8px"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Consultancy cards ── -->
+    <ng-container *ngIf="dataSource.length > 0">
+        <div class="consultancy-list">
+            <div class="consultancy-card" *ngFor="let element of dataSource; trackBy: trackById"
+                (click)="onRowClicked(element)">
+
+                <div class="avatar">{{ initials(element.name) }}</div>
+
+                <!-- Name + address -->
+                <div class="cc-main">
+                    <div class="cc-name" [title]="element.name">{{ element.name }}</div>
+                    <div class="cc-address" [title]="element.address">
+                        <mat-icon>place</mat-icon>
+                        <span>{{ element.address || '—' }}</span>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="cc-contact">
+                    <div class="cc-line" *ngIf="emailList(element) as emails">
+                        <mat-icon>mail_outline</mat-icon>
+                        <span class="cc-email" [title]="emails.join(', ')">{{ emails[0] || '—' }}</span>
+                        <span class="more-chip" *ngIf="emails.length > 1" [title]="emails.join('\n')">
+                            +{{ emails.length - 1 }}
+                        </span>
+                    </div>
+                    <div class="cc-line">
+                        <mat-icon>call</mat-icon>
+                        <span>{{ element.phoneNumber || '—' }}</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="cc-actions">
+                    <button mat-icon-button (click)="onOpenModal($event, element)" aria-label="Edit">
+                        <mat-icon color="primary">edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="onDelete($event, element)" aria-label="Delete">
+                        <mat-icon class="danger">delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <mat-paginator *ngIf="(pagination.totalRecords || 0) > 10" [length]="pagination.totalRecords"
+            [pageSize]="pagination.pageSize" [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex"
+            aria-label="Select page" (page)="onPageChange($event)" class="responsive-paginator">
+        </mat-paginator>
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="!isLoading && dataSource.length === 0">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No consultancies found</h2>
+        <p class="empty-description">There are currently no consultancies to display. Add one to get started.</p>
+    </div>
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

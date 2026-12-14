@@ -1,0 +1,339 @@
+
+::ng-deep .mat-mdc-dialog-surface.mdc-dialog__surface {
+  height: 100% !important;
+  max-height: 100% !important;
+  padding: 0 !important; /* remove default padding */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Container wrapping everything */
+.centered-container,
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: row; /* employee list left, messages right */
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* === LEFT PANEL: Employees === */
+.employee-list {
+  width: 28%;
+  border-right: 1px solid #e0e0e0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; /* scroll if too many employees */
+}
+
+/* Search bar at top */
+.search-bar {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.unread-badge {
+  background: #e63946;
+  color: white;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  margin-left: 6px;
+  min-width: 20px;
+  text-align: center;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.employee-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.employee-item:hover {
+  background: #f4f6ff;
+}
+
+.employee-item.active {
+  background: #e8eaff;
+  border-left: 4px solid #001c4c;
+}
+
+/* ⭐ Highlight employees with unread messages */
+.employee-item.has-unread {
+  background: #fff5f5;
+  border-left: 4px solid #e63946;
+}
+
+.emp-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.empty-list {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 10px;
+  color: #777;
+}
+
+/* === RIGHT PANEL: Messages === */
+.message-panel {
+  width: 72%;
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* expand to full height */
+  overflow: hidden; /* prevent extra scroll outside messages */
+}
+
+
+/* Messages container (scrollable) */
+.messages-container {
+  flex: 1; /* takes all space between header and send box */
+  overflow-y: auto;
+  padding: 14px 14px 4px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Chat message rows */
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+.message-row.me {
+  flex-direction: row-reverse;
+}
+.msg-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.bubble {
+  max-width: 60%;
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin: 0 8px;
+  font-size: 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.message-row.me .bubble {
+  background: #d9e7ff;
+}
+.timestamp {
+  font-size: 10px;
+  color: #777;
+  margin-top: 3px;
+  text-align: right;
+}
+
+
+.msg-input {
+  flex: 1;
+}
+
+
+/* Loaders */
+.loader-container,
+.messages-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.loading-more {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+.close-dialog-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.close-dialog-btn:hover {
+  background: #fff;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .centered-container,
+  .chat-container {
+    flex-direction: column; /* stack panels vertically */
+    height: 100%;
+  }
+
+  .employee-list {
+    width: 100%; /* full width */
+    max-height: 200px; /* collapse list to a smaller height */
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+    overflow-y: auto;
+  }
+
+  .message-panel {
+    width: 100%;
+    flex: 1;
+    min-height: 0; /* allow messages-container to shrink */
+  }
+
+  .messages-container {
+    flex: 1;
+    min-height: 0; /* ensures proper scrolling */
+  }
+
+
+  .bubble {
+    max-width: 80%; /* wider on mobile */
+    font-size: 13px;
+  }
+
+  .msg-avatar {
+    width: 20px;
+    height: 20px;
+  }
+
+  .close-dialog-btn {
+    top: 4px;
+    right: 4px;
+  }
+}
+
+
+/* Chat header */
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 56px 10px 16px; /* right padding leaves room for the close (X) button */
+  min-height: 64px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.header-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.header-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1c1c1c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Call button */
+.call-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: #e6f6ec;
+  color: #1a9d55;
+  transition: background 0.2s, color 0.2s, transform 0.1s;
+  margin-right: 16px;
+}
+.call-btn:hover:not([disabled]) {
+  background: #1a9d55;
+  color: #fff;
+}
+.call-btn:active:not([disabled]) {
+  transform: scale(0.94);
+}
+.call-btn[disabled] {
+  background: #f1f1f1;
+  color: #b0b0b0;
+}
+
+/* Empty state */
+.select-user-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  color: #888;
+  background: #fafafa;
+}
+.placeholder-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #c5c9d6;
+}
+
+/* Send box */
+.send-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #e0e0e0;
+  background: #fff;
+  flex-shrink: 0;
+}
+.msg-input { flex: 1; }
+.send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #001c4c;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.send-btn[disabled] {
+  background: #e4e6ee;
+  color: #9aa0b4;
+}
+
+/* Small polish */
+.employee-item { border-left: 4px solid transparent; }
+.bubble { line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.message-row.me .bubble { border-bottom-right-radius: 4px; }
+.message-row:not(.me) .bubble { border-bottom-left-radius: 4px; }
+
+@media (max-width: 768px) {
+  .message-header { padding: 8px 48px 8px 12px; min-height: 56px; }
+  .header-avatar { width: 36px; height: 36px; }
+  .header-name { font-size: 14px; }
+  .call-btn { width: 36px; height: 36px; }
+}

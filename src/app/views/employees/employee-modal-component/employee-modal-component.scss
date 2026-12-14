@@ -1,0 +1,15 @@
+.centered-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Center vertically */
+    align-items: center; /* Center horizontally */
+    text-align: center; /* Center text inside the container */  
+  }
+
+  .close-button {
+    position: absolute; /* Absolute positioning for the close button */
+    top: 16px; /* Distance from the top */
+    right: 16px; /* Distance from the right */
+    z-index: 1; /* Ensure it appears above other content */
+  }
+  

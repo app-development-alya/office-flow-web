@@ -1,0 +1,461 @@
+<mat-progress-bar *ngIf="isLoading" mode="indeterminate" class="progress-overlay"></mat-progress-bar>
+
+<div class="page-wrap">
+
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">LEADS</c-breadcrumb-item>
+        </c-breadcrumb>
+        <div class="topbar-actions" *ngIf="isAdmin()">
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ panelOpenState ? 'close' : 'add' }}</mat-icon>
+                {{ panelOpenState ? 'Cancel' : 'Add Lead' }}
+            </button>
+        </div>
+    </div>
+
+    <div class="add-panel" *ngIf="panelOpenState">
+        <div class="panel-head">
+            <div class="panel-head__icon"><mat-icon>person_add</mat-icon></div>
+            <div class="panel-head__text">
+                <div class="panel-head__title">New Lead</div>
+                <div class="panel-head__sub">Add a prospective client to your pipeline</div>
+            </div>
+        </div>
+
+        <div class="ai-sources">
+
+            <div class="ai-source" [class.ai-source--filled]="leadAiText.value.length > 0">
+                <div class="ai-source__head">
+                    <mat-icon class="ai-source__icon">notes</mat-icon>
+                    <span class="ai-source__title">Paste text</span>
+                    <mat-icon class="ai-source__check" *ngIf="leadAiText.value.length > 0">check_circle</mat-icon>
+                </div>
+                <mat-form-field appearance="outline" class="ai-source__field" subscriptSizing="dynamic">
+                    <mat-label>Paste lead details</mat-label>
+                    <textarea matInput #leadAiText rows="3" maxlength="1500" [disabled]="isGeneratingLeadDraft"
+                        placeholder="e.g. Hi, Joh Doe from Bluewave Trading LLC, 050 123 4567, john@bluewave.ae"></textarea>
+                    <mat-hint align="end">{{ leadAiText.value.length }} / 1500</mat-hint>
+                </mat-form-field>
+            </div>
+
+            <div class="ai-sources__divider" aria-hidden="true">
+                <span>or</span>
+            </div>
+
+            <div class="ai-source" [class.ai-source--filled]="!!leadAiFile">
+                <div class="ai-source__head">
+                    <mat-icon class="ai-source__icon">description</mat-icon>
+                    <span class="ai-source__title">Upload file</span>
+                    <mat-icon class="ai-source__check" *ngIf="leadAiFile">check_circle</mat-icon>
+                </div>
+                <div class="ai-source__file">
+                    <input #leadAiFileInput type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp"
+                        (change)="onLeadAiFileSelected($event)" />
+                    <button mat-stroked-button type="button" class="ai-upload-btn" [disabled]="isGeneratingLeadDraft"
+                        (click)="leadAiFileInput.click()">
+                        <mat-icon>upload_file</mat-icon> Upload document
+                    </button>
+                    @if (leadAiFile) {
+                    <button type="button" class="ai-chip" [disabled]="isGeneratingLeadDraft"
+                        (click)="clearLeadAiFile()">
+                        {{ leadAiFile.name }} <mat-icon>close</mat-icon>
+                    </button>
+                    } @else {
+                    <span class="ai-source__hint">PDF, PNG, JPG or WEBP</span>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ai-panel__footer">
+            <!-- <div class="ai-panel__tip">
+                <mat-icon>lightbulb_outline</mat-icon>
+                Use either one, or both together. At least one is needed.
+            </div> -->
+            <button mat-flat-button color="primary" type="button" class="action-chip" [disabled]="isGeneratingLeadDraft"
+                (click)="onGenerateLeadDraft(leadAiText.value)">
+                <mat-icon>auto_awesome</mat-icon>
+                {{ isGeneratingLeadDraft ? 'Generating...' : 'Generate' }}
+            </button>
+        </div>
+
+        <form [formGroup]="leadForm" novalidate class="lead-form">
+
+            <section class="form-section">
+                <h3 class="form-section__title">Company</h3>
+                <div class="form-grid">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Name</mat-label>
+                        <input matInput formControlName="name" />
+                        <mat-error *ngIf="leadForm.get('name')?.invalid && leadForm.get('name')?.touched">
+                            Name is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Registration Authority</mat-label>
+                        <input matInput formControlName="registrationAuthority" [matAutocomplete]="authorityAuto" />
+                        <mat-autocomplete #authorityAuto="matAutocomplete">
+                            <mat-option *ngFor="let authority of filteredAuthorities | async" [value]="authority">
+                                {{ authority }}
+                            </mat-option>
+                            <mat-option
+                                *ngIf="(filteredAuthorities | async)?.length === 0 && leadForm.get('registrationAuthority')?.value"
+                                [value]="leadForm.get('registrationAuthority')?.value">
+                                Use "{{ leadForm.get('registrationAuthority')?.value }}"
+                            </mat-option>
+                        </mat-autocomplete>
+                        <mat-error
+                            *ngIf="leadForm.get('registrationAuthority')?.invalid && leadForm.get('registrationAuthority')?.touched">
+                            Registration authority is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Nationality</mat-label>
+                        <input matInput formControlName="nationality" [matAutocomplete]="nationalityAuto" />
+                        <mat-autocomplete #nationalityAuto="matAutocomplete">
+                            <mat-option *ngFor="let nationality of filteredNationalities | async"
+                                [value]="nationality.name">
+                                {{ nationality.name }}
+                            </mat-option>
+                        </mat-autocomplete>
+                        <mat-error *ngIf="leadForm.get('nationality')?.invalid && leadForm.get('nationality')?.touched">
+                            Nationality is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-field" subscriptSizing="dynamic">
+                        <mat-label>Address</mat-label>
+                        <textarea matInput formControlName="address" rows="2"></textarea>
+                        <mat-error *ngIf="leadForm.get('address')?.invalid && leadForm.get('address')?.touched">
+                            Address is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h3 class="form-section__title">Contact</h3>
+                <div class="form-grid">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Contact Person</mat-label>
+                        <input matInput formControlName="contactPerson" />
+                        <mat-error
+                            *ngIf="leadForm.get('contactPerson')?.invalid && leadForm.get('contactPerson')?.touched">
+                            Contact person is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" />
+                        <mat-error *ngIf="leadForm.get('email')?.invalid && leadForm.get('email')?.touched">
+                            <ng-container *ngIf="leadForm.get('email')?.errors?.['required']">Email is
+                                required</ng-container>
+                            <ng-container *ngIf="leadForm.get('email')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+
+                    <div class="phone-row">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Country Code</mat-label>
+                            <mat-select formControlName="countryCode">
+                                <mat-option *ngFor="let country of countries" [value]="country.code">
+                                    {{ country.name }} ({{ country.code }})
+                                </mat-option>
+                            </mat-select>
+                            <mat-error
+                                *ngIf="leadForm.controls['countryCode'].invalid && leadForm.controls['countryCode'].touched">
+                                Country code is required
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>Phone Number</mat-label>
+                            <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$" />
+                            <mat-error
+                                *ngIf="leadForm.controls['phoneNumber'].invalid && leadForm.controls['phoneNumber'].touched">
+                                <ng-container *ngIf="leadForm.controls['phoneNumber'].errors?.['required']">
+                                    Phone number is required
+                                </ng-container>
+                                <ng-container *ngIf="leadForm.controls['phoneNumber'].errors?.['pattern']">
+                                    Please enter a valid phone number
+                                </ng-container>
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h3 class="form-section__title">Source</h3>
+                <div class="form-grid">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>Source</mat-label>
+                        <mat-select formControlName="source">
+                            <mat-option *ngFor="let source of sources" [value]="source">{{ source }}</mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="leadForm.get('source')?.invalid && leadForm.get('source')?.touched">
+                            Source is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" *ngIf="isReferral" subscriptSizing="dynamic">
+                        <mat-label>Referred By</mat-label>
+                        <input matInput formControlName="referredBy" />
+                        <mat-error *ngIf="leadForm.get('referredBy')?.invalid && leadForm.get('referredBy')?.touched">
+                            Please enter who referred this lead
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </section>
+
+            <div class="panel-footer">
+                <button mat-flat-button color="primary" (click)="addLead()" [disabled]="leadForm.invalid || isLoading"
+                    class="action-chip">
+                    <mat-icon>check</mat-icon> Submit
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="applyFilter($event)" placeholder="Search leads" />
+            <button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="search-box client-search">
+            <mat-icon>business</mat-icon>
+            <input placeholder="Search companies" [formControl]="clientSearchControl" [matAutocomplete]="clientAuto" />
+            <mat-spinner *ngIf="isSearchingClients" diameter="18"></mat-spinner>
+            <mat-autocomplete #clientAuto="matAutocomplete" [displayWith]="displayClient"
+                (optionSelected)="onClientSelected($event)">
+                <mat-option *ngFor="let client of clientResults$ | async" [value]="client">
+                    {{ client.name }}
+                </mat-option>
+                <mat-option disabled
+                    *ngIf="!isSearchingClients && (clientResults$ | async)?.length === 0 && clientSearchTerm.length >= 2">
+                    No companies found
+                </mat-option>
+            </mat-autocomplete>
+        </div>
+
+        <div class="search-row-actions">
+            <button mat-stroked-button (click)="clearFilter()" [disabled]="isFilterChanged()" class="action-chip">
+                <mat-icon>clear_all</mat-icon> Clear
+            </button>
+            <button mat-flat-button color="primary" (click)="toggleFilterPanel()" class="action-chip">
+                <mat-icon>{{ isFilterPanelOpen ? 'close' : 'filter_list' }}</mat-icon>
+                {{ isFilterPanelOpen ? 'Close' : 'Filters' }}
+            </button>
+        </div>
+    </div>
+
+    <div class="filter-panel" *ngIf="isFilterPanelOpen">
+        <div class="panel-head">
+            <div class="panel-head__icon"><mat-icon>filter_list</mat-icon></div>
+            <div class="panel-head__text">
+                <div class="panel-head__title">Filters</div>
+                <div class="panel-head__sub">Narrow down the leads list</div>
+            </div>
+        </div>
+        <form [formGroup]="filterForm">
+            <div class="form-grid">
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>From</mat-label>
+                    <input formControlName="fromDate" matInput [matDatepicker]="fromDateInput"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="fromDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #fromDateInput></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('fromDate')?.hasError('dateInvalid')">
+                        Start date must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>To</mat-label>
+                    <input formControlName="toDate" matInput [matDatepicker]="toDateInput"
+                        (dateChange)="compareStartAndEndDates()" />
+                    <mat-datepicker-toggle matSuffix [for]="toDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #toDateInput></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('toDate')?.hasError('dateInvalid')">
+                        End date must be after start date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-field" subscriptSizing="dynamic">
+                    <mat-label>Statuses</mat-label>
+                    <mat-chip-grid #stausChipList aria-label="Status selection">
+                        @for (status of selectedStatuses; track status) {
+                        <mat-chip-row [removable]="true" (removed)="removeStatus(status)">
+                            {{ status.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #statusInput placeholder="Select statuses…" [matAutocomplete]="statusAuto"
+                            [formControl]="statusInputControl" [matChipInputFor]="stausChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let status of filteredStatuses | async" [value]="status">
+                            <span>{{ status.name }}</span>
+                            <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-field" *ngIf="isSuperAdmin()"
+                    subscriptSizing="dynamic">
+                    <mat-label>Employees</mat-label>
+                    <mat-chip-grid #employeeChipList aria-label="Employee selection">
+                        @for (employee of selectedEmployees; track employee) {
+                        <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                            {{ employee.firstName }} {{ employee.lastName }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #employeeInput placeholder="Select employees…" [matAutocomplete]="employeeAuto"
+                            [formControl]="employeeInputControl" [matChipInputFor]="employeeChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #employeeAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option [value]="'ALL'">
+                            <mat-icon class="option-icon">select_all</mat-icon> All Employees
+                        </mat-option>
+                        <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee">
+                            <span>{{ employee.firstName }} {{ employee.lastName }}</span>
+                            <mat-icon *ngIf="isEmployeeSelected(employee)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Source</mat-label>
+                    <mat-select formControlName="source">
+                        <mat-option *ngFor="let source of sources" [value]="source">{{ source }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <div class="panel-footer">
+                    <button mat-flat-button color="primary" (click)="applyDateFilter()" [disabled]="filterForm.invalid"
+                        class="action-chip">
+                        <mat-icon>check</mat-icon> Apply
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <div class="applied-chips" *ngIf="appliedFilters.length > 0">
+        <span class="applied-chip" *ngFor="let filter of appliedFilters">
+            <span class="applied-chip-key">{{ filter.key }}:</span>
+            <span class="applied-chip-val">{{ filter.value.join(', ') }}</span>
+        </span>
+    </div>
+
+    <div class="summary-bar">
+        <span class="summary-label">{{ getFilteredLeadLabel() }}
+            <mat-icon *ngIf="dataSource.length > 0" (click)="getAllLeadsAndExport()" color="primary"
+                class="download-icon" title="Export">download</mat-icon>
+        </span>
+    </div>
+
+    <div class="lead-list" *ngIf="isLoading && dataSource.length === 0">
+        <div class="lead-card lead-card--skeleton" *ngFor="let i of [1, 2, 3, 4, 5]">
+            <div class="skeleton-bar skeleton-avatar"></div>
+            <div class="cc-main">
+                <span class="skeleton-bar" style="width: 55%; height: 14px"></span>
+                <span class="skeleton-bar" style="width: 80%; margin-top: 8px"></span>
+            </div>
+            <div class="cc-contact">
+                <span class="skeleton-bar" style="width: 70%"></span>
+                <span class="skeleton-bar" style="width: 40%; margin-top: 8px"></span>
+            </div>
+            <div class="cc-status">
+                <span class="skeleton-bar skeleton-pill" style="width: 80px"></span>
+                <span class="skeleton-bar" style="width: 60px; margin-top: 8px"></span>
+            </div>
+        </div>
+    </div>
+
+    <ng-container *ngIf="dataSource.length > 0">
+        <div class="lead-list">
+            <div class="lead-card" *ngFor="let element of dataSource; trackBy: trackById"
+                [ngClass]="getLeadStatusClass(element.isConverted ?? 0)" (click)="onRowClicked(element)">
+
+                <div class="avatar">{{ initials(element.name) }}</div>
+
+                <div class="cc-main">
+                    <div class="cc-name" [title]="element.name">{{ element.name }}</div>
+                    <div class="cc-address" [title]="element.address">
+                        <mat-icon>place</mat-icon>
+                        <span>{{ element.address || '—' }}</span>
+                    </div>
+                </div>
+
+                <div class="cc-contact">
+                    <div class="cc-line" *ngIf="emailList(element) as emails">
+                        <mat-icon>mail_outline</mat-icon>
+                        <span class="cc-email" [title]="emails.join(', ')">{{ emails[0] || '—' }}</span>
+                        <span class="more-chip" *ngIf="emails.length > 1" [title]="emails.join('\n')">
+                            +{{ emails.length - 1 }}
+                        </span>
+                    </div>
+                    <div class="cc-line">
+                        <mat-icon>call</mat-icon>
+                        <span>{{ element.phoneNumber || '—' }}</span>
+                    </div>
+                </div>
+
+                <div class="cc-status">
+                    <span class="status-badge" [ngClass]="getLeadStatusClass(element.isConverted ?? 0)">
+                        {{ getStatusText(element.isConverted ?? 0) }}
+                    </span>
+                    <div class="cc-line" *ngIf="element.source">
+                        <mat-icon>campaign</mat-icon>
+                        <span class="cc-email" [title]="element.source">{{ element.source }}</span>
+                    </div>
+                </div>
+
+                <div class="cc-actions" *ngIf="isAdmin()">
+                    <button mat-icon-button (click)="onOpenModal($event, element)" aria-label="Edit">
+                        <mat-icon color="primary">edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="onDelete($event, element)" aria-label="Delete">
+                        <mat-icon class="danger">delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <mat-paginator *ngIf="(pagination.totalRecords || 0) > 10" [length]="pagination.totalRecords"
+            [pageSize]="pagination.pageSize" [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex"
+            aria-label="Select page" (page)="onPageChange($event)" class="responsive-paginator">
+        </mat-paginator>
+    </ng-container>
+
+    <div class="empty-view" *ngIf="!isLoading && dataSource.length === 0">
+        <div class="empty-icon-wrap"><mat-icon class="empty-icon">hourglass_bottom</mat-icon></div>
+        <h2 class="empty-title">No leads found</h2>
+        <p class="empty-description">There are currently no leads to display. Add one to get started.</p>
+    </div>
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

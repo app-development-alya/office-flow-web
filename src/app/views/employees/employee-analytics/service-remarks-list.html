@@ -1,0 +1,125 @@
+<div class="header-container">
+
+  <c-breadcrumb>
+    <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+      ANALYTICS</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" class="breadcrumb-label">SERVICE REMARKS</c-breadcrumb-item>
+  </c-breadcrumb>
+
+  <div class="topbar-actions">
+    <button mat-stroked-button (click)="exportRemarks()" [disabled]="isExporting" class="action-chip">
+      <mat-progress-spinner *ngIf="isExporting" mode="indeterminate" diameter="14"
+        style="display:inline-block; vertical-align:middle; margin-right:4px;"></mat-progress-spinner>
+      <mat-icon *ngIf="!isExporting">download</mat-icon>
+      {{ isExporting ? 'Exporting…' : 'Export' }}
+    </button>
+  </div>
+</div>
+
+<div class="remarks-list-page">
+
+  <div class="overview-cards" *ngIf="overview">
+    <div class="overview-card" [class.active]="selectedTypes.size === 0" (click)="clearFilters()">
+      <span class="overview-value">{{ overview.total }}</span>
+      <span class="overview-label">Total</span>
+    </div>
+    <div class="overview-card" *ngFor="let type of remarkTypes" [class.active]="selectedTypes.has(type)"
+      (click)="toggleType(type)">
+      <span class="overview-value" [ngStyle]="getCardTextStyle(type)">{{ overview.byType[type] || 0 }}</span>
+      <span class="overview-label" [ngStyle]="getCardTextStyle(type)">{{ remarkTypeLabels[type] }}</span>
+    </div>
+  </div>
+
+  <p class="remarks-error" *ngIf="error">{{ error }}</p>
+  <div class="table-container">
+    <table class="services-table skeleton-table" *ngIf="isLoading">
+      <thead>
+        <tr>
+          <th class="mat-header-cell" style="min-width:130px;">COMPANY</th>
+          <th class="mat-header-cell" style="min-width:130px;">SERVICE</th>
+          <th class="mat-header-cell" style="min-width:130px;">REMARK</th>
+          <th class="mat-header-cell" style="min-width:180px;">TYPE</th>
+          <th class="mat-header-cell" style="min-width:130px;">REMARKED BY</th>
+          <th class="mat-header-cell" style="min-width:130px;">EMPLOYEE</th>
+          <th class="mat-header-cell" style="min-width:130px;">DATE</th>
+          <th class="mat-header-cell" style="min-width:130px;">FILES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of skeletonRows">
+          <td class="mat-cell" *ngFor="let col of skeletonColumns"><span class="skeleton-bar"></span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table mat-table [dataSource]="remarks" *ngIf="!isLoading && remarks.length > 0" class="services-table">
+      <ng-container matColumnDef="service">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">SERVICE</th>
+        <td mat-cell *matCellDef="let r" style="font-size: 12px;">
+          {{ r.serviceNumber }} - {{ r.serviceName }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="company">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">COMPANY</th>
+        <td mat-cell *matCellDef="let r" style="font-size: 12px;">{{ r.companyName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="remark">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">REMARK</th>
+        <td mat-cell *matCellDef="let r" class="remark-cell" style="font-size: 12px;">
+          {{ r.remark }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 180px;">TYPE</th>
+        <td mat-cell *matCellDef="let r">
+          <span class="remark-type-badge" [ngStyle]="getBadgeStyle(r.remarkType)" style="font-size: 12px;">
+            {{ r.remarkTypeLabel }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="employee">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">REMARKED BY
+        </th>
+        <td mat-cell *matCellDef="let r" style="font-size: 12px;">{{ r.employeeName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="assignedEmployee">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">EMPLOYEE
+        </th>
+        <td mat-cell *matCellDef="let r" style="font-size: 12px;">{{ r.assignedEmployeeName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">DATE</th>
+        <td mat-cell *matCellDef="let r" style="font-size: 12px;">
+          {{ r.createdAt | date: "MMM d, y, h:mm a" }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="attachments">
+        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 130px;">FILES</th>
+        <td mat-cell *matCellDef="let r">
+          <span *ngIf="r.attachmentCount" style="font-size: 12px;">{{ r.attachmentCount }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="remark-row" (click)="openDetail(row)"></tr>
+    </table>
+    <mat-paginator *ngIf="!isLoading && remarks.length" [length]="totalRecords" [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50]" [pageIndex]="currentPage" (page)="onPageChange($event)"></mat-paginator>
+  </div>
+
+
+  <div class="empty-view" *ngIf="!isLoading && remarks.length == 0 && !error">
+    <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+    <h2 class="empty-title">No remarks found</h2>
+    <p class="empty-description">Try adjusting your filters or search term.</p>
+  </div>
+
+
+</div>

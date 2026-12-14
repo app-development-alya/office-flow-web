@@ -1,0 +1,168 @@
+<mat-card class="fta-card">
+    <div class="fta-header">
+        <h3 class="fta-title">
+            <mat-icon>vpn_key</mat-icon>
+            FTA Portal Access
+        </h3>
+        @if (!editing && !isLoading) {
+        <div class="fta-actions">
+            @if (account) {
+            <button mat-stroked-button color="primary" class="action-chip" (click)="downloadCredentials()"
+                [disabled]="isBusy">
+                <mat-icon>download</mat-icon> DOWNLOAD
+            </button>
+            <button mat-stroked-button color="primary" class="action-chip" (click)="startEdit()">
+                <mat-icon>edit</mat-icon> EDIT
+            </button>
+            <button mat-stroked-button color="warn" class="action-chip" (click)="deleteAccount()">
+                <mat-icon>delete</mat-icon> DELETE
+            </button>
+            } @else {
+            <button mat-stroked-button color="primary" class="action-chip" (click)="startEdit()">
+                <mat-icon>add</mat-icon> ADD CREDENTIALS
+            </button>
+            }
+        </div>
+        }
+    </div>
+
+    <!-- @if (message) {
+    <div class="fta-message" [class.error]="message.type === 'error'">
+        {{ message.text }}
+        <button mat-icon-button (click)="message = null"><mat-icon>close</mat-icon></button>
+    </div>
+    } -->
+
+    @if (isLoading) {
+    <div class="skeleton-bar" style="width: 60%; height: 14px; margin: 12px 0;"></div>
+    } @else if (editing) {
+    <!-- ============ EDIT FORM ============ -->
+    <form [formGroup]="form" (ngSubmit)="save()" autocomplete="off" class="fta-form">
+        <mat-form-field appearance="fill" class="span-2">
+            <mat-label>Login method</mat-label>
+            <mat-select formControlName="loginMethod">
+                @for (m of loginMethods; track m.value) {
+                <mat-option [value]="m.value">{{ m.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        @if (usesPassword) {
+        <mat-form-field appearance="fill">
+            <mat-label>Username / Email</mat-label>
+            <input matInput formControlName="username" autocomplete="off" />
+            <mat-error>Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" formControlName="password" autocomplete="new-password"
+                [placeholder]="account?.hasPassword ? 'Leave blank to keep current' : ''" />
+            <mat-error>Required</mat-error>
+        </mat-form-field>
+        }
+
+        <mat-form-field appearance="fill">
+            <mat-label>Registered email (OTP)</mat-label>
+            <input matInput formControlName="registeredEmail" />
+            <mat-error>Invalid email</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label>Registered mobile (OTP)</mat-label>
+            <input matInput formControlName="registeredMobile" />
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="span-2">
+            <mat-label>Notes</mat-label>
+            <textarea matInput rows="2" formControlName="notes"></textarea>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="markVerified" class="span-2" color="primary">
+            I've confirmed this login works today
+        </mat-checkbox>
+
+        <div class="form-buttons span-2">
+            <button mat-button type="button" class="action-chip" (click)="cancelEdit()">CANCEL</button>
+            <button mat-raised-button class="action-chip" color="primary" type="submit"
+                [disabled]="form.invalid || isSaving">
+                {{ isSaving ? 'SAVING...' : 'SAVE' }}
+            </button>
+        </div>
+    </form>
+    } @else if (account) {
+    <!-- ============ VIEW ============ -->
+    <div class="detail-list">
+        <div class="detail-row">
+            <span class="detail-row-label">Login method</span>
+            <span class="detail-value">
+                @switch (account.loginMethod) {
+                @case ('EMAIL_PASSWORD') { Email / Password }
+                @case ('UAE_PASS') { UAE Pass }
+                @default { Email / Password }
+                }
+            </span>
+        </div>
+
+        @if (account.loginMethod === 'EMAIL_PASSWORD') {
+        <div class="detail-row">
+            <span class="detail-row-label">Username</span>
+            <span class="detail-value">
+                {{ account.username || '—' }}
+                @if (account.username) {
+                <button mat-icon-button class="mini-btn" (click)="copy(account.username)"
+                    aria-label="Copy username"><mat-icon>content_copy</mat-icon></button>
+                }
+            </span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-row-label">Password</span>
+            <span class="detail-value password-value">
+                @if (!account.hasPassword) {
+                <span class="empty">Not stored</span>
+                } @else {
+                <span style="margin-bottom: -8px;">
+                    <code>{{ revealedPassword ?? '●●●●●●●●●●' }}</code>
+                </span>
+
+                <button mat-icon-button class="mini-btn" (click)="toggleReveal()" [disabled]="isBusy"
+                    [attr.aria-label]="revealedPassword ? 'Hide password' : 'Reveal password'">
+                    <mat-icon>{{ revealedPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+                <button mat-icon-button class="mini-btn" (click)="copyPassword()" [disabled]="isBusy"
+                    aria-label="Copy password"><mat-icon>content_copy</mat-icon></button>
+                }
+            </span>
+        </div>
+        }
+
+        <div class="detail-row">
+            <span class="detail-row-label">Registered email</span>
+            <span class="detail-value">{{ account.registeredEmail || '—' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-row-label">Registered mobile</span>
+            <span class="detail-value">{{ account.registeredMobile || '—' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-row-label">Last verified</span>
+            <span class="detail-value">
+                {{ account.lastVerifiedAt ? (account.lastVerifiedAt | date: 'dd/MM/yyyy') : 'Never' }}
+            </span>
+        </div>
+        @if (account.notes) {
+        <div class="detail-row">
+            <span class="detail-row-label">Notes</span>
+            <span class="detail-value">{{ account.notes }}</span>
+        </div>
+        }
+    </div>
+    <p class="fta-hint">
+        <mat-icon>info</mat-icon>
+        Revealed passwords auto-hide after 30 seconds.
+    </p>
+    } @else {
+    <p class="fta-empty">No FTA credentials stored for this client.</p>
+    }
+</mat-card>

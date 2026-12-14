@@ -1,0 +1,182 @@
+<div class="review">
+    @if (isLoading || isActing) { <mat-progress-bar mode="indeterminate" class="top-bar"></mat-progress-bar> }
+
+    <!-- header -->
+    <div class="rv-header">
+        <div class="rv-title">
+            <div class="rv-icon"><mat-icon>rule</mat-icon></div>
+            <div>
+                <h2>
+                    {{ request?.invoiceNumber || 'Edit request' }}
+                    @if (request) {
+                    <span class="status-badge" [ngClass]="'status-' + request.status.toLowerCase()">{{ request.status |
+                        titlecase }}</span>
+                    }
+                </h2>
+                @if (request) {
+                <div class="rv-meta">
+                    <span class="meta-chip"><span class="avatar">{{ initials(request.requestedByName) }}</span>{{
+                        request.requestedByName || 'Unknown' }}</span>
+                    <span class="meta-chip"><mat-icon>schedule</mat-icon>{{ request.requestedAt | date: 'dd MMM yyyy,
+                        HH:mm' }}</span>
+                    <span class="meta-chip"><mat-icon>edit_note</mat-icon>{{ changedCount }} change{{ changedCount === 1
+                        ? '' : 's' }}</span>
+                    @if (request.hasFile) { <span class="meta-chip"><mat-icon>picture_as_pdf</mat-icon>New PDF
+                        attached</span> }
+                </div>
+                }
+            </div>
+        </div>
+        <button mat-icon-button (click)="close()" aria-label="Close"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <!-- body -->
+    <div class="rv-body">
+        @if (error) {
+        <div class="banner banner-error"><mat-icon>error_outline</mat-icon><span>{{ error }}</span></div>
+        } @else if (request) {
+
+        @if (!isPending && request.reviewNote) {
+        <div class="banner banner-note">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <span><b>Review note:</b> {{ request.reviewNote }}</span>
+        </div>
+        }
+
+        <!-- total summary -->
+        <div class="summary">
+            <div class="sum-block">
+                <span class="sum-label">Current total (AED)</span>
+                <span class="sum-value">{{ totalBefore | number: '1.2-2' }}</span>
+            </div>
+            <mat-icon class="sum-arrow">arrow_forward</mat-icon>
+            <div class="sum-block">
+                <span class="sum-label">Proposed total (AED)</span>
+                <span class="sum-value" [class.up]="delta > 0.005" [class.down]="delta < -0.005">
+                    {{ totalAfter | number: '1.2-2' }}
+                </span>
+            </div>
+            @if (delta > 0.005 || delta < -0.005) { <span class="delta" [class.up]="delta > 0" [class.down]="delta < 0">
+                {{ delta > 0 ? '+' : '' }}{{ delta | number: '1.2-2' }}
+                </span>
+                } @else {
+                <span class="delta same">No change in total</span>
+                }
+        </div>
+
+        <!-- details -->
+        <div class="section-head">
+            <h3>Details</h3>
+            <mat-button-toggle-group class="mini-toggle" [(value)]="view" hideSingleSelectionIndicator>
+                <mat-button-toggle value="changes">Changes only</mat-button-toggle>
+                <mat-button-toggle value="all">All fields</mat-button-toggle>
+            </mat-button-toggle-group>
+        </div>
+
+        @if (visibleFields.length === 0) {
+        <p class="muted-line">No changes to header fields.</p>
+        } @else {
+        <div class="table-wrap">
+            <table class="diff">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Current</th>
+                        <th>Proposed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (f of visibleFields; track f.label) {
+                    <tr [class.changed]="f.changed">
+                        <td class="label">{{ f.label }}</td>
+                        <td class="before">{{ f.before }}</td>
+                        <td class="after">{{ f.after }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+
+        <!-- items -->
+        <div class="section-head">
+            <h3>Line items</h3>
+            <div class="legend">
+                <span class="lg changed"></span>Changed
+                <span class="lg added"></span>Added
+                <span class="lg removed"></span>Removed
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="diff items">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="idx">#</th>
+                        <th colspan="5" class="grp">Current</th>
+                        <th colspan="5" class="grp">Proposed</th>
+                    </tr>
+                    <tr>
+                        <th>Item</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Rate</th>
+                        <th class="num">VAT%</th>
+                        <th class="num">Total</th>
+                        <th>Item</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Rate</th>
+                        <th class="num">VAT%</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of itemRows; track $index) {
+                    <tr [ngClass]="'row-' + r.kind">
+                        <td class="idx">
+                            {{ $index + 1 }}
+                            @if (r.kind === 'added') { <span class="tag tag-added">NEW</span> }
+                            @if (r.kind === 'removed') { <span class="tag tag-removed">DEL</span> }
+                        </td>
+                        <td>{{ r.before?.item || '' }}</td>
+                        <td class="num">{{ r.before?.quantity ?? '' }}</td>
+                        <td class="num">{{ r.before?.rate ?? '' }}</td>
+                        <td class="num">{{ r.before?.vat ?? '' }}</td>
+                        <td class="num">{{ r.before ? (r.before.total | number: '1.2-2') : '' }}</td>
+
+                        <td class="side-start" [class.cell-changed]="cellChanged(r, 'item')">{{ r.after?.item || '' }}
+                        </td>
+                        <td class="num" [class.cell-changed]="cellChanged(r, 'quantity')">{{ r.after?.quantity ?? '' }}
+                        </td>
+                        <td class="num" [class.cell-changed]="cellChanged(r, 'rate')">{{ r.after?.rate ?? '' }}</td>
+                        <td class="num" [class.cell-changed]="cellChanged(r, 'vat')">{{ r.after?.vat ?? '' }}</td>
+                        <td class="num" [class.cell-changed]="cellChanged(r, 'total')">{{ r.after ? (r.after.total |
+                            number: '1.2-2') : '' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+
+    <!-- sticky decision footer -->
+    @if (request) {
+    <div class="rv-footer">
+        @if (isPending) {
+        <mat-form-field appearance="fill" class="note-field" subscriptSizing="dynamic">
+            <mat-label>Note (required to reject, optional to approve)</mat-label>
+            <textarea matInput rows="1" [formControl]="note"></textarea>
+            @if (note.hasError('required')) { <mat-error>A reason is required to reject</mat-error> }
+        </mat-form-field>
+        <div class="actions">
+            <button mat-stroked-button color="warn" class="action-chip" (click)="reject()" [disabled]="isActing">
+                <mat-icon>close</mat-icon> REJECT
+            </button>
+            <button mat-flat-button color="primary" class="action-chip" (click)="approve()" [disabled]="isActing">
+                <mat-icon>check</mat-icon> APPROVE &amp; APPLY
+            </button>
+        </div>
+        }
+    </div>
+    }
+</div>

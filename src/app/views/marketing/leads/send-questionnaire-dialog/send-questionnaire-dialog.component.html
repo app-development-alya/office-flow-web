@@ -1,0 +1,114 @@
+<!-- send-questionnaire-dialog.component.html -->
+<h2 mat-dialog-title>Send questionnaire to {{ data.leadName }}</h2>
+<button mat-icon-button class="close-button" type="button" (click)="cancel()">
+    <mat-icon>close</mat-icon>
+</button>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-dialog-content>
+        <div class="form-grid">
+            <mat-form-field appearance="outline" class="full-field">
+                <mat-label>Start from template (optional)</mat-label>
+                <mat-select formControlName="templateId" (selectionChange)="onTemplateSelected($event.value)"
+                    [disabled]="loadingTemplates">
+                    <mat-option *ngFor="let t of templates" [value]="t.id">{{ t.name }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-field">
+                <mat-label>Questionnaire title</mat-label>
+                <input matInput formControlName="title" placeholder="e.g. Onboarding questionnaire" />
+            </mat-form-field>
+        </div>
+
+        <div class="questions-list" formArrayName="questions">
+            <div *ngFor="let q of questions.controls; let i = index" [formGroupName]="i" class="question-card">
+                <div class="form-grid">
+                    <mat-form-field appearance="outline" class="full-field">
+                        <mat-label>Question</mat-label>
+                        <input matInput formControlName="label" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Type</mat-label>
+                        <mat-select formControlName="type">
+                            <mat-option *ngFor="let t of questionTypes" [value]="t.value">{{ t.label }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-checkbox formControlName="required" class="required-checkbox"
+                        color="primary">Required</mat-checkbox>
+
+                    <mat-form-field appearance="outline" class="full-field" *ngIf="needsOptions(i)">
+                        <mat-label>Options (comma separated)</mat-label>
+                        <input matInput formControlName="optionsText" placeholder="Option A, Option B" />
+                    </mat-form-field>
+                </div>
+
+                <button mat-icon-button type="button" class="remove-question-btn action-chip"
+                    (click)="removeQuestion(i)" style="font-size: 10px;">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <div *ngIf="questions.length === 0" class="empty-description" style="text-align:left; margin: 8px 0;">
+            Pick a template above or add questions manually.
+        </div>
+
+        <button mat-stroked-button type="button" class="action-chip" (click)="addQuestion()">
+            <mat-icon>add</mat-icon> Add question
+        </button>
+
+        <mat-form-field appearance="outline" class="full-field" style="margin-top: 16px;">
+            <mat-label>Personal message (optional)</mat-label>
+            <textarea matInput formControlName="message" rows="3"
+                placeholder="Add a personal note to include in the email"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-field" style="margin-top: 16px;">
+            <mat-label>To</mat-label>
+            <input matInput formControlName="email" placeholder="lead@example.com, another@example.com" />
+            <mat-error *ngIf="form.get('email')?.hasError('required')">Recipient email is required</mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('invalidEmailList')">Enter valid, comma-separated
+                emails</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-field">
+            <mat-label>CC (optional)</mat-label>
+            <input matInput formControlName="cc" placeholder="cc1@example.com, cc2@example.com" />
+            <mat-error *ngIf="form.get('cc')?.hasError('invalidEmailList')">Enter valid, comma-separated
+                emails</mat-error>
+        </mat-form-field>
+
+        <div style="margin-top: 0px; display: flex; align-items: center; gap: 8px;">
+            <mat-slide-toggle formControlName="isReply" color="primary">
+                Send as reply to an existing email
+            </mat-slide-toggle>
+        </div>
+
+        <ng-container *ngIf="form.value.isReply">
+            <mat-form-field appearance="outline" class="full-field" style="margin-top: 12px;">
+                <mat-label>Original email subject</mat-label>
+                <input matInput formControlName="originalSubject" placeholder="e.g. Test email" />
+                <mat-error *ngIf="form.get('originalSubject')?.hasError('required')">
+                    Original subject is required when replying
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-field">
+                <mat-label>Original Message-ID</mat-label>
+                <input matInput formControlName="messageId" placeholder="e.g. <CAJ8gK9xY...@mail.gmail.com>" />
+                <mat-error *ngIf="form.get('messageId')?.hasError('required')">
+                    Message-ID is required when replying
+                </mat-error>
+            </mat-form-field>
+        </ng-container>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="start" style="margin-bottom: 12px;">
+        <button mat-button type="button" (click)="cancel()" class="action-chip">Cancel</button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving"
+            class="action-chip">Send</button>
+    </mat-dialog-actions>
+</form>

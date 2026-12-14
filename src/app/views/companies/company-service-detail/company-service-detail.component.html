@@ -1,0 +1,681 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -25px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div style="margin-left: 0px; margin-right: 0px;">
+    <c-breadcrumb style="margin-left: 0px">
+        @if(isFromCompanyDetails && !isFromDashboard) {
+        <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+        <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        } @else if(isFromInReviewServices) {
+        <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+            SERVICES</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }@else if(isFromDashboard) {
+        <c-breadcrumb-item url="/home" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }@else if(isFromServiceDashboard) {
+        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+            ANALYTICS</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }@else if(isFromReferelList) {
+        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+            ANALYTICS</c-breadcrumb-item>
+        <c-breadcrumb-item url="/employees/refered-services" style="color: #001c4c; font-size: 14px;">REFERED
+            SERVICES</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }@else if(isFromReviewersList) {
+        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+            ANALYTICS</c-breadcrumb-item>
+        <c-breadcrumb-item url="/employees/review-analytics" style="color: #001c4c; font-size: 14px;">REVIEWERS
+            OVERVIEW</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }
+        @else {
+        <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+            SERVICES</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
+        }
+    </c-breadcrumb>
+
+    @if (newService && newService.company) {
+    <mat-card class="company-details-card">
+        <mat-card-title>
+            <div class="card-header">
+                <div class="company-identity">
+                    <div class="company-identity-text">
+                        <div class="company-name">
+                            <div class="company-avatar">{{ newService.company?.name?.charAt(0) }}</div>
+                            <span>{{ newService.company?.name }}</span>
+                        </div>
+                        @if (company?.consultancy?.length) {
+                        <span class="consultancy-badge">
+                            <mat-icon>business_center</mat-icon>
+                            {{ getConsultancy() }}
+                        </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-header-actions" *ngIf="isSuperAdmin()">
+                    <button mat-stroked-button class="action-chip cancel-chip" (click)="cancelService()" [ngStyle]="{
+                        'color': newService.cancelled ? 'var(--mdc-theme-primary)' : '#e53935',
+                        'border-color': newService.cancelled ? 'var(--mdc-theme-primary)' : '#e53935'
+                     }" aria-label="Toggle service cancellation">
+                        <mat-icon>{{ newService.cancelled ? 'check_circle_outline' : 'cancel' }}</mat-icon>
+                        {{ newService.cancelled ? 'Enable' : 'Cancel' }}
+                    </button>
+                </div>
+            </div>
+        </mat-card-title>
+
+        <mat-card-content>
+            <div class="detail-list">
+                <div class="detail-row">
+                    <div class="detail-row-label service-label">
+                        <mat-icon class="detail-icon">design_services</mat-icon>
+                        Service
+                    </div>
+                    <span class="detail-value">{{ newService.serviceNumber }} - {{ newService.service?.name }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">date_range</mat-icon>
+                        Period
+                    </div>
+                    <span class="detail-value">
+                        <ng-container *ngIf="newService.fromDate && newService.toDate; else noPeriod">
+                            {{ newService.fromDate | date:'MMM d yyyy' }} - {{ newService.toDate | date:'MMM d yyyy' }}
+                        </ng-container>
+                        <ng-template #noPeriod>Not Applicable</ng-template>
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">event</mat-icon>
+                        Work Duration
+                    </div>
+                    <span class="detail-value">
+                        <ng-container *ngIf="newService.startDate && newService.endDate; else workDurationMissing">
+                            <span [ngClass]="{'value-overdue': isWorkDurationOverdue()}">
+                                {{ newService.startDate | date:'MMM d yyyy' }} - {{ newService.endDate | date:'MMM d
+                                yyyy' }}
+                                <mat-icon *ngIf="isWorkDurationOverdue()" class="overdue-icon"
+                                    matTooltip="Overdue">warning</mat-icon>
+                            </span>
+                        </ng-container>
+                        <ng-template #workDurationMissing>
+                            <span class="value-missing">Not Provided</span>
+                        </ng-template>
+                    </span>
+                </div>
+
+                <div class="detail-row" *ngIf="newService.status">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">flag</mat-icon>
+                        Status
+                    </div>
+                    <span class="detail-value">
+                        <span class="status-badge"
+                            [ngClass]="'status-' + (newService.status?.type || 'TODO').toLowerCase()">
+                            {{ newService.status?.name || 'To do' }}
+                        </span>
+                    </span>
+                </div>
+
+                <div class="detail-row" *ngIf="newService.phase">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">timeline</mat-icon>
+                        Phase
+                    </div>
+                    <span class="detail-value">{{ newService.phase?.name }} ({{ newService.phase?.percentage }}%)</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">person</mat-icon>
+                        Employee
+                    </div>
+                    <span class="detail-value">
+                        @if (newService.employee) {
+                        <span class="assignee-chip">
+                            <span class="assignee-avatar"
+                                [style.background-color]="!getImageUrl(newService.employee.id) ? getBgColor(newService.employee.id!) : null"
+                                [style.color]="!getImageUrl(newService.employee.id) ? getTextColor(getBgColor(newService.employee.id!)) : null">
+                                @if (getImageUrl(newService.employee.id)) {
+                                <img [src]="getImageUrl(newService.employee.id)"
+                                    alt="{{ newService.employee.firstName }} {{ newService.employee.lastName }}"
+                                    class="assignee-avatar-img">
+                                } @else {
+                                {{ getInitials(newService.employee.firstName, newService.employee.lastName) }}
+                                }
+                            </span>
+                            <span class="assignee-name">{{ newService.employee.firstName }} {{
+                                newService.employee.lastName }}</span>
+                        </span>
+                        } @else {
+                        <span class="no-assignee">Unassigned</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">groups</mat-icon>
+                        Participants
+                    </div>
+                    <span class="detail-value">
+                        @if (newService.participants?.length) {
+                        <span class="avatar-stack">
+                            @for (participant of (newService.participants | slice:0:4); track participant.id || $index)
+                            {
+                            <span class="assignee-avatar stacked"
+                                [style.background-color]="!getImageUrl(participant.id) ? getBgColor(participant.id!) : null"
+                                [style.color]="!getImageUrl(participant.id) ? getTextColor(getBgColor(participant.id!)) : null"
+                                [matTooltip]="participant.firstName + ' ' + participant.lastName"
+                                matTooltipPosition="above" matTooltipShowDelay="200">
+                                @if (getImageUrl(participant.id)) {
+                                <img [src]="getImageUrl(participant.id)" class="assignee-avatar-img">
+                                } @else {
+                                {{ getInitials(participant.firstName, participant.lastName) }}
+                                }
+                            </span>
+                            }
+                            @if (newService.participants!.length > 4) {
+                            <span class="assignee-avatar stacked avatar-overflow"
+                                [matTooltip]="getOverflowNames(newService.participants!)" matTooltipPosition="above">
+                                +{{ newService.participants!.length - 4 }}
+                            </span>
+                            }
+                        </span>
+                        } @else {
+                        <span class="no-assignee">No Participants</span>
+                        }
+                    </span>
+                </div>
+
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">rate_review</mat-icon>
+                        Reviewer
+                    </div>
+                    <span class="detail-value">
+                        @if (newService.reviewer) {
+                        <span class="assignee-chip">
+                            <span class="assignee-avatar"
+                                [style.background-color]="!getImageUrl(newService.reviewer.id) ? getBgColor(newService.reviewer.id!) : null"
+                                [style.color]="!getImageUrl(newService.reviewer.id) ? getTextColor(getBgColor(newService.reviewer.id!)) : null">
+                                @if (getImageUrl(newService.reviewer.id)) {
+                                <img [src]="getImageUrl(newService.reviewer.id)"
+                                    alt="{{ newService.reviewer.firstName }} {{ newService.reviewer.lastName }}"
+                                    class="assignee-avatar-img">
+                                } @else {
+                                {{ getInitials(newService.reviewer.firstName, newService.reviewer.lastName) }}
+                                }
+                            </span>
+                            <span class="assignee-name">{{ newService.reviewer.firstName }} {{
+                                newService.reviewer.lastName }}</span>
+                        </span>
+                        } @else {
+                        <span class="no-assignee">No Reviewer</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">groups</mat-icon>
+                        Refer To
+                    </div>
+                    <span class="detail-value">
+                        @if (refferels?.length) {
+                        <span class="avatar-stack">
+                            @for (referTo of (refferels | slice:0:4); track referTo.id) {
+                            <span class="assignee-avatar stacked"
+                                [style.background-color]="!getImageUrl(referTo.employeeId) ? getBgColor(referTo.employeeId) : null"
+                                [style.color]="!getImageUrl(referTo.employeeId) ? getTextColor(getBgColor(referTo.employeeId)) : null"
+                                matTooltipPosition="above" matTooltipShowDelay="200">
+                                @if (getImageUrl(referTo.employeeId)) {
+                                <img [src]="getImageUrl(referTo.employeeId)" class="assignee-avatar-img"
+                                    alt="{{ referTo.referToFirstName }} {{ referTo.referToLastName }}">
+                                } @else {
+                                {{ getInitials(referTo.referToFirstName, referTo.referToLastName) }}
+                                }
+                            </span>
+                            <span class="assignee-name" style="margin-left: 8px;">{{ referTo.referToFirstName }} {{
+                                referTo.referToLastName }}</span>
+                            }
+                            @if (refferels!.length > 2) {
+                            <span class="assignee-avatar stacked avatar-overflow"
+                                [matTooltip]="getOverflowNames(refferels!)" matTooltipPosition="above">
+                                +{{ refferels!.length - 4 }}
+                            </span>
+                            }
+                            <span class="no-assignee referral-add" (click)="openReferralDialog()">
+                                <mat-icon class="referral-add-icon" style="margin-top: -4px; margin-left: 12px;"
+                                    *ngIf="isSuperAdmin() || isAdmin()">edit</mat-icon>
+                            </span>
+                        </span>
+                        } @else {
+                        <span class="no-assignee referral-add" (click)="openReferralDialog()">
+                            No Referral
+                            <mat-icon class="referral-add-icon" style="margin-top: -4px; margin-left: 4px;"
+                                *ngIf="isSuperAdmin() || isAdmin()">add</mat-icon>
+                        </span>
+                        }
+                    </span>
+                </div>
+
+
+            </div>
+            <div class="button-container">
+                <button mat-raised-button color="primary" class="docman-button action-chip"
+                    (click)="getDocmanLink($event)" [disabled]="isDocmanLoading">
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <mat-icon *ngIf="!isDocmanLoading">folder_open</mat-icon>
+                        <mat-spinner *ngIf="isDocmanLoading" diameter="18" color="primary"></mat-spinner>
+                        <span>{{ isDocmanLoading ? 'OPENING...' : 'DOCMAN FOLDER' }}</span>
+                    </span>
+                </button>
+
+                <!-- Scrollable Buttons - RIGHT SIDE -->
+                <div class="button-scroll-wrapper">
+                    <div class="scroll-buttons">
+                        <button *ngIf="isVatChecklistNeeded" mat-button (click)="showVatRegistrationModal(newService)"
+                            [color]="shouldShowVATRegistration ? 'warn' : 'primary'"
+                            [style.color]="shouldShowVATRegistration ? '#f44336' : '#4caf50'"
+                            [style.font-weight]="'500'" class="action-chip">
+                            <mat-icon>{{ shouldShowVATRegistration ? 'warning' : 'check_circle' }}</mat-icon>
+                            VAT CHECKLIST
+                        </button>
+                        <button *ngIf="isClientIntimationNeeded" mat-stroked-button
+                            (click)="showClientIntimationModal()"
+                            [color]="shouldShowClientIntimation ? 'warn' : 'primary'"
+                            [style.color]="shouldShowClientIntimation ? '#f44336' : '#4caf50'"
+                            [style.font-weight]="'500'" class="action-chip">
+                            <mat-icon>{{ shouldShowClientIntimation ? 'warning' : 'check_circle' }}</mat-icon>
+                            CLIENT INTIMATION
+                        </button>
+
+                        <button mat-stroked-button *ngIf="fileURL" (click)="downloadFileFromURL()" color="primary"
+                            class="action-chip">
+                            <mat-icon>description</mat-icon>
+                            PROPOSAL
+                        </button>
+                        <button mat-stroked-button color="primary" (click)="getActivityLog()" class="action-chip">
+                            <mat-icon>history</mat-icon>
+                            ACTIVITY LOG
+                        </button>
+                        <button mat-stroked-button (click)="onOpenReports()" color="primary" class="action-chip">
+                            <mat-icon>assessment</mat-icon>
+                            REPORTS
+                        </button>
+                        <button mat-stroked-button (click)="onOpenDocuments()" color="primary" class="action-chip">
+                            <mat-icon>folder_copy</mat-icon>
+                            DOCUMENTS
+                        </button>
+                        <button mat-stroked-button color="primary" (click)="getSchedules()" class="action-chip">
+                            <mat-icon>schedule</mat-icon>
+                            TIME LOG
+                        </button>
+                        <button mat-stroked-button color="primary" (click)="openInvoices()" *ngIf="showInvoice()"
+                            class="action-chip">
+                            <mat-icon>request_quote</mat-icon>
+                            INVOICES
+                        </button>
+                        <button mat-stroked-button color="primary" (click)="openComments()" class="action-chip">
+                            <mat-icon>chat_bubble_outline</mat-icon>
+                            COMMENTS ({{ comments.length || 0 }})
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="missing-details-banner" *ngIf="proposalChecked && !fileURL && !isProforma">
+                <mat-icon class="banner-icon">error_outline</mat-icon>
+                <div class="banner-content">
+                    <span class="banner-title">No proposal found</span>
+                    <span class="banner-description">Status can't be updated until a proposal is linked to this
+                        service.</span>
+                </div>
+                <a class="banner-action" [href]="'#/companies/' + company?.id + '/proposals'" target="_blank">
+                    Add / Link Proposal
+                </a>
+            </div>
+        </mat-card-content>
+    </mat-card>
+    }
+
+    <div style="margin-top: 20px; padding-bottom: 20px;">
+        <mat-card style="background-color: transparent; padding: 20px;">
+            <form [formGroup]="serviceForm" novalidate>
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <mat-icon>event</mat-icon>
+                        Timeline
+                    </h3>
+                    <div class="form-grid two-col">
+                        <ng-container [ngSwitch]="newService?.service?.period">
+                            <ng-container *ngSwitchCase="period.Range">
+                                <mat-form-field appearance="fill">
+                                    <mat-label style="font-size: 13px;">Project From Date <span
+                                            class="required-marker"></span></mat-label>
+                                    <input matInput formControlName="fromDate" [matDatepicker]="rangeFromPicker"
+                                        placeholder="dd/mm/yyyy" required name="fromDateInput"
+                                        (dateChange)="compareFromAndToDates()" style="font-size: 13px;">
+                                    <mat-datepicker-toggle matSuffix [for]="rangeFromPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #rangeFromPicker></mat-datepicker>
+
+                                    <mat-error *ngIf="serviceForm.get('fromDate')?.hasError('required')"
+                                        style="font-size: 13px;">
+                                        From date is required
+                                    </mat-error>
+                                    <mat-error *ngIf="serviceForm.get('fromDate')?.hasError('dateInvalid')"
+                                        style="font-size: 13px;">
+                                        From date must be before To date
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="fill">
+                                    <mat-label style="font-size: 13px;">Project To Date <span
+                                            class="required-marker"></span></mat-label>
+                                    <input matInput formControlName="toDate" [matDatepicker]="rangeToPicker"
+                                        placeholder="dd/mm/yyyy" required name="toDateInput"
+                                        (dateChange)="compareFromAndToDates()" style="font-size: 13px;">
+                                    <mat-datepicker-toggle matSuffix [for]="rangeToPicker"></mat-datepicker-toggle>
+                                    <mat-datepicker #rangeToPicker></mat-datepicker>
+
+                                    <mat-error *ngIf="serviceForm.get('toDate')?.hasError('required')"
+                                        style="font-size: 13px;">
+                                        To date is required
+                                    </mat-error>
+                                    <mat-error *ngIf="serviceForm.get('toDate')?.hasError('dateInvalid')"
+                                        style="font-size: 13px;">
+                                        To date must be after From date
+                                    </mat-error>
+                                </mat-form-field>
+                            </ng-container>
+                        </ng-container>
+
+                        <mat-form-field appearance="fill" *ngIf="newService?.service?.hasOfficialDeadline"
+                            class="span-2">
+                            <mat-label style="font-size: 13px;">Statutory deadline</mat-label>
+                            <input matInput formControlName="officialDeadline"
+                                [matDatepicker]="officialDeadlineDatePicker" placeholder="dd/mm/yyyy"
+                                name="officialDeadlineInput" style="font-size: 13px;">
+                            <mat-datepicker-toggle matSuffix [for]="officialDeadlineDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #officialDeadlineDatePicker></mat-datepicker>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill">
+                            <mat-label style="font-size: 13px;">Work Start date</mat-label>
+                            <input matInput formControlName="startDate" [matDatepicker]="startDatePicker"
+                                placeholder="dd/mm/yyyy" name="startDateInput" (dateChange)="compareStartAndEndDates()"
+                                style="font-size: 13px;">
+                            <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #startDatePicker></mat-datepicker>
+
+                            <mat-error *ngIf="serviceForm.get('startDate')?.hasError('dateInvalid')"
+                                style="font-size: 13px;">
+                                Start date must be before End date
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill">
+                            <mat-label style="font-size: 13px;">Work End date</mat-label>
+                            <input matInput formControlName="endDate" [matDatepicker]="endDatePicker"
+                                placeholder="dd/mm/yyyy" name="endDateInput" (dateChange)="compareStartAndEndDates()"
+                                style="font-size: 13px;">
+                            <mat-datepicker-toggle matSuffix [for]="endDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #endDatePicker></mat-datepicker>
+
+                            <mat-error *ngIf="serviceForm.get('endDate')?.hasError('dateInvalid')"
+                                style="font-size: 13px;">
+                                End date must be after Start date
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <mat-form-field appearance="fill" style="width: 100%;" hidden>
+                    <mat-label style="font-size: 13px;">Time Spend (Logged time {{newService?.timeSpend ??
+                        0}})</mat-label>
+                    <input matInput formControlName="timeSpend" placeholder="Format (1h30m, 2h, 15m etc)"
+                        name="timeSpendInput" style="font-size: 13px;">
+                    <mat-error *ngIf="serviceForm.get('timeSpend')?.hasError('pattern')" style="font-size: 13px;">
+                        Time must be in the format like 1h30m, 2h, 30m etc.
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- BUDGETED TIME -->
+                <div class="form-section"
+                    *ngIf="shouldEditPartnerBudgetedTime() || shouldEditManagerBudgetedTime() || shouldEditStaffBudgetedTime()">
+                    <h3 class="form-section-title">
+                        <mat-icon>hourglass_empty</mat-icon>
+                        Budgeted Time
+                    </h3>
+                    <div class="form-grid two-col">
+                        <mat-form-field appearance="fill" *ngIf="shouldEditPartnerBudgetedTime()">
+                            <mat-label style="font-size: 13px;">Partner Budgeted time</mat-label>
+                            <input matInput formControlName="partnerAllocatedHours" placeholder="e.g. 1h30m"
+                                name="partnerAllocatedHoursInput" style="font-size: 13px;">
+                            <mat-error *ngIf="serviceForm.get('partnerAllocatedHours')?.hasError('pattern')"
+                                style="font-size: 13px;">
+                                Time must be in the format like 1h30m, 2h, 30m etc.
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" *ngIf="shouldEditManagerBudgetedTime()">
+                            <mat-label style="font-size: 13px;">Manager Budgeted Time</mat-label>
+                            <input matInput formControlName="managerAllocatedHours" placeholder="e.g. 1h30m"
+                                name="managerAllocatedHoursInput" style="font-size: 13px;">
+                            <mat-error *ngIf="serviceForm.get('managerAllocatedHours')?.hasError('pattern')"
+                                style="font-size: 13px;">
+                                Time must be in the format like 1h30m, 2h, 30m etc.
+                            </mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" *ngIf="shouldEditStaffBudgetedTime()">
+                            <mat-label style="font-size: 13px;">Staff Budgeted Time</mat-label>
+                            <input matInput formControlName="staffAllocatedHours" placeholder="e.g. 1h30m"
+                                name="staffAllocatedHoursInput" style="font-size: 13px;">
+                            <mat-error *ngIf="serviceForm.get('staffAllocatedHours')?.hasError('pattern')"
+                                style="font-size: 13px;">
+                                Time must be in the format like 1h30m, 2h, 30m etc.
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <!-- ASSIGNMENT -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <mat-icon>group</mat-icon>
+                        Assignment
+                    </h3>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Employee</mat-label>
+                        <!-- <mat-hint style="font-size: 11px;">Primary person responsible for this service</mat-hint> -->
+                        <mat-select formControlName="employee" placeholder="Select an employee"
+                            panelClass="employee-select-panel" (openedChange)="onEmployeeDropdownOpen($event)">
+
+                            <mat-select-trigger style="font-size: 12px;">
+                                {{ serviceForm.get('employee')?.value?.firstName }}
+                                {{ serviceForm.get('employee')?.value?.lastName }}
+                            </mat-select-trigger>
+
+                            <div style="padding: 8px 12px; position: sticky; top: 0; background: white; z-index: 1;">
+                                <input #employeeSearch (keydown)="$event.stopPropagation()"
+                                    (input)="onEmployeeSearch($event)" placeholder="Search employee..."
+                                    style="width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; font-size: 12px; outline: none; box-sizing: border-box;" />
+                            </div>
+
+                            <mat-option *ngFor="let employee of filteredEmployeeList" [value]="employee"
+                                class="employee-option">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="avatar"
+                                        style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #007bff; color: white; font-weight: 500; font-size: 13px;">
+                                        <img *ngIf="employee.imageUrl" [src]="employee.imageUrl"
+                                            alt="{{ employee.firstName }} {{ employee.lastName }}" class="avatar-img"
+                                            style="width: 100%; height: 100%; object-fit: cover;">
+                                        <ng-container *ngIf="!employee.imageUrl">
+                                            <div class="avatar-initials"
+                                                [style.background-color]="getBgColor(employee.id!)"
+                                                [style.color]="getTextColor(getBgColor(employee.id!))"
+                                                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                                {{ getInitials(employee.firstName, employee.lastName) }}
+                                            </div>
+                                        </ng-container>
+                                    </div>
+                                    <span class="employee-name" style="font-size: 12px;">
+                                        {{ employee.firstName }} {{ employee.lastName }}
+                                    </span>
+                                </div>
+                            </mat-option>
+
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" style="width: 100%;"
+                        [ngClass]="{ 'disabled-div': !showEmployeeSelction() }">
+                        <mat-label style="font-size: 13px;">Participants</mat-label>
+                        <!-- <mat-hint *ngIf="showEmployeeSelction()" style="font-size: 11px;">Additional team members
+                            involved</mat-hint> -->
+                        <mat-chip-grid #employeeChipList aria-label="Participants selection">
+                            @for (employee of selectedEmployees; track employee) {
+                            <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                                {{ employee.firstName }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #participantsInput placeholder="Select employees..."
+                                [matAutocomplete]="participantsAuto" [formControl]="participantsInputControl"
+                                [matChipInputFor]="employeeChipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                                style="font-size: 13px;" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #participantsAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                            hideSingleSelectionIndicator>
+                            <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee"
+                                style="font-size: 13px;">
+                                <div style="display: flex; gap: 20px; width: 100%;">
+                                    <span style="flex: 1; font-size: 13px;">{{ employee.firstName }}
+                                        {{employee.lastName}}</span>
+                                    <mat-icon *ngIf="selectedEmployees.includes(employee)" color="primary"
+                                        style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                                </div>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                </div>
+
+                <!-- STATUS & PROGRESS -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <mat-icon>flag</mat-icon>
+                        Status &amp; Progress
+                    </h3>
+                    <div class="form-grid two-col">
+                        <mat-form-field appearance="fill" [ngClass]="{'span-2': !shouldShowPhaseField}">
+                            <mat-label style="font-size: 13px;">Status</mat-label>
+                            <mat-select formControlName="status" name="statusInput" style="font-size: 13px;">
+                                <mat-option *ngFor="let status of newService?.service?.statuses" [value]="status"
+                                    style="font-size: 13px;"
+                                    [ngStyle]="{ color: getStatusOrDateColor(status?.type) ?? 'inherit'}">
+                                    {{ status?.name }}
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        @if(shouldShowPhaseField) {
+                        <mat-form-field appearance="fill">
+                            <mat-label style="font-size: 13px;">Phase</mat-label>
+                            <mat-select formControlName="phase" name="phaseInput" style="font-size: 13px;"
+                                (selectionChange)="onPhaseChange($event)">
+                                <mat-option *ngFor="let phase of newService?.service?.phases" [value]="phase"
+                                    style="font-size: 13px;"
+                                    [ngStyle]="{'color': (phase?.orderNumber ?? 0) <= (selectedPhase?.orderNumber ?? 0) ? 'green' : 'inherit'}">
+                                    {{ phase.name }}&nbsp;&nbsp; - &nbsp;&nbsp;{{ phase.percentage }}%
+                                </mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                        }
+                    </div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Reviewer</mat-label>
+                        <mat-select formControlName="reviewer" placeholder="Select a reviewer"
+                            panelClass="employee-select-panel" (openedChange)="onReviewerDropdownOpen($event)">
+
+                            <mat-select-trigger style="font-size: 12px;">
+                                {{ serviceForm.get('reviewer')?.value?.firstName }}
+                                {{ serviceForm.get('reviewer')?.value?.lastName }}
+                            </mat-select-trigger>
+
+                            <div style="padding: 8px 12px; position: sticky; top: 0; background: white; z-index: 1;">
+                                <input #reviewerSearch (keydown)="$event.stopPropagation()"
+                                    (input)="onReviewerSearch($event)" placeholder="Search reviewer..."
+                                    style="width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; font-size: 12px; outline: none; box-sizing: border-box;" />
+                            </div>
+
+                            <mat-option *ngFor="let employee of filteredReviewerList" [value]="employee"
+                                class="employee-option">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="avatar"
+                                        style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #007bff; color: white; font-weight: 500; font-size: 13px;">
+                                        <img *ngIf="employee.imageUrl" [src]="employee.imageUrl"
+                                            alt="{{ employee.firstName }} {{ employee.lastName }}" class="avatar-img"
+                                            style="width: 100%; height: 100%; object-fit: cover;">
+                                        <ng-container *ngIf="!employee.imageUrl">
+                                            <div class="avatar-initials"
+                                                [style.background-color]="getBgColor(employee.id!)"
+                                                [style.color]="getTextColor(getBgColor(employee.id!))"
+                                                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                                {{ getInitials(employee.firstName, employee.lastName) }}
+                                            </div>
+                                        </ng-container>
+                                    </div>
+                                    <span class="employee-name" style="font-size: 12px;">
+                                        {{ employee.firstName }} {{ employee.lastName }}
+                                    </span>
+                                </div>
+                            </mat-option>
+
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- NOTES -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <mat-icon>notes</mat-icon>
+                        Notes
+                    </h3>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Remarks</mat-label>
+                        <textarea matInput formControlName="remarks" placeholder="Remarks" rows="3"
+                            style="font-size: 13px;"></textarea>
+                    </mat-form-field>
+                </div>
+
+            </form>
+        </mat-card>
+    </div>
+
+    <div>
+
+        <button *ngIf="!isFromInReviewServices" mat-raised-button color="primary"
+            style="margin-left: auto; font-size: x-small; margin-bottom: 16px;" (click)="updateService()"
+            [disabled]="serviceForm.invalid || isLoading" class="action-chip">
+            SAVE
+        </button>
+    </div>
+
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" [type]="alertType" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

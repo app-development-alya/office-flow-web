@@ -1,0 +1,64 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" style="font-size: 14px;">NOTIFICATIONS</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <ng-container *ngIf="dataSource.length > 0; else emptyView">
+
+        <!-- ── Summary bar ── -->
+        <div class="summary-bar">
+            <span class="summary-label">{{ totalCount }} notifications</span>
+        </div>
+
+        <!-- ── Notification cards ── -->
+        <div class="notification-list">
+            <div class="notification-card" *ngFor="let notification of dataSource"
+                [class.unread]="!notification?.readStatus"
+                [class.expandable]="(notification?.message?.length ?? 0) > 90"
+                [class.expanded]="expandedRowId === notification.id && (notification?.message?.length ?? 0) > 90"
+                (click)="updateNotificationStatus(notification)">
+
+                <div class="nc-header">
+                    <div class="nc-title">
+                        <span class="unread-dot" *ngIf="!notification?.readStatus"></span>
+                        {{ getNotificationTitle(notification) }}
+                    </div>
+                    <div class="nc-time">{{ getTimeAgo(notification?.createdAt) }}</div>
+                </div>
+
+                <div [@expandCollapse]="isExpanded(notification) && (notification?.message?.length ?? 0) > 90"
+                    class="notification-content">
+                    <label [ngStyle]="{'font-weight': !notification?.readStatus ? '600' : 'normal'}"
+                        class="notification-list-item"
+                        [class.expanded]="expandedRowId === notification.id && (notification?.message?.length ?? 0) > 90">
+                        {{ notification?.message }}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Paginator ── -->
+        @if(totalCount > 10) {
+        <mat-paginator [length]="totalCount" [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 25, 100]"
+            [pageIndex]="pageIndex" aria-label="Select page" (page)="onPageChange($event)" class="responsive-paginator">
+        </mat-paginator>
+        }
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <ng-template #emptyView>
+        <div *ngIf="!isLoading" class="empty-view">
+            <mat-icon class="empty-icon">notifications_none</mat-icon>
+            <h2 class="empty-title">No Notifications Available</h2>
+            <p class="empty-description">There are currently no notifications to display.</p>
+        </div>
+    </ng-template>
+</div>

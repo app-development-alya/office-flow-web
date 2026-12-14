@@ -1,0 +1,352 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container" style="z-index: 100001 !important;">
+    <div class="modal-header">
+        @if(employee) {
+        <h2 mat-dialog-title>Schedules for {{employee.firstName}} {{employee.lastName}} on {{
+            date
+            ? (date | date: 'dd/MM/yyyy') : '--'
+            }}</h2>
+        }@else {<h2 mat-dialog-title>Schedules on {{
+            date
+            ? (date | date: 'dd/MM/yyyy') : '--'
+            }}</h2>}
+        <button mat-icon-button class="close-button" (click)="onCancel()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <div #targetElement>
+        <div
+            style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; margin-top: 12px;">
+            <button mat-raised-button style="margin-right: 12px; font-size: x-small;" (click)="clearFilter()"
+                [disabled]="isFilterChanged()">
+                CLEAR
+            </button>
+            <button mat-raised-button color="primary" style="font-size: x-small; min-width: 93px; margin-right: 20px;"
+                (click)="togglePanel()">
+                <mat-icon *ngIf="!isFilterPanelOpen">filter_list</mat-icon>
+                {{ isFilterPanelOpen ? 'CANCEL' : 'FILTER' }}
+            </button>
+        </div>
+
+        <mat-expansion-panel [expanded]="isFilterPanelOpen">
+            <div>
+                <div style="padding-top: 20px;">
+                    <form [formGroup]="filterForm">
+                        <div>
+                            <mat-card
+                                style="margin-bottom: 16px; padding-top: 13px; padding-left: 16px; padding-right: 16px">
+                                <mat-label
+                                    style="padding-bottom: 8px; font-size: 1rem; font-size: 13px;">Deadline</mat-label>
+                                <div style="width: 100%; display: flex; gap: 20px;">
+                                    <mat-form-field appearance="fill" style="flex: 1;">
+                                        <mat-label style="font-size: 13px;">From</mat-label>
+                                        <input formControlName="startDate" matInput [matDatepicker]="startDateInput"
+                                            (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                                        <mat-datepicker-toggle matSuffix [for]="startDateInput"></mat-datepicker-toggle>
+                                        <mat-datepicker #startDateInput></mat-datepicker>
+                                        <mat-error style="font-size: 13px;"
+                                            *ngIf="filterForm.get('startDate')?.hasError('dateInvalid')">
+                                            Start date must be before end date
+                                        </mat-error>
+                                    </mat-form-field>
+
+                                    <mat-form-field appearance="fill" style="flex: 1;">
+                                        <mat-label style="font-size: 13px;">To</mat-label>
+                                        <input formControlName="endDate" matInput [matDatepicker]="endDateInput"
+                                            (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                                        <mat-datepicker-toggle matSuffix [for]="endDateInput"></mat-datepicker-toggle>
+                                        <mat-datepicker #endDateInput></mat-datepicker>
+                                        <mat-error style="font-size: 13px;"
+                                            *ngIf="filterForm.get('endDate')?.hasError('dateInvalid')">
+                                            End date must be after start date
+                                        </mat-error>
+                                    </mat-form-field>
+                                </div>
+                            </mat-card>
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Statuses</mat-label>
+                                <mat-chip-grid #stausChipList aria-label="Status selection" style="font-size: 13px;">
+                                    @for (status of selectedStatuses; track status) {
+                                    <mat-chip-row [removable]="true" (removed)="removeStatus(status)"
+                                        style="font-size: 13px;">
+                                        {{ status.name }}
+                                        <mat-icon matChipRemove>cancel</mat-icon>
+                                    </mat-chip-row>
+                                    }
+                                    <input #statusInput placeholder="Select statuses..." [matAutocomplete]="statusAuto"
+                                        [formControl]="statusInputControl" [matChipInputFor]="stausChipList"
+                                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                        [matChipInputAddOnBlur]="true" style="font-size: 13px;" />
+                                </mat-chip-grid>
+                                <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                                    style="font-size: 13px;" hideSingleSelectionIndicator>
+                                    <mat-option *ngFor="let status of filteredStatuses | async" [value]="status"
+                                        style="font-size: 13px;">
+                                        <div style="display: flex; gap: 20px; width: 100%;">
+                                            <span style="flex: 1; font-size: 13px;">{{ status.name }}</span>
+                                            <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                                style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                                        </div>
+                                    </mat-option>
+                                </mat-autocomplete>
+                            </mat-form-field>
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Categories</mat-label>
+                                <mat-chip-grid #categoryChipList aria-label="Category selection">
+                                    @for (category of selectedCategories; track category) {
+                                    <mat-chip-row [removable]="true" (removed)="removeCategory(category)">
+                                        {{ category.name }}
+                                        <mat-icon matChipRemove>cancel</mat-icon>
+                                    </mat-chip-row>
+                                    }
+                                    <input #categoryInput placeholder="Select categories..."
+                                        [matAutocomplete]="categoryAuto" [formControl]="categoryInputControl"
+                                        [matChipInputFor]="categoryChipList"
+                                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                        [matChipInputAddOnBlur]="true" style="font-size: 13px;" />
+                                </mat-chip-grid>
+                                <mat-autocomplete #categoryAuto="matAutocomplete"
+                                    (optionSelected)="selectCategory($event)" hideSingleSelectionIndicator>
+                                    <mat-option *ngFor="let category of filteredCategories | async" [value]="category"
+                                        style="font-size: 13px;">
+                                        <div style="display: flex; gap: 20px; width: 100%;">
+                                            <span style="flex: 1; font-size: 13px;">{{ category.name }}</span>
+                                            <mat-icon *ngIf="selectedCategories.includes(category)" color="primary"
+                                                style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                                        </div>
+                                    </mat-option>
+                                </mat-autocomplete>
+                            </mat-form-field>
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Companies</mat-label>
+                                <mat-chip-grid #companyChipList aria-label="Company selection">
+                                    @for (company of selectedCompanies; track company) {
+                                    <mat-chip-row [removable]="true" (removed)="removeCompany(company)"
+                                        style="font-size: 13px;">
+                                        {{ company.name }}
+                                        <mat-icon matChipRemove>cancel</mat-icon>
+                                    </mat-chip-row>
+                                    }
+                                    <input #companyInput placeholder="Select companies..."
+                                        [matAutocomplete]="companyAuto" [formControl]="companyInputControl"
+                                        [matChipInputFor]="companyChipList"
+                                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                        [matChipInputAddOnBlur]="true" style="font-size: 13px;" />
+                                </mat-chip-grid>
+                                <mat-autocomplete #companyAuto="matAutocomplete"
+                                    (optionSelected)="selectCompany($event)" hideSingleSelectionIndicator>
+                                    <mat-option *ngFor="let company of filteredCompanies | async" [value]="company"
+                                        style="font-size: 13px;">
+                                        <div style="display: flex; gap: 20px; width: 100%;">
+                                            <span style="flex: 1; font-size: 13px;">{{ company.name }}</span>
+                                            <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                                style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                                        </div>
+                                    </mat-option>
+                                </mat-autocomplete>
+
+                            </mat-form-field>
+                            <button mat-raised-button color="primary" style="margin-left: auto; font-size: x-small;"
+                                (click)="applyFilter()" [disabled]="filterForm.invalid">
+                                APPLY
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </mat-expansion-panel>
+        <label style="font-style: italic; margin-left: 20px; color: #001c4c;">
+            {{pagination.totalRecords}} services
+        </label>
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; font-size: small; color: gray; margin: 0px 0;">
+            <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+                [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+                (page)="onPageChange($event)" style="background-color: transparent;">
+            </mat-paginator>
+        </div>
+        <div class="table-container" *ngIf="services.length !== 0">
+            <table mat-table [dataSource]="services"
+                style="margin-bottom: 20px; border-radius: 4px; overflow:hidden !important;">
+                <ng-container matColumnDef="select">
+                    <th mat-header-cell *matHeaderCellDef style="width: 40px;">
+                        <mat-checkbox (change)="$event ? selectAll() : null" [checked]="isAllSelected()"
+                            [indeterminate]="selection.hasValue() && !isAllSelected()" color="primary"></mat-checkbox>
+                    </th>
+                    <td mat-cell *matCellDef="let service">
+                        <mat-checkbox (change)="$event ? selection.toggle(service) : null"
+                            [checked]="selection.isSelected(service)" color="primary"></mat-checkbox>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">SERVICE</th>
+                    <td mat-cell *matCellDef="let service" style="font-size: 12px;">
+                        <b>{{service.serviceNumber}} </b> - {{service.service?.name}}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="client">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">CLIENT</th>
+                    <td mat-cell *matCellDef="let service" style="font-size: 12px;">
+                        {{service.company?.name}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="startdate">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 150px;">
+                        WORK
+                        START DATE</th>
+                    <td mat-cell *matCellDef="let service" style="font-size: 12px;">{{
+                        service.startDate ?
+                        (service.startDate | date: 'dd/MM/yyyy') : '--'
+                        }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="enddate">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 150px;">
+                        WORK
+                        END DATE</th>
+                    <td mat-cell *matCellDef="let service" style="font-size: 12px;">{{
+                        service.endDate
+                        ?
+                        (service.endDate |
+                        date: 'dd/MM/yyyy') : '--'
+                        }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">STATUS</th>
+                    <td mat-cell *matCellDef="let service" style="font-size: 12px;">
+                        {{service.status?.name}}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                    [ngStyle]="{ color: getStatusOrDateColor(row.status?.type, row.endDate) || null }"></tr>
+            </table>
+        </div>
+        <div style="margin-left: 20px; margin-right: 20px; padding-top: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <button mat-raised-button color="primary" style="font-size: x-small; margin-right: 8px;"
+                    (click)="addToSchedule()" [disabled]="!hasSelection()" *ngIf="services.length !== 0">
+                    ADD TO SCHEDULE
+                </button>
+                <button *ngIf="!isLoading" mat-raised-button color="primary"
+                    style="font-size: x-small; margin-left: auto;" (click)="toggleTaskPanel()">
+                    {{ isNewTaskPanelOpen ? 'CANCEL' : 'ADD TASK' }}
+                </button>
+            </div>
+
+            <mat-expansion-panel [expanded]="isNewTaskPanelOpen" style="margin-bottom: 12px; margin-top: 12px;">
+                <div>
+                    <div style="padding-top: 20px;">
+                        <form [formGroup]="taskForm">
+
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Task</mat-label>
+                                <input matInput formControlName="description" placeholder="Describe the task"
+                                    name="taskDescription" style="font-size: 13px;">
+                                <mat-error style="font-size: 13px;"
+                                    *ngIf="taskForm.get('description')?.invalid && taskForm.get('description')?.touched">
+                                    Task description is required
+                                </mat-error>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Company</mat-label>
+                                <mat-select formControlName="companyInput" name="companyInput" style="font-size: 13px;"
+                                    (selectionChange)="onCompanyChange()">
+                                    <mat-option *ngFor="let company of companies" [value]="company"
+                                        style="font-size: 13px;">
+                                        {{ company.name }}
+                                    </mat-option>
+                                    <mat-option value="Other" style="font-size: 13px;">Other</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <mat-form-field appearance="fill" style="width: 100%;">
+                                <mat-label style="font-size: 13px;">Remarks</mat-label>
+                                <input matInput formControlName="remarks" placeholder="Enter remarks" name="remarks"
+                                    style="font-size: 13px;">
+                                <mat-error style="font-size: 13px;"
+                                    *ngIf="taskForm.get('remarks')?.invalid && taskForm.get('remarks')?.touched">
+                                    Remarks is required
+                                </mat-error>
+                            </mat-form-field>
+
+
+                            <div>
+                                <button mat-raised-button color="primary" style="margin-left: auto; font-size: x-small;"
+                                    (click)="addNewTask()" [disabled]="taskForm.invalid">
+                                    ADD TASK
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </mat-expansion-panel>
+        </div>
+        <div class="empty-view" *ngIf="services.length === 0 && !isLoading">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No Services Available</h2>
+            <p class="empty-description">There are currently no services to display.</p>
+        </div>
+        <div *ngIf="schedules.length !== 0"
+            style="display: flex; justify-content: flex-end; gap: 40px; margin: 4px 4px; font-size: small;">
+            <div style="text-align: right;">
+                <label>Total time spent :</label>
+                <span> {{ getTotalTimeSpend()}}</span>
+            </div>
+        </div>
+        <div class="table-container" *ngIf="schedules.length !== 0">
+            <table mat-table [dataSource]="schedules"
+                style="margin-bottom: 20px; border-radius: 4px; overflow:hidden !important;">
+                <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">SERVICE</th>
+                    <td mat-cell *matCellDef="let schedule" style="font-size: 12px;">
+                        {{ schedule.isService ? schedule.serviceName : schedule.description }}</td>
+                </ng-container>
+                <ng-container matColumnDef="client">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">CLIENT</th>
+                    <td mat-cell *matCellDef="let schedule" style="font-size: 12px;">
+                        {{ schedule.isService ? schedule.serviceCompanyName : schedule.taskCompanyName }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="remarks">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">REMARKS</th>
+                    <td mat-cell *matCellDef="let schedule" style="font-size: 12px;">
+                        {{schedule.remarks}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="timeSpend">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">TIME SPEND</th>
+                    <td mat-cell *matCellDef="let schedule" style="font-size: 12px;">
+                        {{schedule.timeSpend}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+                    <td mat-cell *matCellDef="let schedule">
+                        <div class="action-icons">
+                            <button mat-button (click)=" deleteSchedule($event, schedule)">
+                                <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                            </button>
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumnForSchedule"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnForSchedule" (click)="
+                    onOpenEditSchedule($event, row)" style="cursor: pointer;"></tr>
+            </table>
+
+        </div>
+
+
+        <div class="empty-view" *ngIf="schedules.length === 0 && !isLoading">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No works added</h2>
+            <p class="empty-description">There are currently no works to display.</p>
+        </div>
+    </div>
+</div>

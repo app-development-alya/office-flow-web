@@ -1,0 +1,13 @@
+.progress-overlay {
+    position: fixed; /* Ensures the overlay stays at the top of the viewport */
+    width: 100%;
+    z-index: 1000; /* Ensure it's above other elements */
+  }
+  
+  .alert-bottom-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050; /* Ensure it appears above other elements */
+    max-width: 80%;
+  }

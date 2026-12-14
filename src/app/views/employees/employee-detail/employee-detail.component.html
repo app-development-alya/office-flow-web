@@ -1,0 +1,448 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="employee-detail-page">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item url="/employees/list" style="color: #001c4c; font-size: 14px;"
+                *ngIf="isFromEmployees">EMPLOYEES</c-breadcrumb-item>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">DETAIL</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <mat-card class="company-details-card">
+        <mat-card-title>
+            <div class="card-header">
+                <div class="company-identity" *ngIf="employee">
+                    <div class="company-avatar">
+                        <img *ngIf="employee?.imageUrl" [src]="employee?.imageUrl"
+                            alt="{{ employee?.firstName }} {{ employee?.lastName }}" class="avatar-img">
+                        <ng-container *ngIf="!employee?.imageUrl">
+                            <div class="avatar-initials" [style.background-color]="getBgColor(employee?.id!)"
+                                [style.color]="getTextColor(getBgColor(employee?.id!))">
+                                {{ getInitials(employee?.firstName, employee?.lastName) }}
+                            </div>
+                        </ng-container>
+                    </div>
+
+                    <div class="company-identity-text">
+                        <div class="company-name">
+                            {{ employee?.firstName }} {{ employee?.lastName }} <span class="status-badge"
+                                [ngClass]="employee?.resignation ? 'status-processed' : 'status-paid'">
+                                {{ employee?.resignation ? 'Resigned' : 'Active' }}
+                            </span>
+                        </div>
+                        <span class="detail-value employee-designation">
+                            {{ employee?.designation || 'Designation not provided' }}
+                        </span>
+                    </div>
+                </div>
+
+                <button mat-stroked-button color="primary" class="action-chip"
+                    style="margin-top: 20px; margin-right: 20px;" (click)="editEmployee()" *ngIf="isSuperAdmin()">
+                    <mat-icon>edit</mat-icon>
+                    Edit
+                </button>
+            </div>
+        </mat-card-title>
+
+        <mat-card-content>
+            <div class="detail-list employee-details-list">
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">email</mat-icon>
+                        Email
+                    </div>
+                    <span class="detail-value" [ngClass]="{'empty': isEmpty(employee?.email)}">
+                        {{ employee?.email || 'Not Provided' }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">phone</mat-icon>
+                        Phone
+                    </div>
+                    <span class="detail-value" [ngClass]="{'empty': isEmpty(employee?.phoneNumber)}">
+                        {{ employee?.phoneNumber || 'Not Provided' }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">cake</mat-icon>
+                        Birthday
+                    </div>
+                    <span class="detail-value" [ngClass]="{'empty': isEmpty(employee?.birthday)}">
+                        {{ employee?.birthday ? (employee?.birthday | date) : 'Not Provided' }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">public</mat-icon>
+                        Region
+                    </div>
+                    <span class="detail-value" [ngClass]="{'empty': !employee?.regions?.length}">
+                        {{ employee?.regions?.length ? regionNames(employee?.regions) : 'Not Provided' }}
+                    </span>
+                </div>
+
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+
+    <!-- Compliance -->
+    <div class="bank-card compliance-card">
+        <div class="bank-card-header">
+            <div class="bank-card-heading">
+                <div class="bank-icon">
+                    <mat-icon>verified_user</mat-icon>
+                </div>
+
+                <div>
+                    <h3>Compliance</h3>
+                    <span class="bank-card-subtitle">
+                        Employment, visa and insurance information
+                    </span>
+                </div>
+            </div>
+
+            <button mat-stroked-button color="primary" class="action-chip" (click)="editCompliance()">
+                <mat-icon>{{ compliance ? 'edit' : 'add' }}</mat-icon>
+                {{ compliance ? 'Edit' : 'Add details' }}
+            </button>
+        </div>
+
+        <div *ngIf="compliance; else noCompliance" class="bank-fields">
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">work</mat-icon>
+
+                <div class="field-body">
+                    <span class="field-label">Joining Date</span>
+                    <span class="field-value" [ngClass]="{'empty': isEmpty(compliance.joiningDate)}">
+                        {{ compliance.joiningDate
+                        ? (compliance.joiningDate | date)
+                        : 'Not Provided' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">description</mat-icon>
+
+                <div class="field-body">
+                    <span class="field-label">Contract Period</span>
+                    <span class="field-value" [ngClass]="{'empty': isEmpty(compliance.contractStartDate)}">
+                        {{ compliance.contractStartDate
+                        ? ((compliance.contractStartDate | date) + ' – ' +
+                        (compliance.contractEndDate | date))
+                        : 'Not Provided' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">badge</mat-icon>
+
+                <div class="field-body">
+                    <span class="field-label">Visa Period</span>
+                    <span class="field-value" [ngClass]="{'empty': isEmpty(compliance.visaStartDate)}">
+                        {{ compliance.visaStartDate
+                        ? ((compliance.visaStartDate | date) + ' – ' +
+                        (compliance.visaEndDate | date))
+                        : 'Not Provided' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bank-field">
+                <mat-icon class="field-icon">verified_user</mat-icon>
+
+                <div class="field-body">
+                    <span class="field-label">ILOE Period</span>
+                    <span class="field-value" [ngClass]="{'empty': isEmpty(compliance.iloeStartDate)}">
+                        {{ compliance.iloeStartDate
+                        ? ((compliance.iloeStartDate | date) + ' – ' +
+                        (compliance.iloeEndDate | date))
+                        : 'Not Provided' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="bank-field" *ngIf="employee?.resignation">
+                <mat-icon class="field-icon">event_busy</mat-icon>
+
+                <div class="field-body">
+                    <span class="field-label">Last Working Day</span>
+                    <span class="field-value" [ngClass]="{'empty': isEmpty(employee?.resignation?.lastWorkingDate)}">
+                        {{ employee?.resignation?.lastWorkingDate
+                        ? (employee?.resignation?.lastWorkingDate | date)
+                        : 'Not Provided' }}
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <ng-template #noCompliance>
+            <div class="bank-empty">
+                <mat-icon>verified_user</mat-icon>
+                <p>No compliance information added yet.</p>
+            </div>
+        </ng-template>
+    </div>
+
+    <!-- Bank Details -->
+    <div class="bank-card">
+        <div class="bank-card-header">
+            <div class="bank-card-heading">
+                <div class="bank-icon">
+                    <mat-icon>account_balance</mat-icon>
+                </div>
+                <div>
+                    <h3>Bank Details</h3>
+                    <span class="bank-card-subtitle">Used for salary and reimbursements</span>
+                </div>
+            </div>
+            <button mat-stroked-button color="primary" (click)="editBankDetails()">
+                <mat-icon>{{ bankDetails ? 'edit' : 'add' }}</mat-icon>
+                {{ bankDetails ? 'Edit' : 'Add details' }}
+            </button>
+        </div>
+
+        <div *ngIf="bankDetails; else noBank" class="bank-fields">
+            <div class="bank-field">
+                <mat-icon class="field-icon">account_balance</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">Bank Name</span>
+                    <span class="field-value">{{ bankDetails.bankName }}</span>
+                </div>
+            </div>
+            <div class="bank-field">
+                <mat-icon class="field-icon">tag</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">Account Number</span>
+                    <span class="field-value mono">{{ bankDetails.accountNumber }}</span>
+                </div>
+            </div>
+            <div class="bank-field">
+                <mat-icon class="field-icon">badge</mat-icon>
+                <div class="field-body">
+                    <span class="field-label">IBAN</span>
+                    <span class="field-value mono">{{ bankDetails.iban }}</span>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #noBank>
+            <div class="bank-empty">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <p>No bank account added yet.</p>
+            </div>
+        </ng-template>
+    </div>
+    <!-- Leave Summary -->
+    <mat-card class="company-details-card">
+        <mat-card-title>
+            <div class="card-header">
+                <span class="section-title">Leave Summary</span>
+                <mat-form-field appearance="outline" class="year-select" subscriptSizing="dynamic">
+                    <mat-label>Year</mat-label>
+                    <mat-select [value]="leaveYear" (selectionChange)="onLeaveYearChange($event.value)">
+                        <mat-option *ngFor="let y of leaveYears" [value]="y">{{ y }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </mat-card-title>
+
+        <mat-card-content>
+            <div class="leave-grid" *ngIf="leaveSummary.length; else noLeave">
+                <div class="leave-item" *ngFor="let item of leaveSummary">
+                    <div class="leave-item-header">
+                        <span class="leave-type">{{ item.leaveTypeName }}</span>
+                        <span class="leave-remaining">
+                            {{ item.remainingLeaves | number: '1.0-2' }} left
+                        </span>
+                    </div>
+
+                    <mat-progress-bar mode="determinate" [value]="leaveUsedPercent(item)"></mat-progress-bar>
+
+                    <div class="leave-item-footer">
+                        <span>Taken: {{ leaveTaken(item) | number: '1.0-2' }}</span>
+                        <span>Quota: {{ item.leaveQuota | number: '1.0-2' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <ng-template #noLeave>
+                <p class="detail-value empty">No leave information available.</p>
+            </ng-template>
+        </mat-card-content>
+    </mat-card>
+    <!-- Salary Structure -->
+    <mat-card class="company-details-card" *ngIf="showPayrollSections">
+        <mat-card-title>
+            <div class="card-header">
+                <span class="section-title">Salary Structure</span>
+                <div class="card-header-actions">
+                    <button mat-stroked-button color="primary" class="action-chip" (click)="editSalaryStructure()"
+                        *ngIf="canEditSalary()">
+                        <mat-icon>{{ salaryStructure ? 'edit' : 'add' }}</mat-icon>
+                        {{ salaryStructure ? 'Update' : 'Add' }}
+                    </button>
+                </div>
+            </div>
+        </mat-card-title>
+
+        <mat-card-content>
+            <div class="detail-list" *ngIf="salaryStructure; else noSalary">
+                <div class="detail-row">
+                    <div class="detail-row-label">Currency</div>
+                    <span class="detail-value">
+                        <span class="currency-badge">{{ salaryStructure.currency || 'AED' }}</span>
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row-label">Basic Salary</div>
+                    <span class="detail-value">{{ salaryStructure.basicSalary | money: salaryStructure.currency
+                        }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">Housing Allowance</div>
+                    <span class="detail-value">{{ salaryStructure.housingAllowance | money:
+                        salaryStructure.currency}}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">Transport Allowance</div>
+                    <span class="detail-value">{{ salaryStructure.transportAllowance | money: salaryStructure.currency
+                        }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">Other Allowance</div>
+                    <span class="detail-value">{{ salaryStructure.otherAllowance | money: salaryStructure.currency
+                        }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">Effective From</div>
+                    <span class="detail-value">{{ salaryStructure.effectiveFrom | date }}</span>
+                </div>
+            </div>
+            <ng-template #noSalary>
+                <p class="detail-value empty">No salary structure set up yet.</p>
+            </ng-template>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Payroll History -->
+    <mat-card class="company-details-card" *ngIf="showPayrollSections">
+        <mat-card-title>
+            <span class="section-title">Payroll History</span>
+        </mat-card-title>
+        <mat-card-content>
+            <mat-accordion *ngIf="payrollHistory?.length; else noHistory" displayMode="flat">
+                <mat-expansion-panel *ngFor="let item of payrollHistory" class="payslip-panel">
+                    <mat-expansion-panel-header>
+                        <mat-panel-title>
+                            {{ monthLabel(item.month!) }} {{ item.year }}
+                            <!-- <span class="currency-badge">{{ item.currency }}</span> -->
+                        </mat-panel-title>
+                        <mat-panel-description>
+                            {{ item.netPay | money: item.currency }}
+                            <span class="status-badge"
+                                [ngClass]="item.runStatus === 'paid' ? 'status-paid' : 'status-processed'">
+                                {{ item.runStatus === 'paid' ? 'Paid' : 'Processed' }}
+                            </span>
+                        </mat-panel-description>
+                    </mat-expansion-panel-header>
+
+                    <div class="detail-list">
+                        <div class="detail-row">
+                            <div class="detail-row-label">Basic Salary</div>
+                            <span class="detail-value">{{ item.basicSalary | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Housing Allowance</div>
+                            <span class="detail-value">{{ item.housingAllowance | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Transport Allowance</div>
+                            <span class="detail-value">{{ item.transportAllowance | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Other Allowance</div>
+                            <span class="detail-value">{{ item.otherAllowance | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Payable Days</div>
+                            <span class="detail-value">
+                                {{ item.payableDays }} / {{ item.totalDaysInMonth }}
+                                <span class="text-muted" *ngIf="item.lopDays > 0">(LOP: {{ item.lopDays }})</span>
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Gross Pay</div>
+                            <span class="detail-value">{{ item.grossPay | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Bonus</div>
+                            <span class="detail-value" [ngClass]="{'empty': !item.bonus}">
+                                {{ item.bonus ? (item.bonus | money: item.currency) : 'None' }}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Other Additions</div>
+                            <span class="detail-value" [ngClass]="{'empty': !item.otherAdditions}">
+                                {{ item.otherAdditions ? (item.otherAdditions | money: item.currency) : 'None' }}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Other Deductions</div>
+                            <span class="detail-value" [ngClass]="{'empty': !item.otherDeductions}">
+                                {{ item.otherDeductions ? (item.otherDeductions | money: item.currency) : 'None' }}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Net Pay</div>
+                            <span class="detail-value net-pay-value">{{ item.netPay | money: item.currency }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Processed On</div>
+                            <span class="detail-value" [ngClass]="{'empty': isEmpty(item.processedAt)}">
+                                {{ item.processedAt ? (item.processedAt | date: 'medium') : 'Not Provided' }}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Paid On</div>
+                            <span class="detail-value" [ngClass]="{'empty': isEmpty(item.paidAt)}">
+                                {{ item.paidAt ? (item.paidAt | date: 'medium') : 'Not Paid Yet' }}
+                            </span>
+                        </div>
+                        <div class="detail-row" *ngIf="item.updatedAt">
+                            <div class="detail-row-label">Last Edited</div>
+                            <span class="detail-value">{{ item.updatedAt | date: 'medium' }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-row-label">Notes</div>
+                            <span class="detail-value" [ngClass]="{'empty': isEmpty(item.notes)}">
+                                {{ item.notes || 'None' }}
+                            </span>
+                        </div>
+                    </div>
+                </mat-expansion-panel>
+            </mat-accordion>
+            <ng-template #noHistory>
+                <p class="detail-value empty">No payroll history yet.</p>
+            </ng-template>
+        </mat-card-content>
+    </mat-card>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

@@ -1,0 +1,166 @@
+<!-- <div class="header-container">
+    <c-breadcrumb>
+        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+            ANALYTICS</c-breadcrumb-item>
+        <c-breadcrumb-item [active]="true" class="breadcrumb-label">REFERED SERVICES</c-breadcrumb-item>
+    </c-breadcrumb>
+
+    <div class="topbar-actions">
+    </div>
+</div> -->
+
+<div class="section-panel">
+    <div class="section-header-row">
+        <div class="section-title-bar">
+            <div>
+                <c-breadcrumb>
+                    <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">Service
+                        Analytics</c-breadcrumb-item>
+                    <c-breadcrumb-item [active]="true" class="breadcrumb-label" style="font-size: 14px;">Refered
+                        Services</c-breadcrumb-item>
+                </c-breadcrumb>
+            </div>
+            <div>
+                <!-- <button mat-stroked-button class="export-btn action-chip" [disabled]="isExporting || !dashboard"
+                    (click)="exportServiceDashboardToExcel()">
+                    <mat-icon>download</mat-icon>
+                    {{ isExporting ? 'Exporting…' : 'Export' }}
+                </button> -->
+            </div>
+
+        </div>
+
+        <form [formGroup]="filterForm" class="dashboard-filters">
+            <div class="filters-main-row">
+
+            </div>
+            <div class="more-filters-panel">
+                <div class="more-filters-content">
+                    <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                        <mat-label>End date from</mat-label>
+                        <input formControlName="startDate" matInput [matDatepicker]="startDate"
+                            (dateChange)="onFilterChange()" />
+                        <mat-datepicker-toggle matSuffix [for]="startDate"></mat-datepicker-toggle>
+                        <mat-datepicker #startDate></mat-datepicker>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="filter-field filter-field-date">
+                        <mat-label>End date To</mat-label>
+                        <input formControlName="endDate" matInput [matDatepicker]="endDate"
+                            (dateChange)="onFilterChange()" />
+                        <mat-datepicker-toggle matSuffix [for]="endDate"></mat-datepicker-toggle>
+                        <mat-datepicker #endDate></mat-datepicker>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="filter-field company-filter">
+                        <mat-label>Companies</mat-label>
+                        <mat-chip-grid #companyChipGrid>
+                            @for (company of selectedCompanies; track company) {
+                            <mat-chip-row [removable]="true" (removed)="removeCompany(company)">
+                                {{ company.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #companyInput placeholder="Search companies…" [matAutocomplete]="companyAuto"
+                                [formControl]="companyInputControl" [matChipInputFor]="companyChipGrid"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" />
+                        </mat-chip-grid>
+                        <mat-autocomplete #companyAuto="matAutocomplete" (optionSelected)="selectCompany($event)"
+                            hideSingleSelectionIndicator>
+                            <mat-option *ngFor="let company of filteredCompanies | async" [value]="company">
+                                <span>{{ company.name }}</span>
+                                <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                    class="option-check">check</mat-icon>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+
+
+                    <div class="status-toggle-group">
+                        <button type="button" *ngFor="let status of statusOptions" class="status-toggle-btn"
+                            [class.status-toggle-active]="isStatusSelected(status.value)"
+                            (click)="onStatusToggle(status.value)">
+                            {{ status.label }}
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="services-table skeleton-table" *ngIf="isLoading">
+        <thead>
+            <tr>
+                <th class="mat-header-cell" style="min-width:60px;">SR NO</th>
+                <th class="mat-header-cell" style="min-width:130px;">SERVICE</th>
+                <th class="mat-header-cell" style="min-width:130px;">PROJECT PERIOD</th>
+                <th class="mat-header-cell" style="min-width:130px;">COMPANY</th>
+                <th class="mat-header-cell" style="min-width:130px;">REFERRED TO</th>
+                <th class="mat-header-cell" style="min-width:130px;">REVIEWER</th>
+                <th class="mat-header-cell" style="min-width:130px;">EMPLOYEE</th>
+                <th class="mat-header-cell" style="min-width:130px;">END DATE</th>
+                <th class="mat-header-cell" style="min-width:130px;">STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of skeletonRows">
+                <td class="mat-cell" *ngFor="let col of skeletonColumns"><span class="skeleton-bar"></span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="services-table" *ngIf="!isLoading && referrals.length">
+        <thead>
+            <tr>
+                <th class="mat-header-cell" style="min-width:60px;">SR NO</th>
+                <th class="mat-header-cell" style="min-width:130px;">SERVICE</th>
+                <th class="mat-header-cell" style="min-width:130px;">PROJECT PERIOD</th>
+                <th class="mat-header-cell" style="min-width:130px;">COMPANY</th>
+                <th class="mat-header-cell" style="min-width:130px;">REFERRED TO</th>
+                <th class="mat-header-cell" style="min-width:130px;">REVIEWER</th>
+                <th class="mat-header-cell" style="min-width:130px;">EMPLOYEE</th>
+                <th class="mat-header-cell" style="min-width:130px;">END DATE</th>
+                <th class="mat-header-cell" style="min-width:130px;">STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let row of referrals" class="mat-row" (click)="onOpenModal($event, row)">
+                <td class="mat-cell" style="font-size: 12px;">{{ row.serviceNumber }}</td>
+                <td class="mat-cell" style="font-size: 12px;">{{ row.service?.service?.name }}</td>
+                <td class="mat-cell" style="font-size: 12px;">
+                    {{ row.service?.fromDate ? (row.service?.fromDate | date: 'MMM dd yyyy') : '--' }} - {{
+                    row.service?.toDate ? (row.service?.toDate | date: 'MMM dd yyyy') : '--' }}
+                </td>
+                <td class="mat-cell" style="font-size: 12px;">{{ row.service?.company?.name }}</td>
+                <td class="mat-cell" style="font-size: 12px;">{{ row.employeeName || 'Unassigned' }}</td>
+                <td class="mat-cell" style="font-size: 12px;">
+                    {{ row.service?.reviewer ? (row.service?.reviewer?.firstName + ' ' +
+                    row.service?.reviewer?.lastName) : 'Unassigned' }}
+                </td>
+                <td class="mat-cell" style="font-size: 12px;">
+                    {{ row.service?.employee ? (row.service?.employee?.firstName + ' ' +
+                    row.service?.employee?.lastName) : 'Unassigned' }}
+                </td>
+                <td class="mat-cell" style="font-size: 12px;">
+                    {{ row.service?.endDate ? (row.service?.endDate | date: 'MMM dd yyyy') : '--' }}
+                </td>
+                <td class="mat-cell">
+                    <!-- <span class="remark-type-badge" [ngStyle]="getStatusBadgeStyle(row.service?.status?.type)"
+                        style="font-size: 12px;">
+                        {{ row.service?.status?.name || 'To do' }}
+                    </span> -->
+                    <span class="status-badge"
+                        [ngClass]="'status-' + (row.service?.status?.type || 'TODO').toLowerCase()">
+                        {{ row.service?.status?.name || 'To do' }}
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="empty-view" *ngIf="!isLoading && !referrals.length">
+        <mat-icon class="empty-icon">assignment</mat-icon>
+        <div class="empty-title">No referrals found</div>
+    </div>
+</div>

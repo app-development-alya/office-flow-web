@@ -1,0 +1,101 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<div class="modal-container">
+    <h2 mat-dialog-title>VAT Checklist</h2>
+
+    <mat-dialog-content>
+        <ngb-alert *ngIf="alertMessage" [type]="alertType" (closed)="alertMessage = null">
+            {{ alertMessage }}
+        </ngb-alert>
+
+        <form [formGroup]="vatChecklistForm">
+
+            <!-- Question 1 -->
+            <div class="mb-4">
+                <label class="form-label">1. Have you registered for VAT?</label>
+                <mat-radio-group formControlName="hasRegisteredForVAT" (change)="onHasRegisteredChange($event.value)"
+                    color="primary">
+
+                    <mat-radio-button [value]="1" class="me-3">Yes</mat-radio-button>
+                    <mat-radio-button [value]="0">No</mat-radio-button>
+                </mat-radio-group>
+
+                <mat-error *ngIf="vatChecklistForm.get('hasRegisteredForVAT')?.hasError('required') && 
+                         vatChecklistForm.get('hasRegisteredForVAT')?.touched">
+                    Please select an option
+                </mat-error>
+            </div>
+
+            <!-- Question 2 -->
+            @if (vatChecklistForm.get('hasRegisteredForVAT')?.value === 1) {
+            <mat-form-field appearance="fill" class="full-width mb-4">
+                <mat-label>2. What is the revenue for the last 12 months? (AED)</mat-label>
+                <input matInput type="number" formControlName="revenueLast12Months" />
+
+                <mat-error *ngIf="vatChecklistForm.get('revenueLast12Months')?.invalid &&
+                            vatChecklistForm.get('revenueLast12Months')?.touched">
+                    Revenue is required and must be ≥ 0
+                </mat-error>
+            </mat-form-field>
+            }
+
+            <!-- Notes -->
+            <!-- <mat-form-field appearance="fill" class="full-width mb-4">
+                <mat-label>Additional Notes (Optional)</mat-label>
+                <textarea matInput formControlName="notes" rows="3"></textarea>
+            </mat-form-field> -->
+
+            <!-- Email + CC -->
+            @if (
+            vatChecklistForm.get('hasRegisteredForVAT')?.value === 1 &&
+            vatChecklistForm.get('revenueLast12Months')?.value < 187500 ) { <!-- Email -->
+                <mat-form-field appearance="fill" class="full-width mb-4">
+                    <mat-label>Email</mat-label>
+                    <input matInput formControlName="email" appEmailAutocomplete />
+
+                    <mat-error *ngIf="vatChecklistForm.get('email')?.invalid &&
+                            vatChecklistForm.get('email')?.touched">
+
+                        <ng-container *ngIf="vatChecklistForm.get('email')?.errors?.['required']">
+                            Email is required.
+                        </ng-container>
+
+                        <ng-container *ngIf="vatChecklistForm.get('email')?.errors?.['invalidEmails']">
+                            Please enter valid email addresses separated by commas.
+                        </ng-container>
+
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- CC -->
+                <mat-form-field appearance="fill" class="full-width mb-4">
+                    <mat-label>CC</mat-label>
+                    <input matInput formControlName="cc" appEmailAutocomplete />
+
+                    <mat-error *ngIf="vatChecklistForm.get('cc')?.invalid &&
+                            vatChecklistForm.get('cc')?.touched">
+                        Please enter valid email addresses separated by commas.
+                    </mat-error>
+                </mat-form-field>
+                }
+
+        </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="center">
+        <button mat-button (click)="onCancel()">Cancel</button>
+
+        <button mat-raised-button color="primary" (click)="submitChecklist()"
+            [disabled]="vatChecklistForm.invalid || isLoading">
+
+            @if (isLoading) {
+            {{ shouldNotifyClient() ? 'Notifying Client' : 'Saving...' }}
+            } @else {
+            {{ shouldNotifyClient() ? 'Notify Client' : 'Save' }}
+            }
+
+        </button>
+    </mat-dialog-actions>
+</div>

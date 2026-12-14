@@ -1,0 +1,262 @@
+// ── Tokens ───────────────────────────────────────────────────────
+$navy:  #001c4c;
+$muted: #6b7280;
+
+@mixin icon-size($size) {
+  font-size: $size;
+  width: $size;
+  height: $size;
+}
+
+// ── Page shell ───────────────────────────────────────────────────
+.page-wrap {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 0 20px;
+  overflow-x: hidden;
+}
+
+.progress-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  margin: 0;
+}
+
+.full-width {
+  width: 100%;
+}
+
+// ── Top bar ──────────────────────────────────────────────────────
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-chip {
+  --mdc-filled-button-container-shape: 24px;
+  --mdc-outlined-button-container-shape: 24px;
+  border-radius: 24px;
+  height: 36px;
+  padding: 0 18px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+
+  mat-icon {
+    @include icon-size(18px);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+}
+
+// ── Filter panel ─────────────────────────────────────────────────
+.filter-panel {
+  margin-bottom: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+
+  // collapsed panel has zero height; remove border/shadow so no line shows
+  &:not(.mat-expanded) {
+    border: 0;
+    box-shadow: none !important;
+    margin-bottom: 0;
+  }
+}
+
+.filter-panel-body {
+  padding: 20px 0 4px;
+}
+
+.panel-title {
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #424242;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.chip-text {
+  font-size: 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+
+.toggle-label {
+  font-size: 13px;
+}
+
+.filter-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+// ── Summary bar ──────────────────────────────────────────────────
+.summary-bar {
+  display: flex;
+  align-items: center;
+  margin: 4px 8px 8px;
+}
+
+.summary-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: $navy;
+}
+
+// ── Notification cards ───────────────────────────────────────────
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notification-card {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-left: 4px solid transparent;
+  border-radius: 12px;
+  cursor: default;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  // clickable only if it can expand or be marked as read
+  &.expandable,
+  &.unread {
+    cursor: pointer;
+
+    &:hover {
+      border-color: #c9d1e3;
+      box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+      transform: translateY(-1px);
+    }
+  }
+
+  &.unread {
+    border-left-color: $navy;
+  }
+
+  &.expanded {
+    background: #f8fafc;
+    border-color: #c9d1e3;
+  }
+}
+
+.nc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nc-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9aa1b2;
+}
+
+.unread-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $navy;
+}
+
+.nc-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: $muted;
+}
+
+.notification-content {
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.notification-list-item {
+  display: block;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: inherit;
+  transition: max-width 0.3s ease;
+
+  &.expanded {
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+// ── Empty state ──────────────────────────────────────────────────
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  color: #9e9e9e;
+  text-align: center;
+}
+
+.empty-icon {
+  @include icon-size(52px);
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #616161;
+}
+
+.empty-description {
+  font-size: 14px;
+  color: #9e9e9e;
+}
+
+// ── Paginator ────────────────────────────────────────────────────
+.responsive-paginator {
+  background-color: transparent;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .topbar-actions {
+    width: 100%;
+  }
+}

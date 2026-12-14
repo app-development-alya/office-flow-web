@@ -1,0 +1,84 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" style="font-size: 14px;">PENDING PROPOSALS</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <span class="summary-label">{{ dataSource.length }} pending proposals</span>
+    </div>
+
+    <!-- ── Proposal cards ── -->
+    <ng-container *ngIf="dataSource.length > 0; else emptyView">
+        <div class="proposal-list">
+            <div class="proposal-card" *ngFor="let element of dataSource" (click)="onRowClicked(element)">
+
+                <div class="avatar">
+                    <mat-icon>business</mat-icon>
+                </div>
+
+                <!-- Name -->
+                <div class="cc-main">
+                    <a [href]="'#/companies/' + element.id" target="_blank" class="company-link cc-name"
+                        (click)="$event.stopPropagation()">
+                        {{ element.name }}
+                    </a>
+                </div>
+
+                <!-- Last proposal details -->
+                <div class="cc-meta">
+                    <div class="cc-col">
+                        <div class="cc-col-label">Last period</div>
+                        <div class="cc-value">
+                            <span class="period-chip" *ngIf="element.lastPeriod; else noValue">{{ element.lastPeriod
+                                }}</span>
+                        </div>
+                    </div>
+
+                    <div class="cc-col">
+                        <div class="cc-col-label">Last proposal date</div>
+                        <div class="cc-value">
+                            {{ element.lastProposalDate ? (element.lastProposalDate | date: 'dd/MM/yyyy') : '--' }}
+                        </div>
+                    </div>
+
+                    <div class="cc-col">
+                        <div class="cc-col-label">Last proposal number</div>
+                        <div class="cc-value cc-number">{{ element.lastProposalNumber || '--' }}</div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="cc-actions">
+                    <button mat-icon-button color="primary" class="edit-btn" (click)="onAddProposal($event, element)"
+                        aria-label="Generate new proposal" title="Generate new proposal">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+
+    <ng-template #noValue><span class="muted">--</span></ng-template>
+
+    <!-- ── Empty state ── -->
+    <ng-template #emptyView>
+        <div *ngIf="!isLoading" class="empty-view">
+            <mat-icon class="empty-icon">task_alt</mat-icon>
+            <h2 class="empty-title">No Pending Proposals</h2>
+            <p class="empty-description">There are currently no pending proposals to display.</p>
+        </div>
+    </ng-template>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

@@ -1,0 +1,43 @@
+.centered-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh; /* or whatever height you prefer */
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    overflow: visible; /* changed from hidden */
+  }
+  
+  .comment-item {
+    margin-bottom: 10px;
+}
+
+.comment-content {
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.comment-header {
+    width: 100%; /* Ensures the header takes the full width */
+}
+
+.comment-user-name {
+    margin: 0;
+    font-size: 13px;
+}
+
+.comment-text {
+    margin-top: 5px; /* Adds spacing between header and comment text */
+    font-size: 14px;
+    text-align: left;
+}
+
+.comment-date {
+    font-size: 12px;
+    color: gray;
+    text-align: right; /* Aligns date text to the right */
+}

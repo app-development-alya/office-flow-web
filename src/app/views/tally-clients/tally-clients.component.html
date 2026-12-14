@@ -1,0 +1,99 @@
+<div *ngIf="loading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Notice ── -->
+    <div class="notice" *ngIf="!loading && summary.ledgerCount === 0">
+        <mat-icon>info</mat-icon>
+        <span>No ledgers have been synced yet, so every client shows as not in Tally. Sync ledgers first.</span>
+    </div>
+
+    <!-- ── Summary / filter cards ── -->
+    <div class="summary">
+        <button type="button" class="stat" [class.active]="status === ''" (click)="setStatus('')">
+            <span class="l">All clients</span>
+            <span class="n">{{ summary.total }}</span>
+        </button>
+        <button type="button" class="stat ok" [class.active]="status === 'MATCHED'" (click)="setStatus('MATCHED')">
+            <span class="l">In Tally</span>
+            <span class="n">{{ summary.matched }}</span>
+        </button>
+        <button type="button" class="stat bad" [class.active]="status === 'NOT_IN_TALLY'"
+            (click)="setStatus('NOT_IN_TALLY')">
+            <span class="l">Not in Tally</span>
+            <span class="n">{{ summary.notInTally }}</span>
+        </button>
+    </div>
+
+    <!-- ── Search + actions ── -->
+    <div class="toolbar">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input [(ngModel)]="search" (ngModelChange)="applyFilter()" placeholder="Search clients" />
+            <button *ngIf="search" mat-button type="button" aria-label="Clear" class="clear-btn"
+                (click)="search = ''; applyFilter()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <span class="spacer"></span>
+        <button mat-stroked-button class="refresh-btn" (click)="load()" [disabled]="loading">
+            <mat-icon>refresh</mat-icon> Refresh
+        </button>
+    </div>
+
+    <!-- ── Table ── -->
+    <div class="table-wrap">
+        <table mat-table [dataSource]="dataSource">
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Client</th>
+                <td mat-cell *matCellDef="let r">
+                    <div class="client-cell">
+                        <div class="avatar"><mat-icon>business</mat-icon></div>
+                        <span class="client-name">{{ r.name }}</span>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let r">
+                    <span class="badge" [class.ok]="r.status === 'MATCHED'" [class.bad]="r.status === 'NOT_IN_TALLY'">
+                        {{ r.status === 'MATCHED' ? 'In Tally' : 'Not in Tally' }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ledgerName">
+                <th mat-header-cell *matHeaderCellDef>Tally ledger</th>
+                <td mat-cell *matCellDef="let r">
+                    <span [class.dash]="!r.ledgerName">{{ r.ledgerName || '—' }}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ledgerGroup">
+                <th mat-header-cell *matHeaderCellDef>Tally group</th>
+                <td mat-cell *matCellDef="let r">
+                    <span [class.dash]="!r.ledgerGroup">{{ r.ledgerGroup || '—' }}</span>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+                <td class="empty-cell" [attr.colspan]="columns.length">
+                    <div class="empty-view" *ngIf="!loading">
+                        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+                        <h2 class="empty-title">No clients to show</h2>
+                        <p class="empty-description">Try a different search or filter.</p>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <mat-paginator class="responsive-paginator" [pageSizeOptions]="[25, 50, 100]" [pageSize]="25"
+        showFirstLastButtons></mat-paginator>
+</div>

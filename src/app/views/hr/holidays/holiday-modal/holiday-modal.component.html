@@ -1,0 +1,74 @@
+<div class="centered-container">
+    @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"
+        style="margin-left: -25px; margin-right: 0px; margin-top: -16px;"></mat-progress-bar>
+    }
+    <h2 mat-dialog-title>Add Holiday</h2>
+    <div>
+        <ng-container>
+            <form [formGroup]="holidayForm">
+                <div style="padding-top: 0px; margin-top: 12px;">
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Name</mat-label>
+                        <input matInput formControlName="name">
+                    </mat-form-field>
+
+                    <div style="width: 100%; display: flex; gap: 8px;">
+
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label>From Date</mat-label>
+                            <input matInput [matDatepicker]="fromDatePicker" formControlName="fromDate" required
+                                (dateChange)="calculateLeaveDuration()">
+                            <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #fromDatePicker></mat-datepicker>
+                            <mat-error *ngIf="holidayForm.get('fromDate')?.hasError('dateInvalid')"
+                                style="font-size: 13px;">
+                                From Date must be before To Date
+                            </mat-error>
+                        </mat-form-field>
+
+                    </div>
+
+                    <div style=" width: 100%; display: flex; gap: 8px; margin-top: 8px;">
+
+                        <mat-form-field appearance="fill" style="flex: 1;">
+                            <mat-label>To Date</mat-label>
+                            <input matInput [matDatepicker]="toDatePicker" formControlName="toDate" required
+                                (dateChange)="calculateLeaveDuration()">
+                            <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+                            <mat-datepicker #toDatePicker></mat-datepicker>
+                            <mat-error *ngIf="holidayForm.get('toDate')?.hasError('dateInvalid')"
+                                style="font-size: 13px;">
+                                To Date must be after From Date
+                            </mat-error>
+                        </mat-form-field>
+
+                    </div>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Total Days</mat-label>
+                        <input matInput formControlName="days" readonly>
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Description</mat-label>
+                        <textarea matInput formControlName="description" rows="3"></textarea>
+
+                    </mat-form-field>
+                </div>
+            </form>
+        </ng-container>
+        <div class="button-container"
+            style="display: flex; align-items: left; font-size: 13px; margin-top: 8px; margin-bottom: 20px;">
+            <button mat-button color="primary" type="button" style="font-size: x-small;"
+                [disabled]="!isFromAndToDateValid || holidayForm.invalid" (click)="onSubmit()">
+                SUBMIT
+            </button>
+            <button mat-button color="primary" type="button" style="font-size: x-small;" (click)="onCancel()">
+                CANCEL
+            </button>
+        </div>
+    </div>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

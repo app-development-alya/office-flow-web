@@ -1,0 +1,47 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container">
+    <h2 mat-dialog-title>
+        <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 1.2em; font-weight: 500;">Account Managers</span>
+            @if (data?.companyName) {
+            <span style="font-size: 0.9em; opacity: 0.8; margin-top: 4px;">
+                for {{ data.companyName }}
+            </span>
+            }
+        </div>
+    </h2>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="companyForm">
+            <mat-form-field class="example-chip-list" appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Account Managers</mat-label>
+                <mat-chip-grid #chipList aria-label="Employee selection" style="font-size: 13px;">
+                    @for (employee of selectedEmployees; track employee) {
+                    <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)" style="font-size: 13px;">
+                        {{ employee.firstName }} {{ employee.lastName }}
+                        <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip-row>
+                    }
+                    <input #accountManagerInput placeholder="Search employee..." [matAutocomplete]="auto"
+                        [formControl]="accountManagerInputControl" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                        style="font-size: 13px;" />
+                </mat-chip-grid>
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectCompany($event)">
+                    <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee">
+                        <div style="display: flex; gap: 20px; width: 100%;">
+                            <span style="flex: 1;">{{ employee.firstName }} {{ employee.lastName }}</span>
+                            <mat-icon *ngIf="selectedEmployees.includes(employee)" color="primary"
+                                style="margin-left: auto;">check</mat-icon>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="companyForm.invalid" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

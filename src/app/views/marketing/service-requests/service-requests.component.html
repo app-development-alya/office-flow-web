@@ -1,0 +1,169 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+    <!-- ── Top bar ── -->
+    <div class="header-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">SERVICE REQUEST</c-breadcrumb-item>
+        </c-breadcrumb>
+        <div class="topbar-actions">
+            <button mat-stroked-button (click)="clearFilterAndGetFetchServices()" [disabled]="isFilterChanged()"
+                class="action-chip">
+                <mat-icon>clear_all</mat-icon> Clear
+            </button>
+            <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+                <mat-icon>{{ isFilterPanelOpen ? 'close' : 'filter_list' }}</mat-icon>
+                {{ isFilterPanelOpen ? 'Cancel' : 'Filters' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Filter panel ── -->
+    <div class="filter-panel" *ngIf="isFilterPanelOpen">
+        <form [formGroup]="filterForm">
+            <div class="filter-grid">
+
+                <!-- Project date range -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Project from</mat-label>
+                    <input formControlName="fromDate" matInput [matDatepicker]="fromDateInput"
+                        (dateChange)="compareFromAndToDates()" placeholder="dd/mm/yyyy" />
+                    <mat-datepicker-toggle matSuffix [for]="fromDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #fromDateInput></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('fromDate')?.hasError('dateInvalid')">
+                        Must be before end date
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Project to</mat-label>
+                    <input formControlName="toDate" matInput [matDatepicker]="toDateInput"
+                        (dateChange)="compareFromAndToDates()" placeholder="dd/mm/yyyy" />
+                    <mat-datepicker-toggle matSuffix [for]="toDateInput"></mat-datepicker-toggle>
+                    <mat-datepicker #toDateInput></mat-datepicker>
+                    <mat-error *ngIf="filterForm.get('toDate')?.hasError('dateInvalid')">
+                        Must be after start date
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Status -->
+                <mat-form-field appearance="outline" class="full-field">
+                    <mat-label>Status</mat-label>
+                    <mat-chip-grid #stausChipList aria-label="Status selection">
+                        @for (status of selectedStatuses; track status) {
+                        <mat-chip-row [removable]="true" (removed)="removeStatus(status)">
+                            {{ status.name }}<mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip-row>
+                        }
+                        <input #statusInput placeholder="Add status…" [matAutocomplete]="statusAuto"
+                            [formControl]="statusInputControl" [matChipInputFor]="stausChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+                    </mat-chip-grid>
+                    <mat-autocomplete #statusAuto="matAutocomplete" (optionSelected)="selectStatus($event)"
+                        hideSingleSelectionIndicator>
+                        <mat-option *ngFor="let status of filteredStatuses | async" [value]="status">
+                            <span>{{ status.name }}</span>
+                            <mat-icon *ngIf="selectedStatuses.includes(status)" color="primary"
+                                class="option-check">check</mat-icon>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+
+            </div>
+
+            <div class="filter-footer">
+                <button type="button" mat-button (click)="togglePanel()">Cancel</button>
+                <button type="button" mat-flat-button color="primary" (click)="applyFilter()"
+                    [disabled]="filterForm.invalid" class="action-chip">
+                    <mat-icon>check</mat-icon> Apply
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ services.length }} services</span>
+        </div>
+    </div>
+
+    <!-- ── Service request cards ── -->
+    <div class="service-list" *ngIf="services.length !== 0">
+        <div class="service-card" *ngFor="let service of services"
+            [ngClass]="$any(service).status == 0 ? 'status-pending' : $any(service).status == 1 ? 'status-created' : 'status-cancelled'"
+            (click)="onServiceRequestModal($event, service)">
+
+            <!-- Service + client -->
+            <div class="sc-main">
+                <div class="sc-name" [title]="service.serviceName">{{ service.serviceName }}</div>
+                @if(service.companyId) {
+                <a [href]="'#/companies/' + service.companyId" target="_blank" class="company-link"
+                    [title]="service.companyName" (click)="$event.stopPropagation()">
+                    <mat-icon>business</mat-icon>
+                    <span>{{ service.companyName }}</span>
+                </a>
+                } @else {
+                <span class="company-link plain">
+                    <mat-icon>business</mat-icon>
+                    <span>{{ service.companyName }}</span>
+                </span>
+                }
+            </div>
+
+            <!-- Project dates -->
+            <div class="sc-dates">
+                <div class="sc-group-title">Project</div>
+                <div class="sc-line">
+                    <span class="sc-label">From</span>
+                    {{ service.fromDate ? (service.fromDate | date:'dd MMM yyyy') : '—' }}
+                </div>
+                <div class="sc-line">
+                    <span class="sc-label">To</span>
+                    {{ service.toDate ? (service.toDate | date:'dd MMM yyyy') : '—' }}
+                </div>
+            </div>
+
+            <!-- Created -->
+            <div class="sc-dates">
+                <div class="sc-group-title">Created</div>
+                <div class="sc-line">
+                    <span class="sc-label">On</span>
+                    {{ service.createdAt ? (service.createdAt | date:'dd MMM yyyy') : '—' }}
+                </div>
+                <div class="sc-line">
+                    <span class="sc-label">By</span>
+                    <span class="sc-ellipsis">{{ service.userFirstName }} {{ service.userLastName }}</span>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="sc-status">
+                <span class="status-badge"
+                    [ngClass]="$any(service).status == 0 ? 'status-pending' : $any(service).status == 1 ? 'status-created' : 'status-cancelled'">
+                    {{ $any(service).status == 0 ? 'Pending' : $any(service).status == 1 ? 'Created' : 'Cancelled' }}
+                </span>
+            </div>
+
+            <!-- Remarks -->
+            <div class="sc-remarks">
+                <div class="sc-group-title">Remarks</div>
+                <div class="sc-remarks-text" [title]="service.remarks">{{ service.remarks || '—' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="services.length === 0 && !isLoading">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No services found</h2>
+        <p class="empty-description">There are currently no services to display.</p>
+    </div>
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

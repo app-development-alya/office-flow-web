@@ -1,0 +1,55 @@
+
+// styles.scss
+$sidebar-width: 280px;
+$sidebar-bg: #2c3e50;
+$sidebar-color: #ecf0f1;
+
+:host {
+  .ng-scrollbar {
+    --scrollbar-padding: 1px;
+    --scrollbar-size: 17px;
+    --scrollbar-thumb-color: var(--cui-gray-500, #999);
+    --scrollbar-thumb-hover-color: var(--cui-gray-400, #999);
+    --scrollbar-hover-size: calc(var(--scrollbar-size) * 1.5);
+  }
+}
+
+
+body {
+  overflow-x: hidden; /* Prevent the whole page from scrolling horizontally */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* In your component's CSS (with ViewEncapsulation.None) */
+.custom-sidebar {
+  --cui-sidebar-bg: #f8f9fa !important;
+}
+
+
+.top-banner {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-badge {
+  font-size: 12px !important;
+  padding: 0.25em 0.4em !important;
+  line-height: 1 !important;
+}
+
+.badge-sm {
+  background: #fee2e2 !important;
+  color: #dc2626 !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  padding: 2px 6px !important;
+  border: none !important;
+}
+
+.custom-sidebar {
+  --cui-sidebar-bg: #ffffff !important;
+  --cui-sidebar-border-width: 0 !important;
+  box-shadow: 1px 0 0 rgba(0,0,0,0.06) !important;
+}
+
+

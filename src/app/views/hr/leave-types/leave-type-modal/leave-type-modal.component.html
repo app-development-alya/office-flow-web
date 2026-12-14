@@ -1,0 +1,39 @@
+<div class="centered-container">
+    <h5 mat-dialog-title>EDIT LEAVE TYPE</h5>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="leaveTypeForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Name</mat-label>
+                <input matInput formControlName="name" style="font-size: 13px;">
+                <mat-error *ngIf="leaveTypeForm.get('name')?.invalid && leaveTypeForm.get('name')?.touched"
+                    style="font-size: 13px;">
+                    Name is required
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Description</mat-label>
+                <input matInput formControlName="description" style="font-size: 13px;">
+                <mat-error
+                    *ngIf="leaveTypeForm.get('description')?.invalid && leaveTypeForm.get('description')?.touched"
+                    style="font-size: 13px;">
+                    Description is required
+                </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Days</mat-label>
+                <input matInput type="number" formControlName="days" style="font-size: 13px;">
+                <mat-error *ngIf="leaveTypeForm.get('days')?.invalid && leaveTypeForm.get('days')?.touched"
+                    style="font-size: 13px;">
+                    Number of days is required
+                </mat-error>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="leaveTypeForm.invalid"
+            style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

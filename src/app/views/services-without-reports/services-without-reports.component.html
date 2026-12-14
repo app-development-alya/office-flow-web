@@ -1,0 +1,123 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div #targetElement class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="header-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">
+                @if (isAuditReport) {PENDING AUDIT REPORTS} @else {PENDING REPORTS}
+            </c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Applied filter chips (read-only) ── -->
+    <div class="applied-chips" *ngIf="appliedFilters && appliedFilters.length > 0">
+        <span class="applied-chip" *ngFor="let filter of appliedFilters">
+            <span class="applied-chip-key">{{ filter.key }}:</span>
+            <span class="applied-chip-val">{{ filter.value.join(', ') }}</span>
+        </span>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ serviceLabel }}</span>
+
+            <button mat-icon-button class="summary-export" *ngIf="services.length !== 0"
+                (click)="getServicesAndExport()" title="Export list" aria-label="Export services list">
+                <mat-icon color="primary">download</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Service cards ── -->
+    <ng-container *ngIf="services.length !== 0">
+        <div class="service-list">
+            @for (service of services; track $index) {
+            <div class="service-card" (click)="onOpenModal(service)">
+
+                <!-- Service + client -->
+                <div class="sc-main">
+                    <span class="sc-num">{{ service?.serviceNumber }}</span>
+                    <div class="sc-name" [title]="service.service?.name">{{ service.service?.name }}</div>
+                    <div class="sc-client" [title]="service.company?.name">
+                        <mat-icon>business</mat-icon>
+                        <span>{{ service.company?.name }}</span>
+                    </div>
+                </div>
+
+                <!-- Project dates -->
+                <div class="sc-dates">
+                    <div class="sc-line">
+                        <span class="sc-label">From</span>
+                        {{ service.fromDate ? (service.fromDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                    <div class="sc-line">
+                        <span class="sc-label">To</span>
+                        {{ service.toDate ? (service.toDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                    <div class="sc-group-title">Project</div>
+                </div>
+
+                <!-- Work dates -->
+                <div class="sc-dates">
+                    <div class="sc-line">
+                        <span class="sc-label">Start</span>
+                        {{ service.startDate ? (service.startDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                    <div class="sc-line">
+                        <span class="sc-label">End</span>
+                        {{ service?.endDate ? (service?.endDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                    <div class="sc-group-title">Work</div>
+                </div>
+
+                <!-- Employee -->
+                <div class="sc-employee">
+                    <ng-container *ngIf="service.employee?.firstName; else noEmployee">
+                        <div class="avatar-initials">{{ service.employee?.firstName?.charAt(0) }}</div>
+                        <span class="sc-emp-name" [title]="service.employee?.firstName">{{ service.employee?.firstName
+                            }}</span>
+                    </ng-container>
+                    <ng-template #noEmployee><span class="sc-muted">Unassigned</span></ng-template>
+                </div>
+
+                <!-- Updated -->
+                <div class="sc-updated">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ getTimeAgo(service.updatedAt) }}</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="sc-actions">
+                    <button mat-stroked-button color="primary" class="action-chip"
+                        (click)="$event.stopPropagation(); onOpenReports($event, service)">
+                        Reports
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+
+        @if( pagination && pagination.totalRecords || 10 > 10) {
+        <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+            [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+            (page)="onPageChange($event)" class="responsive-paginator">
+        </mat-paginator>
+        }
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="services.length === 0 && !isLoading">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No services available</h2>
+        <p class="empty-description">There are currently no services to display.</p>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

@@ -1,0 +1,21 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -25px;">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div class="bg-light dark:bg-transparent min-vh-100 d-flex flex-row align-items-center">
+  <c-container>
+    <c-row class="justify-content-center">
+      <c-col md="6">
+        <span class="clearfix">
+          <h1 class="float-start display-3 me-4"></h1>
+          <h4 class="pt-3">Currently you do no have any permissions.</h4>
+          <p class="text-body-secondary float-start">
+            Please contact the admin to assign a role.
+          </p>
+        </span>
+      </c-col>
+    </c-row>
+  </c-container>
+</div>
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+  {{ alertMessage }}
+</ngb-alert>

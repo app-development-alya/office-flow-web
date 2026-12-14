@@ -1,0 +1,160 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin-top: -5px; margin-left: -25px;">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="container">
+  <div>
+    <div class="header-container">
+      <div style="margin-left: 0px; margin-top: 20px;">
+        <c-breadcrumb style="align-items: center;">
+          <c-breadcrumb-item [active]="true" style="font-size: 14px;">CLIENT SYNC</c-breadcrumb-item>
+        </c-breadcrumb>
+      </div>
+      <button mat-raised-button color="primary" (click)="startSync($event)" [disabled]="isLoading">
+        Sync Clients
+      </button>
+    </div>
+
+    <mat-form-field appearance="fill" style="width: 100%; height: 70px; flex: 1;" *ngIf="!isSyncing">
+      <mat-label style="font-size: 13px;">Search Clients</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search"
+        style="font-size: 13px;">
+
+      <button *ngIf="searchTerm" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()"
+        style="width: 24px; height: 24px; padding-right: 24px; border: none; background: transparent; box-shadow: none; outline: none; margin-right: 24px;">
+        <mat-icon style="font-size: 16px;">close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <div *ngIf="isSyncing; else tableView">
+      <div style="display: flex; gap: 3px; align-items: center; border-top: 2px dashed #888 ; border-bottom: 2px dashed #888;">
+        <span style=" display: flex; margin-right: 5px;
+          align-items: center;
+          color: #4caf50;" *ngIf="isSyncing">
+          <span class="live-dot"></span>
+        </span>
+        <h5 style="margin:12px 12px 12px 0;">SYNC LOGS (LIVE)</h5>
+      </div>
+      <div #logContainer style="height: 65vh; overflow-y: auto; padding-top: 8px; border-bottom: 2px dashed #888;">
+        <div *ngFor="let log of logs">{{ log }}</div>
+      </div>
+      <div style="display: flex;justify-content: space-between;">
+        <span style=" color: #4caf50; font-weight: 500;">
+        {{ pagination.totalRecords || '...' }} clients synced
+        </span>
+        <span>*auto-scrolls as new messages appear</span>
+      </div>
+    </div>
+    <ng-template #tableView>
+      <div class="table-container">
+        <ng-container *ngIf="dataSource.length > 0">
+          <table mat-table [dataSource]="dataSource" multiTemplateDataRows
+            style="border-radius: 4px; overflow:hidden !important;">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> NAME </th>
+              <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{element.name}} </td>
+            </ng-container>
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> EMAIL </th>
+              <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{element.email}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="phone">
+              <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> PHONE </th>
+              <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{element.phoneNumber}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">STATUS</th>
+              <td mat-cell *matCellDef="let element" style="font-size: 12px;">
+                <div class="action-icons" *ngIf="isAdmin()">
+                  <button mat-button (click)="connectCompany($event, element)" *ngIf="!element.isConnecting">
+                    <mat-icon [fontIcon]="element.connected ? 'sync' : 'sync_disabled'"
+                      [ngStyle]="{'color': element.connected ? '#4caf50' : '#f44336'}"></mat-icon>
+                  </button>
+                  <span *ngIf="element.isConnecting">Connecting...</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="expandedDetail">
+              <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
+                <div [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
+                  <div style="padding-top: 10px;">
+                    <div class="company-details-grid">
+                      <div class="detail-item" style="font-size: 13px;">
+                        <span class="detail-label">Connected:</span>
+                        <span>{{ element.connected ? 'Yes' : 'No' }}</span>
+                      </div>
+                      <div class="detail-item" style="font-size: 13px;">
+                        <span class="detail-label">Source:</span>
+                        <span>{{ element.source }}</span>
+                      </div>
+                    </div>
+                    <div class="company-details-grid">
+                      <div class="detail-item" style="font-size: 13px;" *ngIf="!element.connected">
+                        <span class="detail-label">Reason:</span>
+                        <span>{{ element.reason }}</span>
+                      </div>
+                    </div>
+
+
+                    <h5 *ngIf="isSyncing">Folder Groups</h5>
+                    <table mat-table [dataSource]="element.services" class="inner-table"
+                      *ngIf="element.services?.length && isSyncing; else noServices"
+                      style="width: 100%; margin-top: 10px;">
+
+                      <ng-container matColumnDef="serviceNumber">
+                        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 12px;">Service Number
+                        </th>
+                        <td mat-cell *matCellDef="let service" style="font-size: 12px;">{{ service.serviceNumber }}</td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 12px;">Status</th>
+                        <td mat-cell *matCellDef="let service" style="font-size: 12px;">
+                          <span [style.color]="service.connected ? '#4caf50' : '#f44336'">
+                            {{ service.connected ? 'Folder group created in docman' : 'Failed' }}
+                          </span>
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="['serviceNumber','status']"></tr>
+                      <tr mat-row *matRowDef="let row; columns: ['serviceNumber','status']"></tr>
+                    </table>
+
+                    <ng-template #noServices>
+                      <p *ngIf="isSyncing">No company services available</p>
+                    </ng-template>
+                    <button mat-raised-button color="primary" [disabled]="element.isConnecting"
+                      (click)="connectCompany($event, element)" *ngIf="canConnect(element)">
+                      {{ element.isConnecting ? 'Connecting...' : 'Connect' }}
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let element; columns: displayedColumns; trackBy: trackById" class="clickable-row"
+              [class.expanded]="expandedElement === element"
+              (click)="expandedElement = expandedElement === element ? null : element">
+            </tr>
+            <tr mat-row *matRowDef="let element; columns: ['expandedDetail']" class="detail-row"></tr>
+          </table>
+
+        </ng-container>
+
+      </div>
+    @if((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize" 
+      [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+      (page)="onPageChange($event)" class="responsive-paginator">
+    </mat-paginator>
+    }
+    </ng-template>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+      {{ alertMessage }}
+    </ngb-alert>
+  </div>
+</div>

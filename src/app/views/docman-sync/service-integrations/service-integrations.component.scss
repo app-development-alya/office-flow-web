@@ -1,0 +1,135 @@
+.container {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0px;
+  padding-right: 0px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.table-container {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -20px;
+}
+
+::ng-deep {
+  div#mat-select-2-panel {
+    height: auto;
+    background: white !important;
+  }
+}
+
+table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mat-header-cell, .mat-cell {
+  padding: 8px 16px;
+}
+
+.mat-header-cell {
+  font-weight: bold;
+}
+
+body {
+  overflow-x: hidden; /* Prevent the whole page from scrolling horizontally */
+}
+
+.add-button {
+  margin-left: auto;
+}
+
+.action-icons {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 50px;
+}
+
+.mat-table{    
+  border-radius: 8px;
+  overflow:hidden !important;
+}
+
+.no-ripple .mat-chip {
+  pointer-events: none; /* This will also disable interactions like click */
+}
+
+/* Alternative approach */
+.no-ripple .mat-chip .mat-ripple-element {
+  display: none;
+}
+
+.mat-mdc-row:hover {
+  background-color: lightgray;
+  cursor: pointer;
+}
+
+.alert-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1050; /* Ensure it appears above other elements */
+  max-width: 80%;
+}
+
+.progress-overlay {
+  position: fixed; /* Ensures the overlay stays at the top of the viewport */
+  width: 100%;
+  z-index: 1000; /* Ensure it's above other elements */
+}
+
+.empty-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  color: #757575;
+  padding: 80px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  color: #bdbdbd;
+}
+
+.empty-title {
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #9e9e9e;
+}
+
+tr.detail-row {
+  height: 0;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  background: #4caf50;
+  border-radius: 50%;
+  padding-right: 3px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.3; }
+}

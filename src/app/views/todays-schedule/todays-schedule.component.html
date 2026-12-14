@@ -1,0 +1,223 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div #targetElement>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item style="font-size: 14px;" [active]="true">EMPLOYEE'S SCHEDULE</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+        <div>
+            <button mat-raised-button class="pill-btn" style="margin-right: 12px; font-size: x-small;"
+                (click)="clearFilter()" [disabled]="isFilterChanged()">
+                CLEAR
+            </button>
+            <button mat-raised-button color="primary" class="pill-btn"
+                style="margin-left: auto; font-size: x-small; min-width: 93px;" (click)="togglePanel()">
+                @if(!isFilterPanelOpen) {
+                <mat-icon>filter_list</mat-icon>
+                }
+                {{ isFilterPanelOpen ? 'CANCEL' : 'FILTER' }}
+            </button>
+        </div>
+
+    </div>
+
+    <div *ngIf="employeesWithoutSchedules.length > 0 && showView" class="schedule-card">
+        <div class="schedule-card-icon">
+            <mat-icon>pending_actions</mat-icon>
+        </div>
+
+        <div class="schedule-card-content">
+            <p class="schedule-card-title">
+                {{ employeesWithoutSchedules.length }}
+                {{ employeesWithoutSchedules.length === 1 ? 'employee has' : 'employees have' }} not added their
+                schedule yet
+            </p>
+            <p class="schedule-card-names" [title]="getEmployeeNames()">{{ getEmployeeNames() }}</p>
+        </div>
+
+        <div class="schedule-card-actions">
+            <button mat-raised-button color="primary" class="pill-btn report-btn" style="font-size: x-small;"
+                (click)="notifyEmptySchedules()">
+                <mat-icon>notifications_active</mat-icon>
+                @if (isSuperAdmin()) { REPORT ADMIN } @else { NOTIFY EMPLOYEE }
+            </button>
+            <button mat-icon-button class="close-btn" (click)="closeView()" aria-label="Dismiss">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <mat-expansion-panel [expanded]="isFilterPanelOpen" style="margin-left: 20px; margin-right: 20px;">
+        <div class="filter-panel">
+            <form [formGroup]="filterForm" class="filter-panel-form">
+
+                <!-- Date (pill) -->
+                <div class="select-box date-box" (click)="dateInput.open()">
+                    <mat-icon>event</mat-icon>
+                    <input class="date-input" formControlName="date" [matDatepicker]="dateInput"
+                        placeholder="dd/mm/yyyy" />
+                    <mat-datepicker #dateInput></mat-datepicker>
+                </div>
+
+                <!-- Regions + Employees grouped (super admin) -->
+                <div class="filter-group" *ngIf="isSuperAdmin()">
+                    <div class="filter-group-title">Filter by employees</div>
+
+                    <!-- Regions -->
+                    <div class="select-box">
+                        <mat-icon>public</mat-icon>
+                        <mat-select formControlName="regionInput" name="regionInput"
+                            (selectionChange)="onRegionChange()" placeholder="Region" panelClass="pill-select-panel"
+                            color="primary">
+                            <mat-option value="all">All Regions</mat-option>
+                            <mat-option *ngFor="let region of regions" [value]="region">
+                                {{ region.name }}
+                            </mat-option>
+                        </mat-select>
+                    </div>
+
+                    <!-- Employees (pill with chips) -->
+                    <div class="select-box chips-box" matAutocompleteOrigin #origin="matAutocompleteOrigin"
+                        (click)="employeeInput.focus()">
+                        <mat-icon>groups</mat-icon>
+                        <mat-chip-grid #employeeChipList aria-label="Employee selection"
+                            [disabled]="isLoadingEmployees">
+                            @for (employee of selectedEmployees; track employee) {
+                            <mat-chip-row [removable]="true" (removed)="removeEmployee(employee)">
+                                {{ employee.firstName }} {{ employee.lastName }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                            </mat-chip-row>
+                            }
+                            <input #employeeInput class="chips-input" placeholder="Select employees..."
+                                [matAutocomplete]="employeeAuto" [matAutocompleteConnectedTo]="origin"
+                                [formControl]="employeeInputControl" [matChipInputFor]="employeeChipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                                [disabled]="isLoadingEmployees" />
+                        </mat-chip-grid>
+                    </div>
+
+                    <mat-autocomplete #employeeAuto="matAutocomplete" (optionSelected)="selectEmployee($event)"
+                        hideSingleSelectionIndicator class="pill-select-panel">
+
+                        <!-- ALL EMPLOYEES OPTION -->
+                        <mat-option [value]="'ALL'"
+                            style="font-size: 13px; font-weight: 500; border-bottom: 1px solid #eee;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <mat-icon style="font-size: 20px;">select_all</mat-icon>
+                                <span>All Employees</span>
+                            </div>
+                        </mat-option>
+
+                        <mat-option *ngFor="let employee of filteredEmployees | async" [value]="employee"
+                            style="font-size: 13px;">
+                            <div style="display: flex; gap: 20px; width: 100%;">
+                                <span style="flex: 1; font-size: 13px;">
+                                    {{ employee.firstName }} {{ employee.lastName }}
+                                </span>
+                                <mat-icon *ngIf="isEmployeeSelected(employee)" color="primary"
+                                    style="margin-left: auto; font-size: 13px;">check</mat-icon>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </div>
+
+                <div class="filter-actions">
+                    <button mat-raised-button color="primary" class="pill-btn" style="font-size: x-small;"
+                        (click)="applyFilter()" [disabled]="filterForm.invalid">
+                        APPLY
+                    </button>
+                </div>
+            </form>
+        </div>
+    </mat-expansion-panel>
+
+    <div style="margin-bottom: 8px; margin-left: 20px; margin-right: 20px;">
+        <mat-chip-grid aria-label="Filter list" style="pointer-events: none;">
+            <ng-container *ngFor="let filter of appliedFilters">
+                <mat-chip-row [removable]="false" [disableRipple]="true"
+                    style="font-size: 13px; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; display: block; overflow: hidden; padding-right: 8px;">
+                    <span>{{ filter.key }}</span>:
+                    <span style="color: #001c4c;">{{ filter.value.join(', ') }}</span>
+                </mat-chip-row>
+            </ng-container>
+        </mat-chip-grid>
+    </div>
+    <div style="font-size: small; font-style: italic; margin-left: 0px; margin-bottom: 12px; margin-top: 0px;">
+        <div style="display: flex; align-items: center;">
+            <label style="font-size: medium; color: #001c4c; margin-left: 8px; font-style: italic;">
+                {{schedules.length}} services @if(currentFilter.date && showSelectedFilters) {
+                for {{currentFilter.date | date :'dd/MM/yyyy'}}
+                } @else {for today}
+            </label>
+
+            <button mat-raised-button class="pill-btn" (click)="exportEmployeeSchedule()"
+                style="margin-left: auto; font-size: x-small;">
+                <mat-icon>download</mat-icon> EXPORT SCHEDULE
+            </button>
+        </div>
+    </div>
+    <div class="table-container" *ngIf="schedules.length !== 0">
+        <div *ngFor="let employee of groupedSchedules | keyvalue" class="employee-schedule-card">
+            <div class="employee-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="employee-name" style="font-weight: bold; text-transform: uppercase; margin-left: 8px;">
+                    {{ employee.value[0].employeeFirstName }} {{ employee.value[0].employeeLastName }}
+                </span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label style="font-size: small !important; margin-right: 8px;">Total time spent: {{
+                        getTotalTimeSpend(employee.value[0].employeeId ) }}</label>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table mat-table [dataSource]="employee.value" class="employee-table"
+                    style=" background-color: #f9f9f9; border-radius: 8px;">
+                    <ng-container matColumnDef="name">
+                        <th mat-header-cell *matHeaderCellDef class="table-header" style="width: 30%;">SERVICE</th>
+                        <td mat-cell *matCellDef="let schedule" class="table-cell" style="width: 30%;">
+                            {{ schedule.isService ? schedule.serviceName : schedule.description }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="client">
+                        <th mat-header-cell *matHeaderCellDef class="table-header" style="width: 30%;">CLIENT</th>
+                        <td mat-cell *matCellDef="let schedule" class="table-cell" style="width: 30%;">
+                            {{ schedule.isService ? schedule.serviceCompanyName : schedule.taskCompanyName }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="remarks">
+                        <th mat-header-cell *matHeaderCellDef class="table-header" style="width: 30%;">REMARKS</th>
+                        <td mat-cell *matCellDef="let schedule" class="table-cell" style="width: 30%;">
+                            {{ schedule.remarks }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="timeSpend">
+                        <th mat-header-cell *matHeaderCellDef class="table-header" style="width: 10px;">TIME SPEND</th>
+                        <td mat-cell *matCellDef="let schedule" class="table-cell" style="width: 10px;">
+                            {{ schedule.timeSpend }}
+                        </td>
+                    </ng-container>
+
+                    <!-- Rows -->
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="empty-view" *ngIf="schedules.length === 0 && !isLoading">
+        <mat-icon>hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No works added</h2>
+        <p class="empty-description">There are currently no works to display.</p>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

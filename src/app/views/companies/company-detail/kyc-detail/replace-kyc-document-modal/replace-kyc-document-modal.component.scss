@@ -1,0 +1,206 @@
+// Core dialog container styles
+:host {
+  display: block;
+  width: 100%;
+}
+
+mat-dialog-content {
+  padding: 0 24px 24px 24px !important;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+mat-dialog-actions {
+  padding: 16px 24px !important;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+// Upload card (main drop zone)
+.upload-card {
+  border: 2px dashed #bdc3c7;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f9fbfd;
+  margin-bottom: 16px;
+
+  &:hover {
+    border-color: #001c4c;
+    background: rgba(52, 152, 219, 0.03);
+  }
+
+  &.dragging {
+    border-color: #27ae60;
+    background: rgba(39, 174, 96, 0.08);
+    border-width: 3px;
+  }
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.upload-icon {
+  width: 56px;
+  height: 56px;
+  fill: #7f8c8d;
+
+  .upload-card:hover & {
+    fill: #001c4c;
+  }
+}
+
+.upload-text {
+  color: #2c3e50;
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  small {
+    display: block;
+    margin-top: 8px;
+    color: #7f8c8d;
+    font-size: 13px;
+  }
+
+  .browse-link {
+    color: #001c4c;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+// File preview (after selection)
+.file-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f0f4f8;
+  border-radius: 12px;
+  margin: 16px 0;
+  border: 1px solid #e0e0e0;
+}
+
+.file-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.file-type {
+  background: #001c4c;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.file-size {
+  color: #555;
+  font-weight: 500;
+}
+
+// Clear file button (optional – if you add one)
+// .clear-file {
+//   background: none;
+//   border: none;
+//   cursor: pointer;
+//   padding: 8px;
+
+//   svg {
+//     width: 20px;
+//     height: 20px;
+//     fill: #e74c3c;
+
+//     &:hover {
+//       fill: #c0392b;
+//     }
+//   }
+// }
+
+// Form fields – full width and consistent spacing
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+// Progress
+.progress-container {
+  margin: 24px 0 16px 0;
+  text-align: center;
+
+  span {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #3498db;
+    font-weight: 500;
+  }
+}
+
+mat-progress-bar {
+  height: 8px !important;
+  border-radius: 4px;
+}
+
+// Dialog title
+h2[mat-dialog-title] {
+  font-size: 20px !important;
+  font-weight: 600;
+  color: #2c3e50;
+  padding: 24px 24px 0 24px;
+  margin: 0;
+}
+
+// Make description textarea consistent with Material
+mat-form-field[appearance="fill"] {
+  .mat-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  textarea {
+    min-height: 100px;
+  }
+}
+
+// Responsive tweaks
+@media (max-width: 600px) {
+  mat-dialog-content {
+    padding: 0 16px 16px 16px !important;
+  }
+
+  .upload-card {
+    padding: 24px;
+  }
+
+  .file-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+.indeterminate-after-upload {
+  height: 8px !important;
+  border-radius: 4px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #001c4c;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}

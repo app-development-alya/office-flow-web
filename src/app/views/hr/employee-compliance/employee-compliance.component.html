@@ -1,0 +1,123 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin-top: -25px; margin-left: -15px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="compliance-page">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item url="/employees/list" style="color: #001c4c; font-size: 14px;"
+                *ngIf="isFromEmployees">EMPLOYEES</c-breadcrumb-item>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">COMPLIANCE</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- Search -->
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="applyFilter($event)" placeholder="Search employees" />
+            <button *ngIf="searchTerm" mat-icon-button aria-label="Clear" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <div class="toolbar-right">
+            <mat-slide-toggle (change)="onToggleChange()" color="primary">
+                Include Resigned
+            </mat-slide-toggle>
+            <span class="employee-count">{{ pagination.totalRecords }} employees</span>
+        </div>
+    </div>
+
+    @if (dataSource.length > 0) {
+    <div class="summary-bar">
+        <span class="summary-label">{{ pagination.totalRecords }} employees</span>
+    </div>
+
+    <div class="compliance-grid">
+        <div class="compliance-card" *ngFor="let element of dataSource" (click)="onOpenModal($event, element)">
+
+            <div class="card-top">
+                <div class="emp-avatar">
+                    <img *ngIf="element.employee?.imageUrl" [src]="element.employee?.imageUrl"
+                        alt="{{ element.employee?.firstName }} {{ element.employee?.lastName }}">
+                    <ng-container *ngIf="!element.employee?.imageUrl">
+                        <div [style.background-color]="getBgColor(element.employee?.id ?? '')"
+                            [style.color]="getTextColor(getBgColor(element.employee?.id ?? ''))"
+                            class="avatar-initials">
+                            {{ getInitials(element.employee?.firstName, element.employee?.lastName) }}
+                        </div>
+                    </ng-container>
+                </div>
+
+                <div class="emp-identity">
+                    <div class="emp-name">{{ element.employee?.firstName }} {{ element.employee?.lastName }}</div>
+                    <div class="emp-email" *ngIf="element.employee?.email">{{ element.employee?.email }}</div>
+                </div>
+            </div>
+
+            <div class="compliance-fields">
+                <div class="compliance-field">
+                    <span class="field-label">Joining Date</span>
+                    <span class="field-value">
+                        {{ element.compliance?.joiningDate ? (element.compliance?.joiningDate | date: 'dd/MM/yyyy') :
+                        '--' }}
+                    </span>
+                </div>
+
+                <div class="compliance-field">
+                    <span class="field-label">Contract</span>
+                    <span class="field-value" [style.color]="getStatusColor(element.compliance?.contractEndDate)">
+                        {{ element.compliance?.contractStartDate ? (element.compliance?.contractStartDate | date:
+                        'dd/MM/yyyy') : '--' }}
+                        –
+                        {{ element.compliance?.contractEndDate ? (element.compliance?.contractEndDate | date:
+                        'dd/MM/yyyy') : '--' }}
+                    </span>
+                </div>
+
+                <div class="compliance-field">
+                    <span class="field-label">Visa</span>
+                    <span class="field-value" [style.color]="getStatusColor(element.compliance?.visaEndDate)">
+                        {{ element.compliance?.visaStartDate ? (element.compliance?.visaStartDate | date: 'dd/MM/yyyy')
+                        : '--' }}
+                        –
+                        {{ element.compliance?.visaEndDate ? (element.compliance?.visaEndDate | date: 'dd/MM/yyyy') :
+                        '--' }}
+                    </span>
+                </div>
+
+                <div class="compliance-field">
+                    <span class="field-label">ILOE</span>
+                    <span class="field-value" [style.color]="getStatusColor(element.compliance?.iloeEndDate)">
+                        {{ element.compliance?.iloeStartDate ? (element.compliance?.iloeStartDate | date: 'dd/MM/yyyy')
+                        : '--' }}
+                        –
+                        {{ element.compliance?.iloeEndDate ? (element.compliance?.iloeEndDate | date: 'dd/MM/yyyy') :
+                        '--' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if ((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+        (page)="onPageChange($event)" class="responsive-paginator">
+    </mat-paginator>
+    }
+    } @else {
+    @if (!isLoading) {
+    <div class="empty-view">
+        <mat-icon>hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No Employees Available</h2>
+        <p class="empty-description">There are no employees to display. Please add employees.</p>
+    </div>
+    }
+    }
+
+    <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

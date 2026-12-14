@@ -1,0 +1,201 @@
+<div *ngIf="loading || busyText" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label" style="font-size: 14px;">VOUCHER
+                RECONCILIATION</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Run panel ── -->
+    <div class="add-panel">
+        <p class="add-panel-title">Reconcile</p>
+        <div class="run-grid">
+
+            <mat-form-field appearance="outline" class="type">
+                <mat-label>Document</mat-label>
+                <mat-select [(ngModel)]="entity" (selectionChange)="onEntityChange()">
+                    <mat-option value="INVOICE">Invoices</mat-option>
+                    <mat-option value="CREDIT_NOTE">Credit notes</mat-option>
+                    <mat-option value="RECEIPT">Receipts</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>{{ docLabel }} date from</mat-label>
+                <input matInput [matDatepicker]="fromPicker" [(ngModel)]="from" [max]="to" (click)="fromPicker.open()"
+                    readonly />
+                <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>To</mat-label>
+                <input matInput [matDatepicker]="toPicker" [(ngModel)]="to" [min]="from" (click)="toPicker.open()"
+                    readonly />
+                <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+                <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+
+            <!-- <mat-form-field appearance="outline">
+                <mat-label>Tally voucher type</mat-label>
+                <mat-select [(ngModel)]="voucherType">
+                    <mat-option *ngFor="let t of voucherTypes" [value]="t">{{ t }}</mat-option>
+                </mat-select>
+            </mat-form-field> -->
+        </div>
+
+        <div class="panel-footer">
+            <button mat-flat-button color="primary" class="action-chip" (click)="run()"
+                [disabled]="loading || pushing !== null || !from || !to">
+                <mat-icon>compare_arrows</mat-icon>
+                {{ loading ? 'Comparing…' : 'Run reconcile' }}
+            </button>
+        </div>
+    </div>
+
+    <div class="busy-banner" *ngIf="busyText || loading">
+        <mat-icon class="spin">autorenew</mat-icon>
+        <span>{{ busyText || 'Loading…' }}</span>
+    </div>
+    <!-- <div class="stale-banner" *ngIf="result && stale">
+        <mat-icon>sync_problem</mat-icon>
+        <span>Vouchers were last synced {{ syncAgeText }}. Push and Update are disabled until you sync, so a voucher
+            booked by hand in Tally can't be duplicated.</span>
+        <button mat-stroked-button (click)="syncNow()" [disabled]="!!busyText">Sync vouchers now</button>
+    </div> -->
+    <!-- ── Warning ── -->
+    <div class="notice" *ngIf="warning">
+        <mat-icon>info</mat-icon>
+        <!-- <span>{{ warning }}</span> -->
+        <span>Vouchers were last synced {{ syncAgeText }}. Push and Update are disabled until you sync, so a voucher
+            booked by hand in Tally can't be duplicated.</span>
+        <button mat-flat-button (click)="syncNow()" [disabled]="!!busyText" color="primary" class="action-chip">Sync
+            vouchers</button>
+    </div>
+
+    <ng-container *ngIf="result">
+
+        <!-- ── Summary stats ── -->
+        <div class="summary">
+            <button type="button" class="stat" [class.active]="status === ''" (click)="setStatus('')">
+                <span class="n">{{ result.data.length }}</span><span class="l">All rows</span>
+            </button>
+            <button type="button" class="stat ok" [class.active]="status === 'MATCHED'" (click)="setStatus('MATCHED')">
+                <span class="n">{{ result.summary.matched }}</span><span class="l">Matched</span>
+            </button>
+            <button type="button" class="stat warn" [class.active]="status === 'MISMATCH'"
+                (click)="setStatus('MISMATCH')">
+                <span class="n">{{ result.summary.mismatch }}</span><span class="l">Mismatch</span>
+            </button>
+            <button type="button" class="stat bad" [class.active]="status === 'MISSING'" (click)="setStatus('MISSING')">
+                <span class="n">{{ result.summary.missing }}</span><span class="l">Not in Tally</span>
+            </button>
+            <button type="button" class="stat info" [class.active]="status === 'ONLY_IN_TALLY'"
+                (click)="setStatus('ONLY_IN_TALLY')">
+                <span class="n">{{ result.summary.onlyInTally }}</span><span class="l">Only in Tally</span>
+            </button>
+            <!-- <button type="button" class="stat edit" [class.active]="status === 'EDITED'" (click)="setStatus('EDITED')">
+                <span class="n">{{ result.summary.edited }}</span><span class="l">Edited since push</span>
+            </button> -->
+        </div>
+
+        <!-- ── Search ── -->
+        <div class="search-row">
+            <div class="search-box">
+                <mat-icon>search</mat-icon>
+                <input [(ngModel)]="search" (ngModelChange)="applyFilter()" placeholder="Search number or party" />
+                <button *ngIf="search" mat-button aria-label="Clear" class="clear-btn"
+                    (click)="search = ''; applyFilter()">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- ── Table ── -->
+    <div class="table-wrap">
+        <table mat-table [dataSource]="dataSource">
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let r">
+                    <span class="badge" [ngClass]="r.status"
+                        [title]="r.pushed ? 'Pushed from the portal' + (r.postedAt ? ' · ' + r.postedAt : '') : ''">{{
+                        label(r.status) }}</span>
+                    <span class="badge EDITED" *ngIf="r.edited">Edited</span>
+                    <span class="badge PUSHED" *ngIf="r.pushed && !r.edited && r.status !== 'MATCHED'"
+                        [title]="r.postedAt ? 'Pushed ' + r.postedAt : 'Pushed from the portal'">Pushed</span>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="invoiceNumber">
+                <th mat-header-cell *matHeaderCellDef>{{ docLabel }} no.</th>
+                <td mat-cell *matCellDef="let r" class="strong">{{ r.invoiceNumber }}</td>
+            </ng-container>
+            <ng-container matColumnDef="invoiceDate">
+                <th mat-header-cell *matHeaderCellDef>Portal date</th>
+                <td mat-cell *matCellDef="let r">{{ r.invoiceDate || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="party">
+                <th mat-header-cell *matHeaderCellDef>Portal party</th>
+                <td mat-cell *matCellDef="let r">{{ r.party || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef class="num">Portal total</th>
+                <td mat-cell *matCellDef="let r" class="num">{{ r.total === null ? '—' : (r.total | number: '1.2-2')
+                    }}</td>
+            </ng-container>
+            <ng-container matColumnDef="tallyParty">
+                <th mat-header-cell *matHeaderCellDef>Tally party</th>
+                <td mat-cell *matCellDef="let r">{{ r.tallyParty || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="tallyAmount">
+                <th mat-header-cell *matHeaderCellDef class="num">Tally amount</th>
+                <td mat-cell *matCellDef="let r" class="num">{{ r.tallyAmount === null ? '—' : (r.tallyAmount | number:
+                    '1.2-2') }}</td>
+            </ng-container>
+            <ng-container matColumnDef="notes">
+                <th mat-header-cell *matHeaderCellDef>Notes</th>
+                <td mat-cell *matCellDef="let r" class="notes">{{ r.notes.join(' · ') }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let r">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
+                        <button mat-stroked-button color="primary" class="action-chip" *ngIf="canPush(r)"
+                            (click)="push(r)" [disabled]="pushing !== null">
+                            <mat-icon>cloud_upload</mat-icon> {{ pushing === r.invoiceId ? 'Pushing…' : 'Push' }}
+                        </button>
+                        <button mat-stroked-button color="primary" class="action-chip" *ngIf="canUpdate(r)"
+                            (click)="update(r)" [disabled]="pushing !== null" style="min-width: 160px;">
+                            <mat-icon>sync</mat-icon> {{ pushing === r.invoiceId ? 'Updating…' : 'Update Tally' }}
+                        </button>
+                        <button mat-stroked-button color="primary" class="action-chip" *ngIf="r.edited" (click)="ack(r)"
+                            title="Click after the voucher in Tally has been fixed" style="min-width: 170px;">
+                            <mat-icon>done</mat-icon> Mark reviewed
+                        </button>
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" [ngClass]="'row-' + row.status"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="empty" [attr.colspan]="columns.length">
+                    <div class="empty-view">
+                        <mat-icon class="empty-icon">compare_arrows</mat-icon>
+                        <h2 class="empty-title">Nothing to show yet</h2>
+                        <p class="empty-description">Choose a date range and click “Run reconcile”.</p>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[25, 50, 100]" [pageSize]="25" showFirstLastButtons
+        class="responsive-paginator"></mat-paginator>
+</div>

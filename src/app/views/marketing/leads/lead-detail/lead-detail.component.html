@@ -1,0 +1,219 @@
+<div *ngIf="isLoading || loadingQuestionnaires" class="progress-overlay"
+    style=" margin-left: -25px; margin-top: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<c-breadcrumb style="margin-left: 0px">
+    @if(isFromLeadDiscovery) {
+    <c-breadcrumb-item url="/marketing/leads-discovery" style="color: #001c4c; font-size: 14px;">
+        <a routerLink="/leads-discovery" style="color: inherit; text-decoration: none;">LEADS DISCOVERY</a>
+    </c-breadcrumb-item>
+    }@else{
+    <c-breadcrumb-item url="/marketing/leads" style="color: #001c4c; font-size: 14px;">
+        <a routerLink="/leads" style="color: inherit; text-decoration: none;">LEADS</a>
+    </c-breadcrumb-item>
+    }
+
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">DETAIL</c-breadcrumb-item>
+</c-breadcrumb>
+@if(lead) {
+<mat-card class="company-details-card">
+    <mat-card-title>
+        <div class="card-header">
+            <div class="company-identity">
+                <div class="company-identity-text">
+                    <div class="company-name">
+                        <div class="company-avatar">{{ lead.name?.charAt(0) }}</div>
+                        <span>{{ lead.name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-header-actions">
+                <div class="card-actions">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button mat-stroked-button color="primary" style="font-size: x-small;"
+                            (click)="openActivityLog()" class="action-chip">
+                            ACTIVITY LOG
+                        </button>
+                        <button mat-stroked-button color="primary" style="font-size: x-small;"
+                            (click)="openRejectDialog()" *ngIf="isAdmin() && lead.isConverted === 0"
+                            class="action-chip">
+                            REJECT
+                        </button>
+                        <button mat-stroked-button color="primary" style="font-size: x-small;"
+                            (click)="openConfirmDialog()" *ngIf="isAdmin() && lead.isConverted === 0"
+                            class="action-chip">
+                            CONVERT
+                        </button>
+                        <button mat-stroked-button color="primary" style="font-size: x-small;" (click)="openProposals()"
+                            *ngIf="isAdmin()" class="action-chip">
+                            PROPOSALS
+                        </button>
+                        <button mat-stroked-button color="primary" style="font-size: x-small;"
+                            (click)="navigateToClientDetailPage()" *ngIf="isAdmin() && lead.isConverted === 1"
+                            class="action-chip">
+                            GO TO CLIENT DETAIL
+                        </button>
+
+                        <button mat-stroked-button color="primary" style="font-size: x-small;"
+                            (click)="openSendQuestionnaireDialog()" *ngIf="isAdmin() && lead" class="action-chip">
+                            SEND QUESTIONNAIRE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </mat-card-title>
+
+    <mat-card-content>
+        <!-- Company Details -->
+        <div class="detail-list">
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">location_on</mat-icon>
+                    Address
+                </div>
+                <span class="detail-value">{{ lead.address || 'Not Provided' }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">mail</mat-icon>
+                    Email
+                </div>
+                <span class="detail-value">{{ lead.email || 'Not Provided' }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">call</mat-icon>
+                    Phone Number
+                </div>
+                <span class="detail-value">{{ lead.phoneNumber || 'Not Provided' }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">person</mat-icon>
+                    Contact Person
+                </div>
+                <span class="detail-value">{{ lead.contactPerson || 'Not Provided' }}</span>
+            </div>
+
+        </div>
+
+        <div class="detail-list">
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">flag</mat-icon>
+                    Contact Nationality
+                </div>
+                <span class="detail-value">{{ lead.contactPersonNationality || 'Not Provided' }}</span>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">gavel</mat-icon>
+                    Registration Authority
+                </div>
+                <span class="detail-value">{{ lead.registrationAuthority || 'Not Provided' }}</span>
+            </div>
+            <div class="detail-col">
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">info</mat-icon>
+                        Status
+                    </div>
+                    <span class="detail-value">{{ getStatusText(lead.isConverted ?? "0") }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">person</mat-icon>
+                        Generated By
+                    </div>
+                    <span class="detail-value">
+                        {{ lead.employee?.firstName }} {{ lead.employee?.lastName }}
+                    </span>
+                </div>
+            </div>
+            <div class="detail-col">
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">source</mat-icon>
+                        Source
+                    </div>
+                    <span class="detail-value">{{ lead.source || 'Not Provided' }}</span>
+                </div>
+                <div *ngIf="lead.source == 'Referral'" class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">person_add</mat-icon>
+                        Referred By
+                    </div>
+                    <span class="detail-value">{{ lead.referredBy || 'Not Provided' }}</span>
+                </div>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+
+<!-- lead-detail.component.html — add below the closing </mat-card> -->
+@if(lead) {
+<mat-card class="company-details-card" style="margin-top: 16px;">
+    <mat-card-title style="margin-left: 16px; margin-top: 12px; margin-bottom: 12px;">Questionnaires</mat-card-title>
+    <mat-card-content>
+        <div class="table-container" *ngIf="questionnaires.length > 0; else noQuestionnaires">
+            <table mat-table [dataSource]="questionnaires">
+                <ng-container matColumnDef="title">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px">Title</th>
+                    <td mat-cell *matCellDef="let q" style="font-size: 12px">{{ q.title }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px">Status</th>
+                    <td mat-cell *matCellDef="let q" style="font-size: 12px">
+                        <span class="status-chip" [ngClass]="q.status">{{ q.status }}</span>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="sentAt">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px">Sent</th>
+                    <td mat-cell *matCellDef="let q" style="font-size: 12px">{{ q.createdAt | date: 'mediumDate' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let q" style="font-size: 12px">
+                        <div
+                            style="width: 70px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <mat-spinner *ngIf="loadingInviteId === q.inviteId; else viewIcon"
+                                diameter="20"></mat-spinner>
+                            <ng-template #viewIcon>
+                                <button mat-icon-button (click)="openQuestionnaireDetail(q); $event.stopPropagation()"
+                                    class="action-chip">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                                <button mat-icon-button (click)="openManualEntryDialog(q); $event.stopPropagation()">
+                                    <mat-icon>edit_note</mat-icon>
+                                </button>
+                            </ng-template>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="questionnaireColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: questionnaireColumns;" (click)="openQuestionnaireDetail(row)">
+                </tr>
+            </table>
+        </div>
+        <ng-template #noQuestionnaires>
+            <div class="empty-view" *ngIf="!loadingQuestionnaires" style="padding: 0px;">
+                <mat-icon class="empty-icon" style="width: 32px; height: 32px;">quiz</mat-icon>
+                <div class="empty-description">No questionnaires sent yet</div>
+            </div>
+        </ng-template>
+    </mat-card-content>
+</mat-card>
+}
+}
+
+
+<ngb-alert *ngIf="alertMessage !== null" (type)="alertType" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

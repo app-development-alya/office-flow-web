@@ -1,0 +1,79 @@
+.centered-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Start at the top */
+    align-items: center;
+    text-align: center;
+    overflow-y: auto; /* Allow scrolling when content overflows */
+    max-height: 100%; /* Ensure it doesn't exceed the dialog's height */
+    padding: 16px; /* Add padding for better spacing */
+    box-sizing: border-box; /* Include padding in height calculation */
+}
+
+.close-button {
+    position: absolute; /* Absolute positioning for the close button */
+    top: 16px; /* Distance from the top */
+    right: 16px; /* Distance from the right */
+    z-index: 1; /* Ensure it appears above other content */
+  }
+  
+  .email-form mat-form-field {
+    margin-top: 16px;
+  }
+
+  .success-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .success-icon {
+    font-size: 48px;
+    color: #4caf50; /* Green color for success */
+    margin-bottom: 16px;
+  }
+  
+  .success-message {
+    font-size: 16px;
+    font-weight: 500;
+    color: #4caf50;
+    margin-bottom: 20px;
+  }
+  
+  .email-form mat-form-field {
+    margin-top: 10px;
+  }
+  
+  mat-dialog-actions {
+    justify-content: left;
+  }
+  
+  .progress-overlay {
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+  }
+
+  .alert-bottom-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050; /* Ensure it appears above other elements */
+    max-width: 80%;
+  }
+
+  mat-dialog-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 64px); /* Subtract dialog header/footer height */
+    overflow-y: auto; /* Enable scrolling if needed */
+    padding: 16px;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

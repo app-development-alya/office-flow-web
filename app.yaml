@@ -1,0 +1,15 @@
+runtime: python312
+instance_class: F1
+
+automatic_scaling:
+  min_instances: 2
+  max_instances: 2
+
+handlers:
+  - url: /
+    static_files: dist/office-flow-web/browser/index.html
+    upload: dist/office-flow-web/browser/index.html
+
+  - url: /(.*)
+    static_files: dist/office-flow-web/browser/\1
+    upload: dist/office-flow-web/browser/(.*)

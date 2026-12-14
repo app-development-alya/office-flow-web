@@ -1,0 +1,334 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate"
+    style="position:absolute; margin: 0px; margin-top: -25px; margin-left: -25px;"></mat-progress-bar>
+}
+<c-breadcrumb style="margin-left: 0px">
+    @if(isFromCompanyDetails) {
+    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
+    } @else if(isFromListServices) {
+    <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+        SERVICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
+    } @else if(isFromInReviewServices) {
+    <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+        SERVICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToService()"
+        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">CREDIT NOTE</c-breadcrumb-item>
+    } @else if(isFromCompanyInvoices) {
+    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoices()"
+        style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()"
+        style="color: #001c4c; font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
+    } @else if(isFromDashboard) {
+    <c-breadcrumb-item url="/invoices/dashboard" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
+    }
+    @else if(isFromInvoices) {
+    <c-breadcrumb-item url="/invoices/all" style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
+    <c-breadcrumb-item [active]="true" style="font-size: 14px;"> RECEIPT</c-breadcrumb-item>
+    }
+
+</c-breadcrumb>
+
+@if(invoice?.company) {
+<mat-card class="company-details-card">
+    <mat-card-title>
+        <div class="card-header">
+            <div class="company-identity">
+                <div class="company-identity-text">
+                    <div class="company-name">
+                        <div class="company-avatar">{{ invoice?.company?.name?.charAt(0) }}</div>
+                        <span>{{ invoice?.company?.name }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </mat-card-title>
+
+    <mat-card-content>
+        <div class="detail-list">
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">location_on</mat-icon>
+                    Address
+                </div>
+                <span class="detail-value">{{ invoice?.company?.address }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label service-label">
+                    <mat-icon class="detail-icon">design_services</mat-icon>
+                    Service
+                </div>
+                <span class="detail-value">{{ invoice?.service?.name }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">confirmation_number</mat-icon>
+                    Invoice Number
+                </div>
+                <span class="detail-value">{{ invoice?.invoiceNumber }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">event</mat-icon>
+                    Invoice Date
+                </div>
+                <span class="detail-value">{{ invoice?.invoiceDate | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-row-label">
+                    <mat-icon class="detail-icon">payments</mat-icon>
+                    Invoice Amount
+                </div>
+                <span class="detail-value">{{ invoice?.total }}</span>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>
+}
+
+
+<div class="add-service">
+    <button mat-raised-button color="primary" (click)="togglePanel()" style="font-size: x-small;" class="action-chip">{{
+        panelOpenState
+        ?
+        'CANCEL' : 'ADD RECEIPT' }}</button>
+</div>
+
+<mat-accordion style="margin: 0px">
+    <mat-expansion-panel [expanded]="panelOpenState">
+        <ng-container *ngIf="step === 'form'; else successView">
+            @if (uploadProgress > 0 && uploadProgress < 100) { <mat-progress-bar mode="determinate"
+                [value]="uploadProgress" style="margin-left: -25px; margin-right: 0px"></mat-progress-bar>
+                }
+                @if (isProcessing) {
+                <mat-progress-bar mode="indeterminate" style="margin-left: -25px; margin-right: 0px"></mat-progress-bar>
+                }
+                <form [formGroup]="receiptForm">
+                    <mat-form-field appearance="fill" style="width: 100%; margin-top: 20px;">
+                        <mat-label style="font-size: 13px;">Receipt number</mat-label>
+                        <input matInput formControlName="number" style="font-size: 13px;">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 15px;">Date</mat-label>
+                        <input matInput [matDatepicker]="receiptDateInput" matInput formControlName="date" required
+                            placeholder="" style="font-size: 15px;" />
+                        <mat-datepicker-toggle matSuffix [for]="receiptDateInput"></mat-datepicker-toggle>
+                        <mat-datepicker #receiptDateInput></mat-datepicker>
+                        <mat-error
+                            *ngIf="receiptForm.get('date')?.invalid && (receiptForm.get('date')?.touched || receiptForm.get('date')?.dirty)"
+                            style="font-size: 11px;">
+                            Receipt date is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Payment method</mat-label>
+                        <mat-select formControlName="paymentMethod" style="font-size: 13px;"
+                            (selectionChange)="onPaymentMethodChange($event)">
+                            <mat-option *ngFor="let paymentMethod of paymentMethods" [value]="paymentMethod"
+                                style="font-size: 13px;">
+                                {{ paymentMethod }}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error
+                            *ngIf="receiptForm.controls['paymentMethod'].invalid && receiptForm.controls['paymentMethod'].touched"
+                            style="font-size: 13px;">
+                            Payment Method is required
+                        </mat-error>
+                    </mat-form-field>
+
+                    <div *ngIf="showCheckSection()">
+                        <mat-form-field appearance="fill" style="width: 100%;">
+                            <mat-label style="font-size: 13px;">Cheque number</mat-label>
+                            <input matInput formControlName="chequeNumber" style="font-size: 13px;">
+                        </mat-form-field>
+                        <mat-form-field appearance="fill" style="width: 100%;">
+                            <mat-label style="font-size: 15px;">Cheque date</mat-label>
+                            <input matInput [matDatepicker]="chequeDateInput" matInput formControlName="chequeDate"
+                                placeholder="" style="font-size: 15px;" />
+                            <mat-datepicker-toggle matSuffix [for]="chequeDateInput"></mat-datepicker-toggle>
+                            <mat-datepicker #chequeDateInput></mat-datepicker>
+                            <mat-error
+                                *ngIf="receiptForm.get('chequeDate')?.invalid && (receiptForm.get('chequeDate')?.touched || receiptForm.get('chequeDate')?.dirty)"
+                                style="font-size: 11px;">
+                                Cheque date is required
+                            </mat-error>
+                        </mat-form-field>
+                        <mat-form-field appearance="fill" style="width: 100%;">
+                            <mat-label style="font-size: 13px;">Bank</mat-label>
+                            <input matInput formControlName="bank" style="font-size: 13px;">
+                        </mat-form-field>
+                    </div>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Employee</mat-label>
+                        <mat-select formControlName="employee" name="employeeInput" style="font-size: 13px;" required>
+                            <mat-option *ngFor="let employee of employees" [value]="employee" style="font-size: 13px;">
+                                {{ employee.firstName }} {{ employee.lastName }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Amount</mat-label>
+                        <input type="number" matInput formControlName="invoiceAmount" required placeholder=""
+                            style="font-size: 13px;" onwheel="return false;" />
+                        <mat-error
+                            *ngIf=" receiptForm.get('invoiceAmount')?.invalid && receiptForm.get('invoiceAmount')?.touched"
+                            style="font-size: 11px;">
+                            Enter amount
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label style="font-size: 13px;">Remarks</mat-label>
+                        <input matInput formControlName="being" style="font-size: 13px;">
+                    </mat-form-field>
+                </form>
+
+
+        </ng-container>
+        <ng-template #successView>
+            <div class="success-container">
+                <p class="success-message">
+                    {{receiptSucessMessage}}
+                </p>
+                <form [formGroup]="emailForm" class="email-form" style="width: 100%;" *ngIf="!receiptSendStatus">
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('email')?.invalid && emailForm.get('email')?.touched">
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['required']">
+                                Email is required.
+                            </ng-container>
+                            <ng-container *ngIf="emailForm.get('email')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="fill" style="width: 100%;">
+                        <mat-label>CC</mat-label>
+                        <input matInput formControlName="cc" appEmailAutocomplete />
+                        <mat-error *ngIf="emailForm.get('cc')?.invalid && emailForm.get('cc')?.touched">
+                            <ng-container *ngIf="emailForm.get('cc')?.errors?.['invalidEmails']">
+                                Please enter valid email addresses separated by commas.
+                            </ng-container>
+                        </mat-error>
+                    </mat-form-field>
+                </form>
+
+            </div>
+        </ng-template>
+
+        <div class="button-container" style="display: flex; align-items: center; font-size: 13px; margin-top: 8px;">
+
+            @if(step === "form") {
+            <button mat-raised-button color="primary" type="button"
+                [disabled]="receiptForm.invalid || uploadProgress > 0 || isProcessing" (click)="onUpload()"
+                style="font-size: x-small;">
+                SUBMIT
+            </button>
+            <button mat-raised-button type="button" [disabled]="receiptForm.invalid || uploadProgress > 0"
+                (click)="onPreview()" style="font-size: x-small; margin-left: 20px;">
+                PREVIEW
+            </button>
+            } @else if(!receiptSendStatus) {
+            <button mat-raised-button color="primary" type="button" (click)="onSendEmail()" style="font-size: x-small;"
+                [disabled]="emailForm.invalid || isLoading">
+                SEND
+            </button>
+            }
+
+        </div>
+    </mat-expansion-panel>
+</mat-accordion>
+<div style="z-index: 100001 !important;">
+    <div class="table-container">
+        <ng-container *ngIf="receipts?.length  || 0 > 0; else emptyView">
+            <table mat-table [dataSource]="receipts || []" style="border-radius: 4px; overflow:hidden !important;">
+
+                <ng-container matColumnDef="receiptNumber">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">RECEIPT
+                        NUMBER
+                    </th>
+                    <td mat-cell *matCellDef="let receipt">{{receipt?.number}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">DATE</th>
+                    <td mat-cell *matCellDef="let receipt">{{receipt?.date | date: 'dd/MM/yyyy'}}</td>
+                </ng-container>
+                <ng-container matColumnDef="paymentMethod">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">PAYMENT
+                        METHOD
+                    </th>
+                    <td mat-cell *matCellDef="let receipt">{{getPaymentMethodString(receipt?.type)}}</td>
+                </ng-container>
+                <ng-container matColumnDef="employee">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">EMPLOYEE</th>
+                    <td mat-cell *matCellDef="let receipt">{{receipt?.employee?.firstName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; ">AMOUNT</th>
+                    <td mat-cell *matCellDef="let receipt">{{receipt?.invoiceAmount}}</td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+                    <td mat-cell *matCellDef="let creditNote" style="padding-bottom: 8px; padding-top: 8px;">
+                        <div class="action-icons">
+                            <button mat-button (click)="downloadFile($event, creditNote)">
+                                <mat-icon fontIcon="download" color="primary"></mat-icon>
+                                <span></span>
+                            </button>
+
+                            @if(isAdmin()) {
+                            <button mat-button (click)="openConfirmDialog($event, creditNote)">
+                                <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                            </button>
+                            }
+
+                        </div>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.disabled]="!isAdmin()"
+                    [class.mat-mdc-row]="isAdmin()" [class.no-click]="!isAdmin()"
+                    (click)="isAdmin() ? navigateToEditReceipt(row) : null">
+                </tr>
+
+            </table>
+        </ng-container>
+
+        <!-- Empty View Template -->
+        <ng-template #emptyView>
+            <div *ngIf="!isLoading" class="empty-view">
+                <mat-icon>hourglass_bottom</mat-icon>
+                <h2 class="empty-title">No Receipts Available</h2>
+                <p class="empty-description">There are currently no receipts to display.</p>
+            </div>
+        </ng-template>
+    </div>
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

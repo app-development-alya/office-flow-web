@@ -1,0 +1,297 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div #targetElement>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+                <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+                <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICES</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+
+    </div>
+    @if(company) {
+    <mat-card class="company-details-card">
+        <mat-card-title>
+            <div class="card-header">
+                <div class="company-identity">
+                    <div class="company-identity-text">
+                        <div class="company-name">
+                            <div class="company-avatar">{{ company.name?.charAt(0) }}</div>
+                            <span>{{ company.name }}</span>
+                        </div>
+                        @if (company?.consultancy?.length) {
+                        <span class="consultancy-badge">
+                            <mat-icon>business_center</mat-icon>
+                            {{ getConsultancy() }}
+                        </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </mat-card-title>
+
+        <mat-card-content>
+            <div class="detail-list">
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">location_on</mat-icon>
+                        Address
+                    </div>
+                    <span class="detail-value">{{ company.address }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">mail</mat-icon>
+                        Email
+                    </div>
+                    <span class="detail-value">{{ company.email }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">call</mat-icon>
+                        Phone Number
+                    </div>
+                    <span class="detail-value">{{ company.phoneNumber }}</span>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-row-label">
+                        <mat-icon class="detail-icon">person</mat-icon>
+                        Contact Person
+                    </div>
+                    <span class="detail-value">{{ company.contactPerson }}</span>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+    }
+    <div style="display: flex; justify-content: flex-end; margin-right: 0px; margin-top: 12px; padding-bottom: 8px;">
+        <button mat-raised-button style="margin-left: auto; margin-right: 20px; font-size: x-small;"
+            (click)="clearFilter()" [disabled]="isFilterChanged()">
+            CLEAR
+        </button>
+        <button mat-raised-button color="primary" style="margin-right: 0px; font-size: x-small; min-width: 93px;"
+            (click)="togglePanel()">
+            @if(!isFilterPanelOpen) {
+            <mat-icon>filter_list</mat-icon>
+            }
+            {{ isFilterPanelOpen ? 'CANCEL' : 'FILTER' }}
+        </button>
+    </div>
+    <mat-expansion-panel [expanded]="isFilterPanelOpen" style="margin-left: 0px; margin-right: 0px;">
+        <div>
+            <div style="padding-top: 20px;">
+                <form [formGroup]="filterForm">
+                    <div>
+                        <mat-card style="margin-bottom: 16px; padding-top: 13px; padding-left: 8px; padding-right: 8px">
+                            <mat-label style="padding-bottom: 8px; font-size: 1rem; font-size: 13px;">Invoice
+                                Date</mat-label>
+                            <div style="width: 100%; display: flex; gap: 20px;">
+                                <mat-form-field appearance="fill" style="flex: 1;">
+                                    <mat-label style="font-size: 13px;">From</mat-label>
+                                    <input formControlName="fromDate" matInput [matDatepicker]="fromDateInput"
+                                        (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                                    <mat-datepicker-toggle matSuffix [for]="fromDateInput"></mat-datepicker-toggle>
+                                    <mat-datepicker #fromDateInput></mat-datepicker>
+                                    <mat-error style="font-size: 13px;"
+                                        *ngIf="filterForm.get('fromDate')?.hasError('dateInvalid')">
+                                        Start date must be before end date
+                                    </mat-error>
+                                </mat-form-field>
+
+                                <mat-form-field appearance="fill" style="flex: 1;">
+                                    <mat-label style="font-size: 13px;">To</mat-label>
+                                    <input formControlName="toDate" matInput [matDatepicker]="toDateInput"
+                                        (dateChange)="compareStartAndEndDates()" style="font-size: 13px;" />
+                                    <mat-datepicker-toggle matSuffix [for]="toDateInput"></mat-datepicker-toggle>
+                                    <mat-datepicker #toDateInput></mat-datepicker>
+                                    <mat-error style="font-size: 13px;"
+                                        *ngIf="filterForm.get('toDate')?.hasError('dateInvalid')">
+                                        End date must be after start date
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+                        </mat-card>
+                        <mat-form-field appearance="fill" style="margin-top: 16px; width: 100%;">
+                            <mat-label style="font-size: 13px;">Invoice Status</mat-label>
+                            <mat-select formControlName="status" style="font-size: 13px;"
+                                (selectionChange)="onStatusChange($event)">
+                                <mat-option [value]="1">Paid</mat-option>
+                                <mat-option [value]="0">Unpaid</mat-option>
+                                <mat-option [value]="2">Partially Paid</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+
+                        <button mat-raised-button color="primary" style="margin-left: auto; font-size: x-small;"
+                            (click)="applyFilter()" [disabled]="filterForm.invalid">
+                            APPLY
+                        </button>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </mat-expansion-panel>
+    <div style="margin-bottom: 8px; margin-left: 20px; margin-right: 20px;">
+        <mat-chip-grid aria-label="Filter list" style="pointer-events: none;">
+            <ng-container *ngFor="let filter of appliedFilters">
+                <mat-chip-row [removable]="false" [disableRipple]="true"
+                    style="font-size: 13px; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; display: block; overflow: hidden; padding-right: 8px;">
+                    <span>{{ filter.key }}</span>:
+                    <span style="color: #001c4c;">{{ filter.value.join(', ') }}</span>
+                </mat-chip-row>
+            </ng-container>
+        </mat-chip-grid>
+    </div>
+    <div *ngIf="invoices.length !== 0">
+        <div class="header-bar" style="display: flex; align-items: center; font-size: small;">
+            <div style="display: flex; align-items: center; font-size: medium; color: #001c4c; margin-right: 8px;">
+                <span>{{ invoiceLabel }}</span>
+                <mat-icon style="height: 24px; width: 24px; cursor: pointer; margin-left: 12px;"
+                    (click)="getAllInvoiceAndExport()">download</mat-icon>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 16px; font-size: small; padding-bottom: 8px;"
+            *ngIf="!isLoading && invoices.length > 0">
+            <div style="text-align: right;">
+                <label>Total : </label>
+                <span>{{ totalInvoiceAmount | number: '1.2-2' }}</span>
+            </div>
+            <div style="text-align: right; color: green;">
+                <label>Paid : </label>
+                <span>{{ totalPaidAmount | number: '1.2-2' }}</span>
+            </div>
+            <div style="text-align: right; color: gray;">
+                <label>Credit Note : </label>
+                <span>{{ totalCreditNoteAmount | number: '1.2-2' }}</span>
+            </div>
+            <div style="text-align: right; color: red;">
+                <label>Balance : </label>
+                <span>{{ (totalInvoiceAmount - (totalPaidAmount + totalCreditNoteAmount)) | number: '1.2-2'
+                    }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container" *ngIf="invoices.length !== 0">
+
+        <table mat-table [dataSource]="invoices"
+            style="margin-bottom: 20px; border-radius: 4px; overflow:hidden !important;">
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 180px;">
+                    SERVICE</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    <b>
+                        {{invoice.serviceNumber}}
+                    </b> - {{invoice.service?.name}}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="invoicenumbers">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">INVOICE NUMBER</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.invoiceNumber}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="invoicedate">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 150px;">
+                    INVOICE DATE</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">{{
+                    invoice.invoiceDate
+                    ?
+                    (invoice.invoiceDate |
+                    date: 'dd/MM/yyyy') : '--'
+                    }}</td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="employee">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">EMPLOYEE</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.employee?.firstName}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="contractamount">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">GROSS AMOUNT</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.gross}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="vat">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">VAT (%)</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.vat}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">TOTAL</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.total}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="creditnote">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">CREDIT NOTE</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.creditNoteTotal | number: '1.2-2'}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="paidamount">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px; min-width: 100px">PAID
+                    AMOUNT
+                </th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{invoice.paidAmount | number: '1.2-2'}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="balance">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">BALANCE</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    {{getBalanceAmount(invoice) | number: '1.2-2'}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="paid">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">PAID STATUS</th>
+                <td mat-cell *matCellDef="let invoice" style="font-size: 12px;">
+                    <span class="status-badge" [ngClass]="getStatusClass(invoice)">
+                        {{ getStatusLabel(invoice) }}
+                    </span>
+                </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold;"></th>
+                <td mat-cell *matCellDef="let invoice">
+                    <div class="action-icons">
+                        <button *ngIf="invoice?.hasFile" mat-button (click)=" downloadFile($event, invoice)">
+                            <mat-icon fontIcon="download" color="primary"></mat-icon>
+                        </button>
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let invoice; columns: displayedColumns;" (click)="onOpenInvoices($event, invoice)"
+                [ngStyle]="{ color: getStatusColor(invoice) || null }"></tr>
+        </table>
+
+    </div>
+
+    <div class="empty-view" *ngIf="invoices.length === 0 && !isLoading">
+        <mat-icon>hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No Invoices Available</h2>
+        <p class="empty-description">There are currently no invoices to display.</p>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

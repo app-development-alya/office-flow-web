@@ -1,0 +1,56 @@
+.centered-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Center vertically */
+    align-items: center; /* Center horizontally */
+    text-align: center; /* Center text inside the container */  
+  }
+
+  .alert-bottom-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1050;
+    max-width: 80%;
+  }
+
+  .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin-top:12px
+}
+
+.form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.phone-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.phone-row .country-code {
+  width: 35%;
+}
+
+.phone-row .phone-number {
+  width: 65%;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .phone-row {
+    flex-direction: column;
+  }
+
+  .phone-row .country-code,
+  .phone-row .phone-number {
+    width: 100%;
+  }
+}

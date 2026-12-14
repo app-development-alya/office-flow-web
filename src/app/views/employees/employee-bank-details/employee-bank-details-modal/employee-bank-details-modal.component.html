@@ -1,0 +1,54 @@
+<div class="modal-container">
+    <div *ngIf="isLoading" class="modal-progress">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <h2 class="modal-title">
+        Bank Details — {{ employeeBankDetail?.employee?.firstName }} {{ employeeBankDetail?.employee?.lastName }}
+    </h2>
+
+    <form [formGroup]="form" class="modal-form">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Bank Name</mat-label>
+            <input matInput formControlName="bankName" placeholder="e.g. Emirates NBD">
+            <mat-error *ngIf="bankName?.hasError('required')">Bank name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Account Number</mat-label>
+            <input matInput formControlName="accountNumber" autocomplete="off">
+            <button mat-icon-button matSuffix type="button" (click)="toggleAccountNumberVisibility()">
+                <!-- <mat-icon>{{ showAccountNumber ? 'visibility_off' : 'visibility' }}</mat-icon> -->
+            </button>
+            <mat-error *ngIf="accountNumber?.hasError('required')">Account number is required</mat-error>
+            <mat-error *ngIf="accountNumber?.hasError('pattern')">Enter a valid numeric account number</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>IBAN / IFSC Code</mat-label>
+            <input matInput formControlName="iban" (input)="onIbanInput($event)"
+                placeholder="AE070331234567890123456 or HDFC0001234" maxlength="23" autocomplete="off">
+
+            <button mat-icon-button matSuffix type="button" (click)="toggleIbanVisibility()">
+                <!-- <mat-icon>{{ showIban ? 'visibility_off' : 'visibility' }}</mat-icon> -->
+            </button>
+
+            <mat-error *ngIf="iban?.hasError('required')">IBAN or IFSC code is required</mat-error>
+            <mat-error *ngIf="iban?.hasError('pattern')">Enter a valid UAE IBAN or Indian IFSC code</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Branch</mat-label>
+            <input matInput formControlName="branch" placeholder="e.g. Sheikh Zayed Road Branch">
+        </mat-form-field>
+
+        <!-- <div *ngIf="errorMessage" class="form-error">{{ errorMessage }}</div> -->
+
+        <div class="modal-actions">
+            <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">Cancel</button>
+            <button mat-flat-button color="primary" type="button" (click)="onSave()" [disabled]="isSaving || isLoading">
+                {{ isSaving ? 'Saving...' : 'Save' }}
+            </button>
+        </div>
+    </form>
+</div>

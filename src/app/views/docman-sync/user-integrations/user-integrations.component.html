@@ -1,0 +1,103 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+<div style="margin-left: 0px; margin-top: 0px; display: flex; justify-content: space-between; margin-bottom: 12px;">
+    <c-breadcrumb>
+        <c-breadcrumb-item [active]="true" style=" font-size: 14px;">USERS</c-breadcrumb-item>
+    </c-breadcrumb>
+    <button mat-raised-button color="primary" (click)="openConfirmDialog($event)" [disabled]="isLoading"
+        style="margin-top: -10px;">
+        Sync Users
+    </button>
+</div>
+
+<mat-form-field appearance="fill" style="width: 100%; height: 70px; flex: 1; margin-top: -12px;" *ngIf="!isSyncing">
+    <mat-label style="font-size: 13px;">Search Users</mat-label>
+    <input matInput [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search"
+        style="font-size: 13px;">
+    <button *ngIf="searchTerm" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()" class="clear-btn">
+        <mat-icon style="font-size: 16px;">close</mat-icon>
+    </button>
+</mat-form-field>
+
+<div *ngIf="isSyncing; else tableView">
+    <div
+        style="display: flex; gap: 3px; align-items: center; border-top: 2px dashed #888 ; border-bottom: 2px dashed #888;">
+        <span style=" display: flex; margin-right: 5px;
+          align-items: center;
+          color: #4caf50;">
+            <span class="live-dot"></span>
+        </span>
+        <h5 style="margin:12px 12px 12px 0;">SYNC LOGS (LIVE)</h5>
+    </div>
+    <div #logContainer style="height: 65vh; overflow-y: auto; padding-top: 8px; border-bottom: 2px dashed #888;">
+        <div *ngFor="let log of logs">{{ log }}</div>
+    </div>
+    <div style="display: flex;justify-content: space-between;">
+        <span style=" color: #4caf50; font-weight: 500;">
+            {{ pagination.totalRecords || '...' }} users synced
+        </span>
+        <span>*auto-scrolls as new messages appear</span>
+    </div>
+</div>
+<ng-template #tableView>
+    <div
+        style="font-size: small; font-style: italic; color: gray; margin-left: 8px; margin-bottom: 8px; margin-top: 0px;">
+        <label style="font-size: medium; color: #001c4c;">
+            {{pagination.totalRecords}} users
+        </label>
+    </div>
+    <div class="table-container" style="margin-top: 0px;">
+        @if(dataSource.length > 0) {
+        <table mat-table [dataSource]="dataSource">
+            <ng-container matColumnDef="firstName">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">FIRST NAME</th>
+                <td mat-cell *matCellDef="let element" style="font-size: 12px;">{{element.firstName}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="lastName">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Last Name</th>
+                <td mat-cell *matCellDef="let element" style="font-size: 12px;">{{element.lastName}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Email</th>
+                <td mat-cell *matCellDef="let element" style="font-size: 12px;">{{element.email}}</td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="role">
+                <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;">Designation</th>
+                <td mat-cell *matCellDef="let element" style="font-size: 12px;">{{element.designation}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>STATUS</th>
+                <td mat-cell *matCellDef="let element">
+                    <button mat-icon-button *ngIf="element.connected" (click)="connectUser($event, element)"
+                        [disabled]="element.isConnecting">
+                        <mat-icon *ngIf="!element.isConnecting" style="color: #4caf50;">sync</mat-icon>
+                        <span *ngIf="element.isConnecting" style="font-size: 13px;">Connecting...</span>
+                    </button>
+                    <button mat-raised-button color="primary" *ngIf="!element.connected && element.source !== 'docman'"
+                        [disabled]="element.isConnecting" (click)="connectUser($event, element)">
+                        {{ element.isConnecting ? 'Connecting...' : 'Connect' }}
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+        @if((pagination.totalRecords || 10) > 10) {
+        <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+            [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+            (page)="onPageChange($event)" style="background-color: transparent; margin-top: 16px;">
+        </mat-paginator>
+        }
+        }
+        <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+            {{ alertMessage }}
+        </ngb-alert>
+    </div>
+</ng-template>

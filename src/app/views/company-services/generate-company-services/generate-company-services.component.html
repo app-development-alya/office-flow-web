@@ -1,0 +1,127 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div #targetElement class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="header-container">
+        <c-breadcrumb>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-label">GENERATE SERVICES</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ services.length }} services</span>
+
+            <button mat-icon-button class="summary-export" *ngIf="services.length !== 0"
+                (click)="getServicesAndExport()" title="Export list" aria-label="Export services list">
+                <mat-icon color="primary">download</mat-icon>
+            </button>
+        </div>
+
+        <button mat-raised-button color="warn" class="action-chip generate-btn"
+            *ngIf="!isLoading && services.length > 0" (click)="openConfirmDialog()"
+            [disabled]="!hasSelection() || isLoading" matTooltip="Generate Services">
+            Generate Services ({{ selection.selected.length }})
+        </button>
+    </div>
+
+    <ng-container *ngIf="services.length !== 0">
+
+        <!-- ── Select all ── -->
+        <div class="select-bar">
+            <mat-checkbox (change)="$event ? selectAll() : null" [checked]="isAllSelected()"
+                [indeterminate]="selection.hasValue() && !isAllSelected()" color="primary">
+                Select all
+            </mat-checkbox>
+            <span class="select-count" *ngIf="selection.hasValue()">{{ selection.selected.length }} selected</span>
+        </div>
+
+        <!-- ── Service cards ── -->
+        <div class="service-list">
+            @for (service of services; track $index) {
+            <div class="service-card" [class.selected-row]="selection.isSelected(service)"
+                (click)="onRowToggle(service, $event)">
+
+                <!-- Select -->
+                <div class="sc-select" (click)="onRowToggle(service, $event)">
+                    <mat-checkbox [checked]="selection.isSelected(service)" color="primary"></mat-checkbox>
+                </div>
+
+                <!-- Service + client -->
+                <div class="sc-main">
+                    <div class="sc-name" [title]="service.service?.name">{{ service.service?.name }}</div>
+                    <a [href]="'#/companies/' + service.company?.id" target="_blank" class="company-link"
+                        [title]="service.company?.name" (click)="$event.stopPropagation()">
+                        <mat-icon>business</mat-icon>
+                        <span>{{ service.company?.name }}</span>
+                    </a>
+                </div>
+
+                <!-- Project dates -->
+                <div class="sc-dates">
+                    <div class="sc-group-title">Project</div>
+                    <div class="sc-line">
+                        <span class="sc-label">From</span>
+                        {{ service.fromDate ? (service.fromDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                    <div class="sc-line">
+                        <span class="sc-label">To</span>
+                        {{ service.toDate ? (service.toDate | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                </div>
+
+                <!-- Deadline -->
+                <div class="sc-dates">
+                    <div class="sc-group-title">Official deadline</div>
+                    <div class="sc-line">
+                        <mat-icon class="sc-inline-icon">event</mat-icon>
+                        {{ service.officialDeadline ? (service.officialDeadline | date:'dd/MM/yyyy') : '--' }}
+                    </div>
+                </div>
+
+                <!-- Employee -->
+                <div class="sc-employee">
+                    <ng-container *ngIf="service.employee?.firstName; else noEmployee">
+                        <div class="avatar-initials">{{ service.employee?.firstName?.charAt(0) }}</div>
+                        <span class="sc-emp-name" [title]="service.employee?.firstName">{{ service.employee?.firstName
+                            }}</span>
+                    </ng-container>
+                    <ng-template #noEmployee><span class="sc-muted">Unassigned</span></ng-template>
+                </div>
+
+                <!-- Staff allotted time -->
+                <div class="sc-hours">
+                    <span class="sc-group-title">Allotted time</span>
+                    <span class="sc-hours-value"
+                        [class.is-empty]="service.staffAllocatedHours == null || service.staffAllocatedHours === ''">
+                        {{ (service.staffAllocatedHours == null || service.staffAllocatedHours === '') ? '--' :
+                        service.staffAllocatedHours }}
+                    </span>
+                </div>
+
+                <!-- Edit -->
+                <div class="sc-actions">
+                    <button mat-button (click)="onOpenEditModal($event, service)" aria-label="Edit service">
+                        <mat-icon fontIcon="edit" color="primary"></mat-icon>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <div class="empty-view" *ngIf="services.length === 0 && !isLoading">
+        <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+        <h2 class="empty-title">No services available</h2>
+        <p class="empty-description">There are currently no services to display.</p>
+    </div>
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

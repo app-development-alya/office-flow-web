@@ -1,0 +1,48 @@
+@if (isLoading) {
+<mat-progress-bar mode="indeterminate" style="margin: 0px;"></mat-progress-bar>
+}
+<div class="centered-container">
+    <h2 mat-dialog-title>Edit User Role</h2>
+    <mat-dialog-content class="mat-typography" style="width: 100%;">
+        <form [formGroup]="userForm">
+            <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Role</mat-label>
+                <mat-select formControlName="role" style="font-size: 13px;">
+                    <mat-option *ngFor="let role of roles" [value]="role" style="font-size: 13px;">{{ formatRole(role)
+                        }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field class="example-chip-list" appearance="fill" style="width: 100%;">
+                <mat-label style="font-size: 13px;">Companies</mat-label>
+                <mat-chip-grid #chipList aria-label="Company selection" style="font-size: 13px;">
+
+                    @for (company of selectedCompanies; track company) {
+                    <mat-chip-row [removable]="true" (removed)="removeCompany(company)" style="font-size: 13px;">
+                        {{ company.name }}
+                        <mat-icon matChipRemove>cancel</mat-icon>
+                    </mat-chip-row>
+                    }
+                    <input #companyInput placeholder="Search company..." [matAutocomplete]="auto"
+                        [formControl]="companyInputControl" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true"
+                        style="font-size: 13px;" />
+                </mat-chip-grid>
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectCompany($event)">
+                    <mat-option *ngFor="let company of filteredCompanies | async" [value]="company"
+                        style="font-size: 13px;">
+                        <div style="display: flex; gap: 20px; width: 100%;" style="font-size: 13px;">
+                            <span style="flex: 1;" style="font-size: 13px;">{{ company.name }}</span>
+                            <mat-icon *ngIf="selectedCompanies.includes(company)" color="primary"
+                                style="margin-left: auto;">check</mat-icon>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+        <button mat-button (click)="onCancel()" style="font-size: x-small;">CANCEL</button>
+        <button mat-button (click)="onSave()" [disabled]="userForm.invalid" style="font-size: x-small;">SAVE</button>
+    </mat-dialog-actions>
+</div>

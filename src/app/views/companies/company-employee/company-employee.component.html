@@ -1,0 +1,99 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="page-wrap">
+
+    <!-- ── Top bar ── -->
+    <div class="topbar">
+        <c-breadcrumb>
+            <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">
+                <a routerLink="/companies" style="color: inherit; text-decoration: none;">CLIENTS</a>
+            </c-breadcrumb-item>
+            <c-breadcrumb-item [active]="true" style="font-size: 14px;">EMPLOYEES</c-breadcrumb-item>
+        </c-breadcrumb>
+    </div>
+
+    <!-- ── Search ── -->
+    <div class="search-row">
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input #searchInput (keyup)="applyFilter($event)" placeholder="Search clients" />
+            <button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)"
+                class="clear-btn">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Summary bar ── -->
+    <div class="summary-bar">
+        <div class="summary-group">
+            <span class="summary-label">{{ pagination.totalRecords }} clients</span>
+            <button mat-icon-button class="summary-export" *ngIf="dataSource.length > 0"
+                (click)="getAllCompaniesAndExport()" aria-label="Export list">
+                <mat-icon color="primary">download</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Client cards ── -->
+    <ng-container *ngIf="dataSource.length > 0; else emptyView">
+        <div class="client-list">
+            <div class="client-card" *ngFor="let element of dataSource" (click)="onOpenModal($event, element)">
+
+                <!-- Avatar -->
+                <div class="avatar">
+                    <mat-icon>business</mat-icon>
+                </div>
+
+                <!-- Name -->
+                <div class="cc-main">
+                    <a [href]="'#/companies/' + element.companyId" target="_blank" class="company-link cc-name"
+                        (click)="$event.stopPropagation()">
+                        {{ element.companyName }}
+                    </a>
+                </div>
+
+                <!-- Employees -->
+                <div class="cc-col">
+                    <div class="cc-col-label">Employees</div>
+                    <div class="cc-line">
+                        <mat-icon>group</mat-icon>
+                        <span class="cc-text">{{ getEmployeeNames(element.employees) || '—' }}</span>
+                    </div>
+                </div>
+
+                <!-- Account managers -->
+                <div class="cc-col">
+                    <div class="cc-col-label">Account Manager(s)</div>
+                    <div class="cc-line">
+                        <mat-icon>manage_accounts</mat-icon>
+                        <span class="cc-text">{{ getEmployeeNames(element.accountManagers) || '—' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- ── Empty state ── -->
+    <ng-template #emptyView>
+        <div *ngIf="!isLoading" class="empty-view">
+            <mat-icon class="empty-icon">hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No clients found</h2>
+            <p class="empty-description">There are currently no companies to display. Please add companies.</p>
+        </div>
+    </ng-template>
+
+    <!-- ── Paginator ── -->
+    @if((pagination.totalRecords || 10) > 10) {
+    <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+        [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page"
+        (page)="onPageChange($event)" class="responsive-paginator">
+    </mat-paginator>
+    }
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+    {{ alertMessage }}
+</ngb-alert>

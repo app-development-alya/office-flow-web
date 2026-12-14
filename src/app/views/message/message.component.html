@@ -1,0 +1,100 @@
+<div class="centered-container">
+    <button mat-icon-button class="close-dialog-btn" (click)="dialogRef.close()">
+        <mat-icon>close</mat-icon>
+    </button>
+    <div class="chat-container">
+        <div class="employee-list">
+            <div class="loader-container" *ngIf="isEmployeesLoading">
+                <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+                <p style="margin-top:6px;">Loading employees...</p>
+            </div>
+
+            <ng-container *ngIf="!isEmployeesLoading">
+
+                <mat-form-field appearance="outline" class="search-bar">
+                    <mat-label>Search employees</mat-label>
+                    <input matInput [formControl]="participantsInputControl" placeholder="Type to search" />
+                </mat-form-field>
+
+                <div class="employee-item" *ngFor="let emp of filteredEmployees | async" #employeeItem
+                    [attr.data-emp-id]="emp.id" [class.active]="selectedEmployee?.id === emp.id"
+                    [class.has-unread]="emp.unreadCount && emp.unreadCount > 0" (click)="selectChatEmployee(emp)">
+                    <img [src]="emp.imageUrl || defaultAvatar" class="avatar">
+                    <div class="emp-info">
+                        <span class="emp-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                        <span class="unread-badge" *ngIf="emp.unreadCount && emp.unreadCount > 0">{{ emp.unreadCount
+                            }}</span>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div *ngIf="!(filteredEmployees | async)?.length" class="empty-list">
+                    No employees found
+                </div>
+
+            </ng-container>
+        </div>
+
+        <div class="message-panel">
+            <div class="select-user-placeholder" *ngIf="!selectedEmployee">
+                <mat-icon class="placeholder-icon">chat_bubble_outline</mat-icon>
+                <p>Select an employee to start messaging</p>
+            </div>
+
+            <ng-container *ngIf="selectedEmployee">
+                <div class="message-header">
+                    <img [src]="selectedEmployee.imageUrl || defaultAvatar" class="header-avatar" alt="" />
+                    <div class="header-name">{{ selectedEmployee.firstName }} {{ selectedEmployee.lastName }}</div>
+
+                    <button mat-icon-button class="call-btn" [disabled]="!canCall" (click)="callSelected()"
+                        [attr.aria-label]="'Call ' + selectedEmployee.firstName"
+                        [title]="canCall ? 'Call ' + selectedEmployee.firstName : 'Call unavailable'">
+                        <mat-icon>call</mat-icon>
+                    </button>
+                </div>
+
+                <div class="messages-container" #scrollMe (scroll)="onScroll($event)">
+
+                    <div class="loading-more" *ngIf="isLoadingMore">
+                        <mat-progress-spinner mode="indeterminate" diameter="25"></mat-progress-spinner>
+                    </div>
+
+                    <div class="messages-loader" *ngIf="isMessagesLoading">
+                        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+                    </div>
+
+                    <ng-container *ngIf="!isMessagesLoading">
+                        <div *ngFor="let msg of messages" class="message-row"
+                            [class.me]="msg.senderId === loggedInUserId">
+                            <img [src]="getMessageAvatar(msg)" class="msg-avatar">
+                            <div class="bubble">
+                                <span>{{ msg.message }}</span>
+                                <div class="timestamp">{{ msg.createdAt | date:'short' }}</div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                </div>
+
+                <form class="send-box" [formGroup]="messageForm">
+                    <mat-form-field appearance="outline" class="msg-input" subscriptSizing="dynamic">
+                        <textarea matInput rows="1" cdkTextareaAutosize cdkAutosizeMaxRows="4"
+                            placeholder="Type your message..." formControlName="message"
+                            (keydown.enter)="onEnter($event)"></textarea>
+                    </mat-form-field>
+                    <button mat-icon-button class="send-btn" type="button"
+                        [disabled]="!messageForm.value.message?.trim() || isSendingMessage" (click)="onSendMessage()">
+                        <mat-icon>send</mat-icon>
+                    </button>
+                </form>
+
+            </ng-container>
+
+        </div>
+
+    </div>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

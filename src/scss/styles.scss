@@ -1,0 +1,396 @@
+/* You can add global styles to this file, and also import other style files */
+
+@use '@angular/material' as mat;
+
+// If you want to override variables do it here
+@import "variables";
+
+// Import styles with default layout.
+@import "@coreui/coreui/scss/coreui";
+
+// Import Chart.js custom tooltips styles
+@import "@coreui/chartjs/scss/coreui-chartjs";
+
+// Custom styles for this theme
+@import "theme";
+
+//@import "fixes";
+
+// If you want to add custom CSS you can put it here.
+@import "custom";
+
+// Examples
+// We use those styles to show code examples, you should remove them in your application.
+@import "examples";
+
+@import "../../node_modules/@angular/material/prebuilt-themes/indigo-pink.css";
+
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons");
+@import '@angular/cdk/overlay-prebuilt.css';
+
+
+$brand-primary: (
+  50:  #e6eaf0,
+  100: #c0cbdc,
+  200: #96a9c5,
+  300: #6c87ad,
+  400: #4d6d9c,
+  500: #001c4c,
+  600: #001943,
+  700: #001538,
+  800: #00112e,
+  900: #000a1e,
+  A100: #6c87ad,
+  A200: #4d6d9c,
+  A400: #001943,
+  A700: #00112e,
+  contrast: (
+    50: rgba(0, 0, 0, 0.87),
+    100: rgba(0, 0, 0, 0.87),
+    200: rgba(0, 0, 0, 0.87),
+    300: white,
+    400: white,
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+    A100: rgba(0, 0, 0, 0.87),
+    A200: white,
+    A400: white,
+    A700: white,
+  )
+);
+
+$my-primary: mat.m2-define-palette($brand-primary, 500);
+$my-accent: mat.m2-define-palette(mat.$m2-pink-palette, A200, A100, A400);
+$my-warn: mat.m2-define-palette(mat.$m2-red-palette);
+
+$my-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $my-primary,
+    accent: $my-accent,
+    warn: $my-warn,
+  ),
+  typography: mat.m2-define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($my-theme);
+
+.white-snackbar {
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+}
+
+.mat-mdc-snack-bar-container {
+  &.white-snackbar {
+    --mdc-snackbar-container-color: rgba(255, 255, 255, 1);
+    --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --box-sizing: border-box;
+    --mat-mdc-snack-bar-button-color: black;
+    --mdc-snackbar-supporting-text-color: black;
+  }
+}
+
+::ng-deep .mat-badge-content {
+  background: red !important;
+  color: black !important
+}
+
+.mat-cell {
+  font-size: 12px;
+  /* Set your desired font size */
+  font-weight: bold;
+  /* Set font weight as needed */
+  font-family: Arial, sans-serif;
+  /* Set your desired font family */
+}
+
+.mat-tab-label {
+  font-size: 10px !important;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  scrollbar-width: none;
+  /* For Firefox */
+  -ms-overflow-style: none;
+  /* For Internet Explorer and Edge */
+}
+
+::ng-deep .fc a {
+  text-decoration: none !important;
+}
+
+:root {
+  --fc-border-color: black;
+  --fc-daygrid-event-dot-width: 5px;
+  --fc-text-decoration: none;
+  --fc-toolbar-height: 80px;
+  --fc-color: rgb(21, 20, 20);
+  --fc-icon-color: white !important;
+}
+
+.fc * {
+  text-decoration: var(--fc-text-decoration) !important;
+  color: var(--fc-color);
+}
+
+.fc-icon * {
+  color: var(--fc-icon-color) !important;
+}
+
+.fc-button * {
+  color: var(--fc-icon-color) !important;
+}
+
+.no-scrollbar {
+  --scrollbar-size: 0px;
+  --scrollbar-padding: 0px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:root {
+  --cui-primary: #001c4c;
+  --cui-primary-rgb: 0, 28, 76;
+}
+
+.custom-sidebar {
+  --cui-sidebar-bg: #ffffff !important;
+  --cui-sidebar-border-width: 0 !important;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ===== GLASS LOOK — shared by the sidebar and its submenu panel ===== */
+@mixin glass-selected {
+  color: var(--cui-primary, #001c4c);
+  background: linear-gradient(135deg, rgba(77, 125, 200, 0.24), rgba(77, 125, 200, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(77, 125, 200, 0.18);
+}
+
+/* No backdrop-filter on the sidebar itself: it would re-anchor the fixed .nav-flyout inside it */
+c-sidebar.sidebar {
+  background: linear-gradient(180deg, #fbfcfe 0%, #eef2f8 55%, #e3e9f2 100%);
+}
+
+/* .sidebar-nav is needed here: CoreUI sets its defaults on that class, which beats the bare element */
+c-sidebar-nav.sidebar-nav {
+  --cui-sidebar-nav-link-color: #374151;
+  --cui-sidebar-nav-link-padding-x: 0.75rem;
+  --cui-sidebar-nav-link-padding-y: 0.625rem;
+  --cui-sidebar-nav-link-border-radius: 8px;
+  --cui-sidebar-nav-link-hover-bg: rgba(255, 255, 255, 0.75);
+  --cui-sidebar-nav-link-hover-color: var(--cui-primary, #001c4c);
+  --cui-sidebar-nav-link-active-color: var(--cui-primary, #001c4c);
+  --cui-sidebar-nav-link-icon-color: #4d6d9c; // brand-primary 400
+  --cui-sidebar-nav-link-hover-icon-color: var(--cui-primary, #001c4c);
+  --cui-sidebar-nav-link-active-icon-color: var(--cui-primary, #001c4c);
+  --cui-sidebar-nav-group-bg: transparent;
+  --cui-sidebar-nav-group-toggle-show-color: #374151;
+  --cui-sidebar-nav-group-indicator-color: #6c87ad; // brand-primary 300
+  --cui-sidebar-nav-group-indicator-hover-color: var(--cui-primary, #001c4c);
+
+  /* ===== TOP-LEVEL ITEMS (incl. group toggles like "HR", "Marketing") ===== */
+  > .nav-item,
+  > .nav-group {
+    margin: 1px 0;
+  }
+
+  > .nav-item > .nav-link,
+  > .nav-group > .nav-group-toggle {
+    font-weight: 500;
+
+    &.active {
+      @include glass-selected;
+    }
+  }
+
+  .nav-link.active {
+    font-weight: 600;
+    position: relative;
+  }
+
+  /* count badge sits next to the chevron instead of mid-row */
+  .nav-group-toggle:has(.badge:not(:empty))::after {
+    margin-left: 8px;
+  }
+
+  /* ===== SUB MENU (nav-group-items) — visually demoted vs top level ===== */
+.nav-group-items {
+    position: relative;
+    background: rgba(0, 28, 76, 0.03);
+    border-radius: 6px;
+    margin: 2px 0 6px;
+
+    /* vertical guide line running through the sub-list */
+    &::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: rgba(0, 28, 76, 0.12);
+    }
+
+    .nav-link {
+      font-size: 12px;
+      font-weight: 400;
+      color: #4d6d9c; // brand-primary 400
+      padding: 0.5rem 0.9rem 0.5rem 2.5rem;
+      border-radius: 6px;
+      margin: 1px 6px;
+
+      &:hover {
+        color: #001c4c;
+        background: rgba(0, 28, 76, 0.05);
+        transform: none; // don't slide sub items, keep it calm
+      }
+
+      &.active {
+        color: var(--cui-primary, #001c4c);
+        font-weight: 600;
+        background: rgba(0, 28, 76, 0.08);
+
+        /* accent bar for sub-items, aligned to the guide line */
+        &::before {
+          content: "";
+          position: absolute;
+          left: 16px;
+          width: 2px;
+          top: 6px;
+          bottom: 6px;
+          background: var(--cui-primary, #001c4c);
+        }
+      }
+    }
+
+    /* swap the bullet dot for something a bit more refined */
+    .nav-icon-bullet {
+      width: 5px;
+      height: 5px;
+      background: #96a9c5; // brand-primary 200
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .nav-link.active .nav-icon-bullet {
+      background: var(--cui-primary, #001c4c);
+    }
+
+    /* ===== NESTED SUB-SUB MENU (3rd level, e.g. Work Log / Bank Details) ===== */
+    .nav-group-items {
+      background: transparent;
+
+      &::before {
+        left: 32px;
+      }
+
+      .nav-link {
+        padding-left: 3.4rem;
+        font-size: 11.5px;
+        color: #6c87ad; // brand-primary 300
+      }
+
+      .nav-icon-bullet {
+        width: 4px;
+        height: 4px;
+        background: #c0cbdc; // brand-primary 100
+      }
+    }
+  }
+
+  // section labels (if you use nav-title / nav-group headers)
+  .nav-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    padding: 1rem 0.9rem 0.4rem;
+  }
+}
+
+/* same row height collapsed and expanded, so icons don't jump on hover */
+.sidebar-narrow-unfoldable:not(:hover) c-sidebar-nav.sidebar-nav {
+  --cui-sidebar-nav-link-padding-y: 0.625rem;
+}
+
+/* ===== SUBMENU PANEL — opens to the right of the sidebar (not on small screens) ===== */
+.flyout-mode c-sidebar-nav {
+  .nav-group > .nav-group-items {
+    display: none !important; // shown in .nav-flyout instead
+  }
+
+  .nav-group > .nav-group-toggle::after {
+    transform: rotate(-90deg) !important; // always points at the panel
+  }
+
+  .nav-group > .nav-group-toggle.flyout-open {
+    color: var(--cui-primary, #001c4c);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(0, 28, 76, 0.1);
+  }
+
+  /* the active child is hidden, so its parent shows as the current page */
+  .nav-group:has(.nav-link.active) > .nav-group-toggle {
+    @include glass-selected;
+    font-weight: 600;
+
+    .nav-icon {
+      color: var(--cui-primary, #001c4c);
+    }
+  }
+}
+
+.nav-flyout {
+  position: fixed;
+  left: var(--cui-sidebar-width, 256px);
+  min-width: 220px;
+  overflow-y: auto;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(238, 242, 248, 0.74));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 8px 8px 24px rgba(0, 28, 76, 0.12);
+
+  c-sidebar-nav.sidebar-nav {
+    --cui-sidebar-nav-link-hover-bg: rgba(0, 28, 76, 0.06);
+
+    .nav-icon {
+      display: none; // only bullets here, no real icons
+    }
+
+    .nav-group-toggle {
+      gap: 12px;
+    }
+
+    .nav-group-items .nav-link {
+      padding-left: 1.75rem;
+    }
+  }
+}
+
+/* collapsed sidebar shrinks when not hovered, so its panel goes with it */
+.sidebar-narrow-unfoldable:not(:hover) .nav-flyout {
+  display: none;
+}
+
+.mat-button-toggle-checked {
+  background-color: var(--cui-primary, #001c4c) !important;
+  color: white !important;
+}
+
+.cdk-overlay-container {
+  z-index: 1000001; // above the CoreUI sidebar (which is ~1030+ depending on version)
+}

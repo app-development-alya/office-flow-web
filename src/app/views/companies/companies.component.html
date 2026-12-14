@@ -1,0 +1,652 @@
+<mat-progress-bar *ngIf="isLoading" mode="indeterminate" class="progress-overlay"></mat-progress-bar>
+
+<div class="page-wrap">
+
+  <div class="topbar">
+    <c-breadcrumb>
+      <c-breadcrumb-item [active]="true" class="breadcrumb-label" style="font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    </c-breadcrumb>
+    <div class="topbar-actions" *ngIf="isSuperAdmin() || isAdmin()">
+      <button mat-stroked-button (click)="openCompanyEmployees()" class="action-chip">
+        <mat-icon>group</mat-icon> Client Employees
+      </button>
+      <button mat-flat-button color="primary" (click)="togglePanel()" class="action-chip">
+        <mat-icon>{{ panelOpenState ? 'close' : 'add' }}</mat-icon>
+        {{ panelOpenState ? 'Cancel' : 'Add Client' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="add-panel" *ngIf="panelOpenState">
+    <div class="panel-head">
+      <div class="panel-head__icon"><mat-icon>domain_add</mat-icon></div>
+      <div class="panel-head__text">
+        <div class="panel-head__title">New Client</div>
+        <div class="panel-head__sub">Add a company to your client list</div>
+      </div>
+    </div>
+
+    <div class="ai-sources">
+
+      <div class="ai-source" [class.ai-source--filled]="companyAiText.value.length > 0">
+        <div class="ai-source__head">
+          <mat-icon class="ai-source__icon">notes</mat-icon>
+          <span class="ai-source__title">Paste text</span>
+          <mat-icon class="ai-source__check" *ngIf="companyAiText.value.length > 0">check_circle</mat-icon>
+        </div>
+        <mat-form-field appearance="outline" class="ai-source__field" subscriptSizing="dynamic">
+          <mat-label>Paste company details</mat-label>
+          <textarea matInput #companyAiText rows="4" maxlength="3000" [disabled]="isGeneratingCompanyDraft"
+            placeholder="e.g. trade licence text, or: Bluewave Trading LLC, DMCC, licence 12345, contact Rahul Menon 050 123 4567"></textarea>
+          <mat-hint align="end">{{ companyAiText.value.length }} / 3000</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="ai-sources__divider" aria-hidden="true">
+        <span>or</span>
+      </div>
+
+      <div class="ai-source" [class.ai-source--filled]="!!companyAiFile">
+        <div class="ai-source__head">
+          <mat-icon class="ai-source__icon">description</mat-icon>
+          <span class="ai-source__title">Upload file</span>
+          <mat-icon class="ai-source__check" *ngIf="companyAiFile">check_circle</mat-icon>
+        </div>
+        <div class="ai-source__file">
+          <input #companyAiFileInput type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp"
+            (change)="onCompanyAiFileSelected($event)" />
+          <button mat-stroked-button type="button" class="ai-upload-btn" [disabled]="isGeneratingCompanyDraft"
+            (click)="companyAiFileInput.click()">
+            <mat-icon>upload_file</mat-icon> Upload document
+          </button>
+          @if (companyAiFile) {
+          <button type="button" class="ai-chip" [disabled]="isGeneratingCompanyDraft" (click)="clearCompanyAiFile()">
+            {{ companyAiFile.name }} <mat-icon>close</mat-icon>
+          </button>
+          } @else {
+          <span class="ai-source__hint">PDF, PNG, JPG or WEBP</span>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ai-panel__footer">
+      <!-- <div class="ai-panel__tip">
+        <mat-icon>lightbulb_outline</mat-icon>
+        Use either one, or both together. At least one is needed.
+      </div> -->
+      <button mat-flat-button color="primary" type="button" class="action-chip" [disabled]="isGeneratingCompanyDraft"
+        (click)="onGenerateCompanyDraft(companyAiText.value)">
+        <mat-icon>auto_awesome</mat-icon>
+        {{ isGeneratingCompanyDraft ? 'Generating...' : 'Generate' }}
+      </button>
+    </div>
+
+    @if (companyDuplicate) {
+    <div class="ai-warn" role="alert">
+      <div class="ai-warn__icon"><mat-icon>error_outline</mat-icon></div>
+      <div class="ai-warn__body">
+        <div class="ai-warn__title">A company named "{{ companyDuplicate.name }}" already exists</div>
+      </div>
+    </div>
+    }
+
+    @if (companyAiWarnings.length) {
+    <div class="ai-warn" role="alert">
+      <div class="ai-warn__icon"><mat-icon>error_outline</mat-icon></div>
+      <div class="ai-warn__body">
+        <ul class="ai-warn__list">
+          @for (w of companyAiWarnings; track $index) {
+          <li>{{ w }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+    }
+
+    @if (companyDrafted) {
+    <div class="ai-result" role="status">
+      <div class="ai-result__head">
+        <div class="ai-result__icon"><mat-icon>auto_awesome</mat-icon></div>
+        <div class="ai-result__text">
+          <div class="ai-result__title">Draft generated</div>
+          <div class="ai-result__sub">AI-generated draft. Please review before submitting.</div>
+        </div>
+      </div>
+
+      @if (companyDocType || companyDocExpiry || (canOfferKyc && !kycDocument.file)) {
+      <div class="ai-result__meta">
+        @if (companyDocType) {
+        <div class="ai-result__item">
+          <mat-icon>description</mat-icon>
+          <span class="ai-result__label">Detected document</span>
+          <strong>{{ docTypeLabel(companyDocType) }}</strong>
+        </div>
+        }
+
+        @if (companyDocExpiry) {
+        <div class="ai-result__item" [class.ai-result__item--expired]="companyDocExpired">
+          <mat-icon>{{ companyDocExpired ? 'event_busy' : 'event' }}</mat-icon>
+          <span class="ai-result__label">Expiry</span>
+          <strong>{{ companyDocExpiry | date:'dd/MM/yyyy' }}</strong>
+          @if (companyDocExpired) {
+          <span class="ai-result__badge">Expired</span>
+          }
+        </div>
+        }
+
+        @if (canOfferKyc || kycFromDraft) {
+        <div class="ai-result__action-row">
+          <mat-checkbox color="primary" [checked]="kycFromDraft" (change)="onUseAsKycChange($event.checked)">
+            Use this document as KYC
+          </mat-checkbox>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
+
+    <form [formGroup]="companyForm" novalidate class="company-form">
+
+      <section class="form-section">
+        <h3 class="form-section__title">Company</h3>
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">
+              Name is required
+            </mat-error>
+          </mat-form-field>
+
+          <div class="field-with-check name-field-group">
+            <mat-form-field appearance="outline">
+              <mat-label>Trading Name</mat-label>
+              <input matInput formControlName="tradingName" />
+            </mat-form-field>
+            <mat-checkbox class="same-as-name-checkbox same-as-check" [checked]="sameAsTradingName"
+              (change)="onSameAsNameChange('tradingName', $event.checked)" color="primary">
+              Same as Name
+            </mat-checkbox>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Legal Type</mat-label>
+            <input matInput formControlName="legalType" [matAutocomplete]="legalTypeAuto" />
+            <mat-autocomplete #legalTypeAuto="matAutocomplete">
+              <mat-option *ngFor="let type of filteredLegalTypes | async" [value]="type">
+                {{ type }}
+              </mat-option>
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Registration Authority</mat-label>
+            <input matInput formControlName="registrationAuthority" [matAutocomplete]="authorityAuto" />
+            <mat-autocomplete #authorityAuto="matAutocomplete">
+              <mat-option *ngFor="let authority of filteredAuthorities | async" [value]="authority">
+                {{ authority }}
+              </mat-option>
+              <mat-option
+                *ngIf="(filteredAuthorities | async)?.length === 0 && companyForm.get('registrationAuthority')?.value"
+                [value]="companyForm.get('registrationAuthority')?.value">
+                Use "{{ companyForm.get('registrationAuthority')?.value }}"
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error
+              *ngIf="companyForm.get('registrationAuthority')?.invalid && companyForm.get('registrationAuthority')?.touched">
+              Registration authority is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>License Number</mat-label>
+            <input matInput formControlName="licenseNumber" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>TRN Number</mat-label>
+            <input type="number" matInput formControlName="trnNumber" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Incorporation Date</mat-label>
+            <input matInput [matDatepicker]="incDatePicker" formControlName="incorporationDate" />
+            <mat-datepicker-toggle matSuffix [for]="incDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #incDatePicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Incorporation Place</mat-label>
+            <input matInput formControlName="incorporationPlace" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Industry Type</mat-label>
+            <mat-chip-grid #industryChipList aria-label="Industry type selection">
+              @for (industry of selectedIndustryTypes; track industry) {
+              <mat-chip-row [removable]="true" (removed)="removeIndustryType(industry)">
+                {{ industry }}<mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip-row>
+              }
+              <input #industryInput placeholder="Search or type to add..." [matAutocomplete]="industryAuto"
+                [formControl]="industryInputControl" [matChipInputFor]="industryChipList"
+                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                (matChipInputTokenEnd)="addIndustryTypeFromInput($event)" (blur)="onIndustryInputBlur()" />
+            </mat-chip-grid>
+
+            <mat-autocomplete #industryAuto="matAutocomplete" (optionSelected)="selectIndustryType($event)">
+              @for (industry of filteredIndustryTypes | async; track industry) {
+              <mat-option [value]="industry">
+                <span>{{ industry }}</span>
+                <mat-icon *ngIf="selectedIndustryTypes.includes(industry)" color="primary"
+                  class="option-check">check</mat-icon>
+              </mat-option>
+              }
+              <mat-option *ngIf="showAddIndustryOption()" [value]="industryInputControl.value">
+                Use "{{ industryInputControl.value }}"
+              </mat-option>
+            </mat-autocomplete>
+
+            <mat-error *ngIf="companyForm.get('industryType')?.invalid && companyForm.get('industryType')?.touched">
+              Industry type is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Activities</mat-label>
+            <textarea matInput formControlName="natureOfBusiness" rows="1" cdkTextareaAutosize cdkAutosizeMinRows="1"
+              cdkAutosizeMaxRows="8">
+  </textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" *ngIf="regions.length > 1">
+            <mat-label>Regions <span>*</span></mat-label>
+            <mat-chip-grid #chipList aria-label="Region selection">
+              @for (region of selectedRegions; track region) {
+              <mat-chip-row [removable]="true" (removed)="removeRegion(region)">
+                {{ region.name }}<mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip-row>
+              }
+              <input #regionInput placeholder="Search region…" [matAutocomplete]="auto"
+                [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+            </mat-chip-grid>
+            <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+              <mat-option *ngFor="let region of filteredRegions | async" [value]="region">
+                <span>{{ region.name }}</span>
+                <mat-icon *ngIf="selectedRegions.includes(region)" color="primary" class="option-check">check</mat-icon>
+              </mat-option>
+            </mat-autocomplete>
+          </mat-form-field>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="form-section__title">Addresses</h3>
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Address</mat-label>
+            <textarea matInput formControlName="address"></textarea>
+            <mat-error *ngIf="companyForm.get('address')?.invalid && companyForm.get('address')?.touched">
+              Address is required
+            </mat-error>
+          </mat-form-field>
+
+          <div class="field-with-check address-field-group">
+            <mat-form-field appearance="outline">
+              <mat-label>Registered Address</mat-label>
+              <textarea matInput formControlName="registeredAddress"></textarea>
+            </mat-form-field>
+            <mat-checkbox class="same-as-address-checkbox same-as-check" [checked]="sameAsAddressRegistered"
+              (change)="onSameAsAddressChange('registeredAddress', $event.checked)" color="primary">
+              Same as Address
+            </mat-checkbox>
+          </div>
+
+          <div class="field-with-check address-field-group">
+            <mat-form-field appearance="outline">
+              <mat-label>Business Address</mat-label>
+              <textarea matInput formControlName="businessAddress"></textarea>
+            </mat-form-field>
+            <mat-checkbox class="same-as-address-checkbox same-as-check" [checked]="sameAsAddressBusiness"
+              (change)="onSameAsAddressChange('businessAddress', $event.checked)" color="primary">
+              Same as Address
+            </mat-checkbox>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="form-section__title">Contact</h3>
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" />
+            <mat-error *ngIf="companyForm.get('email')?.invalid && companyForm.get('email')?.touched">
+              <ng-container *ngIf="companyForm.get('email')?.errors?.['required']">Email is required</ng-container>
+              <ng-container *ngIf="companyForm.get('email')?.errors?.['invalidEmails']">
+                Please enter valid email addresses separated by commas.
+              </ng-container>
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Person</mat-label>
+            <input matInput formControlName="contactPerson" />
+            <mat-error *ngIf="companyForm.get('contactPerson')?.invalid && companyForm.get('contactPerson')?.touched">
+              Contact person is required
+            </mat-error>
+          </mat-form-field>
+
+          <div class="phone-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Country Code</mat-label>
+              <mat-select formControlName="countryCode">
+                <mat-option *ngFor="let country of countries" [value]="country.code">
+                  {{ country.name }} ({{ country.code }})
+                </mat-option>
+              </mat-select>
+              <mat-error
+                *ngIf="companyForm.controls['countryCode'].invalid && companyForm.controls['countryCode'].touched">
+                Country code is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Phone Number</mat-label>
+              <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$" />
+              <mat-error
+                *ngIf="companyForm.controls['phoneNumber'].invalid && companyForm.controls['phoneNumber'].touched">
+                <ng-container *ngIf="companyForm.controls['phoneNumber'].errors?.['required']">Phone number is
+                  required</ng-container>
+                <ng-container *ngIf="companyForm.controls['phoneNumber'].errors?.['pattern']">Please enter a valid
+                  phone number</ng-container>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="form-section__title">Financial year</h3>
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Financial Year Start Date</mat-label>
+            <input matInput [matDatepicker]="fyStartDatePicker" formControlName="financialYearStartDate" />
+            <mat-datepicker-toggle matSuffix [for]="fyStartDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #fyStartDatePicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Financial Year End Date</mat-label>
+            <input matInput [matDatepicker]="fyEndDatePicker" formControlName="financialYearEndDate" />
+            <mat-datepicker-toggle matSuffix [for]="fyEndDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #fyEndDatePicker></mat-datepicker>
+          </mat-form-field>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="form-section__title">Docman</h3>
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Docman Client</mat-label>
+            <input type="text" matInput [formControl]="docmanSearchControl" [matAutocomplete]="docmanAuto"
+              placeholder="Search client..." />
+            <mat-autocomplete #docmanAuto="matAutocomplete" (optionSelected)="onDocmanSelect($event)">
+              @for (client of filteredDocmanClients; track client) {
+              <mat-option [value]="client.id">{{ client.username }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <div class="docman-warning" *ngIf="!companyForm.get('docmanClientId')?.value && isDocmanLoading">
+            <mat-progress-spinner diameter="16" mode="indeterminate"></mat-progress-spinner>
+            Loading docman clients...
+          </div>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="form-section__title">KYC document</h3>
+        <div class="kyc-fields">
+          <div class="kyc-file-field">
+            <label class="kyc-file-label">Document File</label>
+            <input #kycFileInput type="file" (change)="onKycFileSelected($event)"
+              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="kyc-file-input" />
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Document Type</mat-label>
+            <mat-select [(ngModel)]="kycDocument.type" [ngModelOptions]="{ standalone: true }">
+              <mat-option *ngFor="let t of kycTypes" [value]="t">{{ t.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Expiry Date</mat-label>
+            <input matInput [(ngModel)]="kycDocument.expiry" [ngModelOptions]="{ standalone: true }"
+              [matDatepicker]="kycPicker" />
+            <mat-datepicker-toggle matSuffix [for]="kycPicker"></mat-datepicker-toggle>
+            <mat-datepicker #kycPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="kyc-file-field">
+            <mat-label>Description</mat-label>
+            <input matInput [(ngModel)]="kycDocument.description" [ngModelOptions]="{ standalone: true }" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <div class="panel-footer">
+        <button mat-flat-button color="primary" (click)="addCompany()"
+          [disabled]="companyForm.invalid || isLoading || !isKycValid()" class="action-chip">
+          <mat-icon>check</mat-icon> Submit
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="search-row">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input #searchInput (keyup)="applyFilter($event)" placeholder="Search by name" />
+      <button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)" class="clear-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="search-row-actions">
+      <button mat-stroked-button (click)="clearFilters()" [disabled]="!hasActiveFilters()" class="action-chip">
+        <mat-icon>clear_all</mat-icon> Clear
+      </button>
+
+      <button mat-stroked-button (click)="toggleFilterPanel()" class="action-chip filter-toggle-btn">
+        <mat-icon>{{ filterPanelOpen ? 'close' : 'filter_list' }}</mat-icon>
+        {{ filterPanelOpen ? 'Close' : 'Filters' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-panel" *ngIf="filterPanelOpen">
+    <div class="panel-head">
+      <div class="panel-head__icon"><mat-icon>filter_list</mat-icon></div>
+      <div class="panel-head__text">
+        <div class="panel-head__title">Filters</div>
+        <div class="panel-head__sub">Narrow down the clients list</div>
+      </div>
+    </div>
+
+    <div class="filter-panel-body">
+      <div class="filter-group">
+        <label class="filter-group-label">Status</label>
+        <mat-button-toggle-group [(ngModel)]="pendingServiceFilter" class="toggle-group" appearance="legacy">
+          <mat-button-toggle value="all">All</mat-button-toggle>
+          <mat-button-toggle value="active">Active</mat-button-toggle>
+          <mat-button-toggle value="inactive">Inactive</mat-button-toggle>
+          @if(isSuperAdmin()) {
+          <mat-button-toggle value="noservice">No Service</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <mat-form-field appearance="outline" class="service-chip-field">
+        <mat-label>Category</mat-label>
+        <mat-select [(ngModel)]="pendingSelectedCategory" (selectionChange)="onPendingCategoryChange()">
+          <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat.name }}</mat-option>
+        </mat-select>
+        <mat-icon *ngIf="pendingSelectedCategory" matSuffix
+          (click)="pendingSelectedCategory = null; onPendingCategoryChange()" style="cursor:pointer;">close</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="service-chip-field">
+        <mat-label>Services</mat-label>
+        <mat-chip-grid #serviceChipList aria-label="Service selection">
+          @for (service of pendingSelectedServices; track service.id) {
+          <mat-chip-row [removable]="true" (removed)="removePendingService(service)">
+            {{ service.name }}<mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip-row>
+          }
+          <input #serviceInput placeholder="Search services…" [matAutocomplete]="serviceAuto"
+            [formControl]="serviceInputControl" [matChipInputFor]="serviceChipList"
+            [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" />
+        </mat-chip-grid>
+        <mat-autocomplete #serviceAuto="matAutocomplete" (optionSelected)="selectPendingService($event)">
+          @for (service of filteredServices | async; track service.id) {
+          <mat-option [value]="service">
+            <span>{{ service.name }}</span>
+            <mat-icon *ngIf="pendingSelectedServices.includes(service)" color="primary"
+              class="option-check">check</mat-icon>
+          </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+
+    <div class="panel-footer filter-panel-footer">
+      <div class="filter-toggle-wrap">
+        <mat-slide-toggle color="primary" [(ngModel)]="showOnlyPendingDetails">
+          <span style="font-size: 13px;">Show Only Missing Details</span>
+        </mat-slide-toggle>
+      </div>
+      <button mat-flat-button color="primary" (click)="applyFilters()" class="action-chip">
+        <mat-icon>check</mat-icon> Apply
+      </button>
+    </div>
+  </div>
+
+  <div class="applied-chips" *ngIf="appliedFilters.length > 0">
+    <ng-container *ngFor="let f of appliedFilters">
+      <span class="applied-chip">
+        <span class="applied-chip-key">{{ f.key }}:</span>
+        <span class="applied-chip-val">{{ f.value.join(', ') }}</span>
+        <mat-icon class="applied-chip-remove" (click)="f.onRemove()">close</mat-icon>
+      </span>
+    </ng-container>
+  </div>
+
+  <div class="summary-bar">
+    <div class="summary-group">
+      <span class="summary-label">{{ pagination.totalRecords }} clients</span>
+      <button mat-icon-button class="summary-export" *ngIf="dataSource.length > 0" (click)="getAllCompaniesAndExport()"
+        matTooltip="Export list">
+        <mat-icon color="primary">download</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="client-list" *ngIf="isLoadingClients">
+    <div class="client-card client-card--skeleton" *ngFor="let row of skeletonRows">
+      <div class="avatar skeleton-bar" style="width:40px;height:40px;border-radius:50%"></div>
+      <div class="cc-main">
+        <span class="skeleton-bar" style="width:55%;height:14px"></span>
+        <span class="skeleton-bar" style="width:80%;margin-top:8px"></span>
+      </div>
+      <div class="cc-contact">
+        <span class="skeleton-bar" style="width:70%"></span>
+        <span class="skeleton-bar" style="width:40%;margin-top:8px"></span>
+      </div>
+      <div class="cc-kyc">
+        <span class="skeleton-bar skeleton-pill" style="width:90px"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="client-list" *ngIf="!isLoadingClients && dataSource.length > 0">
+    <div class="client-card" *ngFor="let element of dataSource; trackBy: trackById" (click)="onRowClicked(element)">
+
+      <div class="avatar">{{ initials(element.name) }}</div>
+
+      <div class="cc-main">
+        <div class="cc-name">{{ element.name }}</div>
+        <div class="cc-address" [title]="element.address">
+          <mat-icon>place</mat-icon>
+          <span>{{ element.address || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="cc-contact">
+        <div class="cc-line" *ngIf="emailList(element) as emails">
+          <mat-icon>mail_outline</mat-icon>
+          <span class="cc-email" [title]="emails.join(', ')">{{ emails[0] || '—' }}</span>
+          <span class="more-chip" *ngIf="emails.length > 1" [title]="emails.join('\n')">
+            +{{ emails.length - 1 }}
+          </span>
+        </div>
+        <div class="cc-line">
+          <mat-icon>call</mat-icon>
+          <span>{{ element.phoneNumber || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="cc-kyc">
+        <ng-container *ngIf="kycIssues(element) as issues">
+          <span *ngFor="let i of issues | slice:0:3" class="kyc-chip" [ngClass]="'lvl-' + i.level">
+            {{ i.text }}
+          </span>
+        </ng-container>
+      </div>
+
+      <div class="cc-actions" *ngIf="isAdmin()">
+        <button mat-icon-button (click)="onOpenModal($event, element)" aria-label="Edit">
+          <mat-icon color="primary">edit</mat-icon>
+        </button>
+        <button mat-icon-button *ngIf="isSuperAdmin()" (click)="onDelete($event, element)" aria-label="Delete">
+          <mat-icon class="danger">delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-view" *ngIf="!isLoadingClients && dataSource.length === 0">
+    <div class="empty-icon-wrap"><mat-icon class="empty-icon">hourglass_bottom</mat-icon></div>
+    <h2 class="empty-title">No clients found</h2>
+    <p class="empty-description">There are currently no clients to display. Add one to get started.</p>
+  </div>
+
+  <mat-paginator *ngIf="(pagination.totalRecords || 0) > 10" [length]="pagination.totalRecords"
+    [pageSize]="pagination.pageSize" [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex"
+    aria-label="Select page" (page)="onPageChange($event)" class="responsive-paginator">
+  </mat-paginator>
+
+</div>
+
+<ngb-alert *ngIf="alertMessage !== null" (closed)="closeAlert()" class="alert-bottom-right">
+  {{ alertMessage }}
+</ngb-alert>

@@ -1,0 +1,69 @@
+<div *ngIf="isLoading" class="progress-overlay" style="margin: -5px; margin-left: -25px;">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div>
+    <div class="header-container">
+        <div style="margin-left: 0px; margin-top: 20px;">
+            <c-breadcrumb style="align-items: center;">
+                <c-breadcrumb-item [active]="true" style="font-size: 14px;">MANAGE RESOURCES
+                    CATEGORY</c-breadcrumb-item>
+            </c-breadcrumb>
+        </div>
+        <div>
+            <button mat-raised-button color="primary" style=" margin-left: auto;" (click)="addCategory()"
+                style="font-size: x-small;">
+                ADD CATEGORY
+            </button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        @if (categories.length > 0) {
+        <div *ngFor="let category of categories" class="subcategory-section">
+            <div style="margin-top: 0px; display: flex; align-items: center; width: 100%; gap: 8px;">
+                <h6 class="subcategory-header" style="margin: 0;">
+                    {{ category.name }}
+                </h6>
+                <button mat-button (click)="addSubCategory(category)">
+                    <mat-icon color="primary">add</mat-icon>
+                </button>
+                <div class="category-actions">
+                    <button mat-icon-button color="warn" (click)="deleteCategory($event, category)"
+                        title="Delete Category">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+
+
+                </div>
+            </div>
+            <div class="resource-grid">
+                <div *ngFor="let subCategory of category.subCategories" class="resource-card">
+                    <div class="resource-content">
+                        <div class="resource-description">
+                            {{ subCategory.description }}
+                        </div>
+                        <span class="file-extension">
+                            {{ subCategory.name }}
+                        </span>
+                    </div>
+                    <div class="action-buttons">
+                        <button mat-button (click)="deleteSubCategory($event, subCategory)">
+                            <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }@else if (!isLoading && selectedCategory) {
+        <div class="empty-view">
+            <mat-icon>hourglass_bottom</mat-icon>
+            <h2 class="empty-title">No Sub Category Available</h2>
+            <p class="empty-description">There are no sub categories to display.</p>
+        </div>
+        }
+    </div>
+    <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>

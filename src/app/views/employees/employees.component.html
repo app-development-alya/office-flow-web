@@ -1,0 +1,230 @@
+<div *ngIf="isLoading" class="progress-overlay">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="employees-page">
+  <div class="header-container">
+    <c-breadcrumb class="breadcrumb">
+      <c-breadcrumb-item [active]="true" class="breadcrumb-item">EMPLOYEES</c-breadcrumb-item>
+    </c-breadcrumb>
+
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" class="action-chip" (click)="navigateToCompliance()">
+        COMPLIANCE
+      </button>
+      <button mat-stroked-button color="primary" class="action-chip" (click)="navigateToBankDetails()"
+        *ngIf="isSuperAdmin()">
+        BANK DETAIL
+      </button>
+      <button mat-raised-button color="primary" class="action-chip" (click)="togglePanel()">
+        {{ panelOpenState ? 'CANCEL' : 'ADD' }}
+      </button>
+    </div>
+  </div>
+
+  <mat-expansion-panel [expanded]="panelOpenState" class="add-employee-panel">
+    <div class="add-employee-form-wrap">
+      <form [formGroup]="employeeForm" novalidate>
+        <div>
+          <mat-form-field appearance="fill" style="width: 100%;">
+            <mat-label>First name</mat-label>
+            <input matInput formControlName="firstName" />
+            <mat-error *ngIf="employeeForm.controls['firstName'].invalid && employeeForm.controls['firstName'].touched">
+              First name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div>
+          <mat-form-field appearance="fill" style="width: 100%;">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" />
+            <mat-error *ngIf="employeeForm.controls['lastName'].invalid && employeeForm.controls['lastName'].touched">
+              Last name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div>
+          <mat-form-field appearance="fill" style="width: 100%;">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" />
+            <mat-error *ngIf="employeeForm.controls['email'].invalid && employeeForm.controls['email'].touched">
+              Please enter a valid email
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div style="width: 100%;">
+          <mat-form-field appearance="fill" style="width: 25%; margin-right: 3%;">
+            <mat-label>Country Code</mat-label>
+            <mat-select formControlName="countryCode">
+              <mat-option *ngFor="let country of countries" [value]="country.code">
+                {{ country.name }} ({{ country.code }})
+              </mat-option>
+            </mat-select>
+            <mat-error
+              *ngIf="employeeForm.controls['countryCode'].invalid && employeeForm.controls['countryCode'].touched">
+              Country code is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" style="width: 72%;">
+            <mat-label>Phone number</mat-label>
+            <input matInput formControlName="phoneNumber" pattern="^(\+\d{1,3}[- ]?)?\d{10}$" />
+            <mat-error
+              *ngIf="employeeForm.controls['phoneNumber'].invalid && employeeForm.controls['phoneNumber'].touched">
+              <ng-container *ngIf="employeeForm.controls['phoneNumber'].errors?.['required']">
+                Phone number is required
+              </ng-container>
+              <ng-container *ngIf="employeeForm.controls['phoneNumber'].errors?.['pattern']">
+                Please enter a valid phone number
+              </ng-container>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div>
+          <mat-form-field appearance="fill" style="width: 100%;">
+            <mat-label>Designation</mat-label>
+            <mat-select formControlName="designation">
+              <mat-option *ngFor="let designation of designations" [value]="designation">
+                {{ designation }}
+              </mat-option>
+            </mat-select>
+            <mat-error
+              *ngIf="employeeForm.controls['designation'].invalid && employeeForm.controls['designation'].touched">
+              Designation is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="fill" style="width: 100%;">
+          <mat-label>Birthday</mat-label>
+          <input matInput formControlName="birthday" [matDatepicker]="birthdayPicker" placeholder="dd/mm/yyyy"
+            name="birthdayInput" [min]="minDate" [max]="maxDate">
+          <mat-datepicker-toggle matSuffix [for]="birthdayPicker"></mat-datepicker-toggle>
+          <mat-datepicker #birthdayPicker></mat-datepicker>
+        </mat-form-field>
+
+        <div *ngIf="regions.length > 1">
+          <mat-form-field appearance="fill" style="width: 100%;">
+            <mat-label>Regions<span>*</span></mat-label>
+            <mat-chip-grid #chipList aria-label="Region selection">
+              @for (region of selectedRegions; track region) {
+              <mat-chip-row [removable]="true" (removed)="removeRegion(region)">
+                {{ region.name }}
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip-row>
+              }
+              <input #regionInput placeholder="Search region..." [matAutocomplete]="auto"
+                [formControl]="regionInputControl" [matChipInputFor]="chipList"
+                [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" required />
+            </mat-chip-grid>
+            <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectRegion($event)">
+              <mat-option *ngFor="let region of filteredRegions | async" [value]="region">
+                <div class="region-option">
+                  <span class="region-option-name">{{ region.name }}</span>
+                  <mat-icon *ngIf="selectedRegions.includes(region)" color="primary">check</mat-icon>
+                </div>
+              </mat-option>
+            </mat-autocomplete>
+          </mat-form-field>
+        </div>
+
+        <div class="button-container">
+          <button mat-raised-button color="primary" type="button" (click)="addEmployee()"
+            [disabled]="employeeForm.invalid || isLoading">
+            SUBMIT
+          </button>
+        </div>
+      </form>
+    </div>
+  </mat-expansion-panel>
+
+  <!-- Search toolbar -->
+  <div class="employees-toolbar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input #searchInput (keyup)="applyFilter($event)" placeholder="Search employees by name" />
+      <button mat-icon-button *ngIf="searchTerm" mat-button aria-label="Clear" (click)="clearSearch(searchInput)"
+        class="clear-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="toolbar-right">
+      <mat-slide-toggle (change)="onToggleChange()" color="primary">
+        Include Resigned
+      </mat-slide-toggle>
+    </div>
+  </div>
+  <span class="employee-count">{{ pagination.totalRecords }} employees</span>
+  <!-- Employee cards -->
+  @if (dataSource.length > 0) {
+  <div class="employee-grid">
+    <div class="employee-card" *ngFor="let element of dataSource" [ngClass]="{'striked-card': isRowStriked(element)}"
+      (click)="navigateToEmployeeDetails($event, element)">
+
+      <div class="card-top">
+        <div class="emp-avatar">
+          <img *ngIf="element.imageUrl" [src]="element.imageUrl" alt="{{ element.firstName }} {{ element.lastName }}">
+          <ng-container *ngIf="!element.imageUrl">
+            <div class="avatar-initials" [style.background-color]="getBgColor(element.id!)"
+              [style.color]="getTextColor(getBgColor(element.id!))">
+              {{ getInitials(element.firstName, element.lastName) }}
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="card-actions">
+          <button mat-icon-button (click)="onOpenModal($event, element); $event.stopPropagation()" title="Edit"
+            class="action-chip-icon">
+            <mat-icon fontIcon="edit" color="primary"></mat-icon>
+          </button>
+          <button mat-icon-button (click)="deleteEmployee($event, element); $event.stopPropagation()" title="Delete"
+            class="action-chip">
+            <mat-icon fontIcon="delete" class="delete-icon"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="emp-name">{{ element.firstName }} {{ element.lastName }}</div>
+        <div class="emp-designation">{{ element.designation || 'Designation not provided' }}</div>
+        <span class="status-badge">{{ getStatus(element) }}</span>
+      </div>
+
+      <div class="card-footer">
+        <div class="contact-line" *ngIf="element.email">
+          <mat-icon>email</mat-icon>
+          <span>{{ element.email }}</span>
+        </div>
+        <div class="contact-line" *ngIf="element.phoneNumber">
+          <mat-icon>phone</mat-icon>
+          <span>{{ element.phoneNumber }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if ((pagination.totalRecords || 10) > 10) {
+  <mat-paginator [length]="pagination.totalRecords" [pageSize]="pagination.pageSize"
+    [pageSizeOptions]="[5, 10, 25, 100]" [pageIndex]="pageIndex" aria-label="Select page" (page)="onPageChange($event)"
+    class="employees-paginator">
+  </mat-paginator>
+  }
+  } @else {
+  @if (!isLoading) {
+  <div class="empty-view">
+    <mat-icon>hourglass_bottom</mat-icon>
+    <h2 class="empty-title">No Employees Available</h2>
+    <p class="empty-description">There are no employees to display. Please add employees.</p>
+  </div>
+  }
+  }
+
+  <ngb-alert *ngIf="alertMessage !== null" #staticAlert (closed)="alertMessage = null" class="alert-bottom-right">
+    {{ alertMessage }}
+  </ngb-alert>
+</div>

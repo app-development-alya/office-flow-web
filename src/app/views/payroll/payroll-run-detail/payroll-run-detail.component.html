@@ -1,0 +1,168 @@
+<div *ngIf="isLoading" class="progress-overlay">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<div class="payroll-run-detail-page" *ngIf="run">
+    <div class="header-container">
+        <c-breadcrumb class="breadcrumb">
+            <c-breadcrumb-item url="/hr/payroll" style="cursor:pointer">PAYROLL</c-breadcrumb-item>
+            <c-breadcrumb-item [active]="true" class="breadcrumb-item">
+                {{ monthLabel(run.month) }} {{ run.year }}
+            </c-breadcrumb-item>
+        </c-breadcrumb>
+
+        <div class="header-actions">
+            <button mat-stroked-button color="primary" (click)="exportToExcel()" [disabled]="!dataSource.length"
+                title="Download this payroll run as Excel" class="action-chip" style="margin-right: 16px;">
+                <mat-icon>download</mat-icon>
+                Export
+            </button>
+            <button mat-stroked-button color="primary" (click)="recompute()" [disabled]="run.status === 'paid'"
+                title="Recalculate from current salary and leave data" class="action-chip" style="margin-right: 16px;">
+                <mat-icon>refresh</mat-icon>
+                Recompute
+            </button>
+            <button mat-flat-button color="primary" (click)="markAsPaid()" [disabled]="run.status === 'paid'"
+                class="action-chip">
+                <mat-icon>{{ run.status === 'paid' ? 'check_circle' : 'payments' }}</mat-icon>
+                {{ run.status === 'paid' ? 'Paid' : 'Mark as Paid' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Run summary -->
+    <div class="run-summary">
+        <div class="summary-item">
+            <span class="summary-label">Currency</span>
+            <span class="summary-value"><span class="currency-badge" style="margin-left: 0;">{{ run.currency
+                    }}</span></span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Employees</span>
+            <span class="summary-value">{{ dataSource.length }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Total gross</span>
+            <span class="summary-value">{{ totalGross | money: run.currency }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Total net pay</span>
+            <span class="summary-value summary-net">{{ totalNet | money: run.currency }}</span>
+        </div>
+        <span class="status-badge" [ngClass]="run.status === 'paid' ? 'status-paid' : 'status-processed'">
+            {{ run.status === 'paid' ? 'Paid' : 'Processed' }}
+        </span>
+    </div>
+
+    <mat-card class="company-details-card">
+        <mat-card-content>
+            <mat-accordion *ngIf="dataSource.length; else noItems" displayMode="flat">
+                <mat-expansion-panel *ngFor="let element of dataSource" class="payslip-panel">
+                    <mat-expansion-panel-header>
+                        <mat-panel-title>
+                            <span class="emp-avatar">{{ element.firstName?.charAt(0) }}</span>
+                            <span class="emp-name">{{ element.firstName }} {{ element.lastName }}</span>
+                        </mat-panel-title>
+                        <mat-panel-description>
+                            <span class="header-stat">
+                                {{ element.payableDays }}/{{ element.totalDaysInMonth }} days
+                                <span class="text-muted" *ngIf="element.lopDays > 0">LOP {{ element.lopDays }}</span>
+                            </span>
+                            <span class="header-stat">Gross {{ element.grossPay | money: run.currency }}</span>
+                            <span class="header-net">{{ element.netPay | money: run.currency }}</span>
+                        </mat-panel-description>
+                    </mat-expansion-panel-header>
+
+                    <div class="pay-groups">
+                        <section class="pay-group">
+                            <h4 class="group-title">Salary structure</h4>
+                            <div class="pay-line">
+                                <span>Basic salary</span>
+                                <span class="amount">{{ element.basicSalary | money: run.currency }}</span>
+                            </div>
+                            <div class="pay-line">
+                                <span>Housing allowance</span>
+                                <span class="amount">{{ element.housingAllowance | money: run.currency }}</span>
+                            </div>
+                            <div class="pay-line">
+                                <span>Transport allowance</span>
+                                <span class="amount">{{ element.transportAllowance | money: run.currency }}</span>
+                            </div>
+                            <div class="pay-line">
+                                <span>Other allowance</span>
+                                <span class="amount">{{ element.otherAllowance | money: run.currency }}</span>
+                            </div>
+                        </section>
+
+                        <section class="pay-group">
+                            <h4 class="group-title">This month</h4>
+                            <div class="pay-line">
+                                <span>Payable days</span>
+                                <span class="amount">
+                                    {{ element.payableDays }} / {{ element.totalDaysInMonth }}
+                                    <span class="text-muted" *ngIf="element.lopDays > 0">(LOP: {{ element.lopDays
+                                        }})</span>
+                                </span>
+                            </div>
+                            <div class="pay-line pay-line-total">
+                                <span>Gross pay</span>
+                                <span class="amount">{{ element.grossPay | money: run.currency }}</span>
+                            </div>
+                            <div class="pay-line" [ngClass]="{'zero': !element.bonus}">
+                                <span>Bonus</span>
+                                <span class="amount plus">
+                                    {{ element.bonus ? ('+ ' + (element.bonus | money: run.currency)) : '—' }}
+                                </span>
+                            </div>
+                            <div class="pay-line" [ngClass]="{'zero': !element.otherAdditions}">
+                                <span>Other additions</span>
+                                <span class="amount plus">
+                                    {{ element.otherAdditions ? ('+ ' + (element.otherAdditions | money: run.currency))
+                                    :
+                                    '—' }}
+                                </span>
+                            </div>
+                            <div class="pay-line" [ngClass]="{'zero': !element.otherDeductions}">
+                                <span>Other deductions</span>
+                                <span class="amount minus">
+                                    {{ element.otherDeductions ? ('− ' + (element.otherDeductions | money:
+                                    run.currency)) :
+                                    '—' }}
+                                </span>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="net-bar">
+                        <span>Net pay</span>
+                        <span class="net-figure">{{ element.netPay | money: run.currency }}</span>
+                    </div>
+
+                    <p class="pay-notes" *ngIf="element.notes">
+                        <mat-icon>sticky_note_2</mat-icon>
+                        {{ element.notes }}
+                    </p>
+
+                    <div class="panel-footer">
+                        <span class="text-muted" *ngIf="element.updatedAt">
+                            Last edited {{ element.updatedAt | date: 'medium' }}
+                        </span>
+                        <button mat-stroked-button color="primary" (click)="openEditModal(element)"
+                            [disabled]="run.status === 'paid'" class="action-chip">
+                            <mat-icon>edit</mat-icon>
+                            Edit
+                        </button>
+                    </div>
+                </mat-expansion-panel>
+            </mat-accordion>
+
+            <ng-template #noItems>
+                <p class="detail-value empty">No payroll items in this run.</p>
+            </ng-template>
+        </mat-card-content>
+    </mat-card>
+
+    <ngb-alert *ngIf="alertMessage !== null" (closed)="alertMessage = null" class="alert-bottom-right">
+        {{ alertMessage }}
+    </ngb-alert>
+</div>
