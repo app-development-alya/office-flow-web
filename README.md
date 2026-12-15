@@ -77,6 +77,6 @@ Notifications are off until `firebaseConfig` is filled in: in `assets/config.jso
 
 ## Deployment settings
 
-- One production build serves every firm. At startup, before the rest of the app loads, `src/main.ts` reads `assets/config.json` (`apiUrl`, `encryptionKey`, `firebaseConfig`) and uses its values over the built-in ones from `src/app/environments/`. The deploy script in the OfficeFlowApi repo writes that file into the build for each firm; without it the built-in values are used, as in local development. `src/assets/config.json` is git-ignored if you want one locally.
+- One production build serves every firm. At startup, before the rest of the app loads, `src/main.ts` reads `assets/config.json` (`apiUrl`, `encryptionKey`, `firebaseConfig`) and uses its values over the built-in ones from `src/app/environments/`. The deploy script in the OfficeFlowApi repo writes that file into the build for each firm. The repo's copy is empty (`{}`), so local development uses the built-in values; put an `apiUrl` in it to point your local app at another API, but don't commit that.
 - The admin panel is hosted on Firebase Hosting (`firebase.json`); `index.html` and `assets/config.json` are served uncached so a new deploy shows straight away.
 - `src/cors-config.json` lists the origins allowed to read files from a storage bucket. The deploy script sets this on the buckets itself; the file is only for setting it by hand (replace `https://your-app.example.com` with your app's address).

@@ -4,8 +4,8 @@ import { environment } from "./app/environments/environment";
 
 /**
  * Each installation's settings (API address, Firebase project) come from
- * assets/config.json, so one build serves every firm. Without that file the
- * values built in from environments/environment*.ts are used.
+ * assets/config.json, so one build serves every firm. The repo's copy is empty
+ * ({}), so the values built in from environments/environment*.ts are used.
  *
  * It is read before the rest of the app is loaded, because some files read
  * these settings once, as soon as they load.

@@ -70,5 +70,3 @@ aio/out-tsc
 .runtimeconfig.json
 .claude/settings.local.json
 
-# Per-installation settings, written by the deploy script
-/src/assets/config.json
