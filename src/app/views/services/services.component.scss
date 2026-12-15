@@ -112,3 +112,59 @@ body {
   outline: none !important;
   box-shadow: none !important;
 }
+
+.category-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--cui-tertiary-bg, #f5f6f8);
+}
+
+.category-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.category-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cui-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-count {
+  font-size: 12px;
+  color: #757575;
+  white-space: nowrap;
+}
+
+.category-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.category-action {
+  font-size: x-small;
+  height: 30px;
+  line-height: 30px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+  }
+}
+
+.category-action-delete {
+  color: #d32f2f;
+}
