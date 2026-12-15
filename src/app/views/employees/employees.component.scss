@@ -163,7 +163,7 @@
 .employee-count {
   font-size: 13px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
   white-space: nowrap;
 }
 
@@ -294,7 +294,7 @@
   font-size: 11px;
   font-weight: 600;
   background: #eef1fa;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .card-footer {

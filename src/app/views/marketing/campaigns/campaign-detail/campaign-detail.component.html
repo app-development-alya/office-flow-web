@@ -7,7 +7,7 @@
     <!-- ── Top bar ── -->
     <div class="topbar">
         <c-breadcrumb>
-            <c-breadcrumb-item url="/campaigns/list" style="color: #001c4c; font-size: 14px;">
+            <c-breadcrumb-item url="/campaigns/list" style="color: var(--cui-primary); font-size: 14px;">
                 <a routerLink="/campaigns/list" style="color: inherit; text-decoration: none;">CAMPAIGNS</a>
             </c-breadcrumb-item>
             <c-breadcrumb-item [active]="true" style="font-size: 14px;">{{ campaign?.name || 'DETAIL'

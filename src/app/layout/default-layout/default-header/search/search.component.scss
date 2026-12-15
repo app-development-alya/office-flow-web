@@ -19,7 +19,7 @@
   transition: border 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
 
   &:focus {
-      border-color: #001c4c;  // Primary color
+      border-color: var(--cui-primary);  // Primary color
       box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
   }
 }

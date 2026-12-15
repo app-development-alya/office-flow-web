@@ -140,14 +140,14 @@
                 <mat-chip-row [removable]="false" [disableRipple]="true"
                     style="font-size: 13px; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; display: block; overflow: hidden; padding-right: 8px;">
                     <span>{{ filter.key }}</span>:
-                    <span style="color: #001c4c;">{{ filter.value.join(', ') }}</span>
+                    <span style="color: var(--cui-primary);">{{ filter.value.join(', ') }}</span>
                 </mat-chip-row>
             </ng-container>
         </mat-chip-grid>
     </div>
     <div style="font-size: small; font-style: italic; margin-left: 0px; margin-bottom: 12px; margin-top: 0px;">
         <div style="display: flex; align-items: center;">
-            <label style="font-size: medium; color: #001c4c; margin-left: 8px; font-style: italic;">
+            <label style="font-size: medium; color: var(--cui-primary); margin-left: 8px; font-style: italic;">
                 {{schedules.length}} services @if(currentFilter.date && showSelectedFilters) {
                 for {{currentFilter.date | date :'dd/MM/yyyy'}}
                 } @else {for today}

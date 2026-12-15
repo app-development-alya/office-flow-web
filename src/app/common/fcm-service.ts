@@ -1,20 +1,24 @@
-import { Injectable } from "@angular/core";
+import { Injectable, Injector } from "@angular/core";
 import { Messaging, getToken, deleteToken } from "@angular/fire/messaging";
 import { AuthService } from "../views/auth/auth.service";
+import { environment } from "../environments/environment";
+
+/** Push notifications are off until environment.firebaseConfig is filled in. */
+export const firebaseEnabled = !!environment.firebaseConfig.apiKey;
 
 @Injectable({
   providedIn: "root",
 })
 export class FcmService {
   constructor(
-    private msg: Messaging,
+    private injector: Injector,
     private authService: AuthService,
   ) {
     this.requestPermissionAndRegisterToken();
   }
 
   async requestPermissionAndRegisterToken() {
-    if (!this.isSupported()) {
+    if (!firebaseEnabled || !this.isSupported()) {
       return;
     }
 
@@ -24,13 +28,15 @@ export class FcmService {
         return;
       }
 
+      // The service worker can't import environment.ts, so it gets the config in its URL
+      const { vapidKey, ...firebaseConfig } = environment.firebaseConfig;
       const serviceWorkerRegistration = await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js",
+        `/firebase-messaging-sw.js?config=${encodeURIComponent(JSON.stringify(firebaseConfig))}`,
         { type: "module" },
       );
 
-      const token = await getToken(this.msg, {
-        vapidKey: `BDYBci7jr6JOiRhUHOkwMF9u0PY_otYhzmpGYumWFq5TdPOjmF8d2tN4-RZ7y96LfyUwLjzKWqrkBL_6adpDfZM`,
+      const token = await getToken(this.injector.get(Messaging), {
+        vapidKey,
         serviceWorkerRegistration,
       });
 
@@ -51,8 +57,11 @@ export class FcmService {
   }
 
   async deleteToken() {
+    if (!firebaseEnabled) {
+      return;
+    }
     try {
-      await deleteToken(this.msg);
+      await deleteToken(this.injector.get(Messaging));
     } catch (err) {
       console.error("Error deleting FCM token:", err);
     }

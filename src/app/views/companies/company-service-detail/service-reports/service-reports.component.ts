@@ -6,6 +6,7 @@ import {
   Inject,
   Optional,
   ViewChild,
+  inject,
 } from "@angular/core";
 import {
   AbstractControl,
@@ -33,6 +34,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { NgbAlertModule } from "@ng-bootstrap/ng-bootstrap";
 import { Company } from "../../../../../app/model/company";
+import { PdfBrandingService } from "../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-service-reports",
@@ -53,6 +55,7 @@ import { Company } from "../../../../../app/model/company";
   styleUrl: "./service-reports.component.scss",
 })
 export class ServiceReportsComponent {
+  private pdfBranding = inject(PdfBrandingService);
   @ViewChild("fileInput") fileInput!: ElementRef<HTMLInputElement>;
   uploadForm!: FormGroup;
   selectedFile: File | null = null;
@@ -239,7 +242,7 @@ export class ServiceReportsComponent {
       ctx.drawImage(qrImage, 0, 0);
 
       // Load the logo image
-      const logoUrl = "assets/images/logo.png";
+      const logoUrl = await this.pdfBranding.icon();
       const logoImage = new Image();
       logoImage.src = logoUrl;
       await new Promise((resolve, reject) => {
@@ -385,11 +388,7 @@ export class ServiceReportsComponent {
     // Embed logo from assets
     let logoImage;
     try {
-      // Fetch logo as base64
-      const logoResponse = await fetch("assets/images/logo.png");
-      const logoBlob = await logoResponse.blob();
-      const logoArrayBuffer = await logoBlob.arrayBuffer();
-      logoImage = await pdfDoc.embedPng(logoArrayBuffer);
+      logoImage = await pdfDoc.embedPng(await this.pdfBranding.icon());
     } catch (err) {
       console.warn("Logo not added:", err);
     }

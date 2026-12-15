@@ -5,16 +5,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
 import { getMessaging, onBackgroundMessage } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-messaging-sw.js";
 
-// Initialize Firebase
-const firebaseApp = initializeApp({
-    apiKey: "AIzaSyBOTaLb_Fdeb92BzNnynn1OXMnMTS9pxao",
-    authDomain: "alya-backend.firebaseapp.com",
-    projectId: "alya-backend",
-    storageBucket: "alya-backend.appspot.com",
-    messagingSenderId: "890049816412",
-    appId: "1:890049816412:web:8e09907c1571d008e94399",
-    vapidKey: "BDYBci7jr6JOiRhUHOkwMF9u0PY_otYhzmpGYumWFq5TdPOjmF8d2tN4-RZ7y96LfyUwLjzKWqrkBL_6adpDfZM"
-});
+// Initialize Firebase with the config fcm-service.ts passes in the URL (from environment.ts)
+const firebaseApp = initializeApp(
+    JSON.parse(new URL(self.location.href).searchParams.get("config") || "{}")
+);
 
 
 self.addEventListener('install', event => {
@@ -35,7 +29,7 @@ onBackgroundMessage(messaging, (payload) => {
     const notificationAction = payload.data?.action
     const notificationOptions = {
         body: payload.data.body,
-        icon: "./images/logo.png"
+        icon: "./assets/branding/logo-icon.svg"
     };
 
     
@@ -57,6 +51,6 @@ self.addEventListener('notificationclick', function(event) {
     if (event.action === 'home') {
         clients.openWindow(event.notification.data.url);
     } else {
-        clients.openWindow('https://alya-admin-panel.de.r.appspot.com/');
+        clients.openWindow(self.registration.scope);
     }
 });

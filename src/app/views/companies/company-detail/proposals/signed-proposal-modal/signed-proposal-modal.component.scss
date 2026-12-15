@@ -1,7 +1,7 @@
 :host {
   display: block;
   width: 100%;
-  --sp-primary: #001c4c;
+  --sp-primary: var(--cui-primary);
   --sp-primary-light: #e8eaf6;
   --sp-success: #2e7d32;
   --sp-success-bg: #e8f5e9;

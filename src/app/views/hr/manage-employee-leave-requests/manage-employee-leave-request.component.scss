@@ -113,8 +113,8 @@
   }
 
   &:focus-within {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -122,16 +122,16 @@
   border-radius: 8px;
 
   .mat-pseudo-checkbox {
-    color: #001c4c !important;
+    color: var(--cui-primary) !important;
 
     &::after {
-      color: #001c4c !important;
+      color: var(--cui-primary) !important;
     }
   }
 
   .mdc-list-item--selected .mdc-list-item__primary-text,
   .mat-mdc-option.mdc-list-item--selected {
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -150,7 +150,7 @@
   padding: 12px 16px;
   font-size: 13px;
   font-weight: 500;
-  color: #001c4c;
+  color: var(--cui-primary);
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -204,7 +204,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: #eef2ff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 12px;
   font-weight: 500;
 }

@@ -237,8 +237,8 @@ body {
   }
 
   &:focus-within {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -246,16 +246,16 @@ body {
   border-radius: 8px;
 
   .mat-pseudo-checkbox {
-    color: #001c4c !important;
+    color: var(--cui-primary) !important;
 
     &::after {
-      color: #001c4c !important;
+      color: var(--cui-primary) !important;
     }
   }
 
   .mdc-list-item--selected .mdc-list-item__primary-text,
   .mat-mdc-option.mdc-list-item--selected {
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -269,13 +269,13 @@ body {
 
   ::ng-deep .fc {
     --fc-border-color: #cbd5e1;
-    --fc-button-bg-color: #001c4c;
-    --fc-button-border-color: #001c4c;
+    --fc-button-bg-color: var(--cui-primary);
+    --fc-button-border-color: var(--cui-primary);
     --fc-button-hover-bg-color: #0a2d6e;
     --fc-button-hover-border-color: #0a2d6e;
     --fc-button-active-bg-color: #001437;
     --fc-button-active-border-color: #001437;
-    --fc-today-bg-color: rgba(0, 28, 76, 0.05);
+    --fc-today-bg-color: rgba(var(--cui-primary-rgb), 0.05);
     --fc-neutral-bg-color: #f8fafc;
   }
 

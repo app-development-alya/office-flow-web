@@ -1,5 +1,5 @@
 // ── Tokens ───────────────────────────────────────────────────────
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $muted:  #6b7280;
 $border: #e8eaf0;
 
@@ -65,7 +65,7 @@ $bp-mobile: 768px;
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 
   input {

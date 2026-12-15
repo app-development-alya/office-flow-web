@@ -125,8 +125,8 @@
   }
 
   &:focus-within {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -139,7 +139,7 @@
 .user-count {
   font-size: 13px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
   white-space: nowrap;
 }
 
@@ -253,7 +253,7 @@
   font-size: 11px;
   font-weight: 600;
   background: #eef1fa;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .card-footer {

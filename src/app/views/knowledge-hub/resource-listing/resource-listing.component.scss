@@ -140,7 +140,7 @@ body {
 
 .description-field:focus {
   outline: none;
-  border-color: #001c4c;
+  border-color: var(--cui-primary);
   box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
 }
 
@@ -154,7 +154,7 @@ body {
 }
 
 .upload-card:hover {
-  border-color: #001c4c;
+  border-color: var(--cui-primary);
   background: rgba(52,152,219,0.03);
 }
 
@@ -178,7 +178,7 @@ body {
 }
 
 .upload-card:hover .upload-icon {
-  fill: #001c4c;
+  fill: var(--cui-primary);
 }
 
 .upload-text {
@@ -193,7 +193,7 @@ body {
 }
 
 .browse-link {
-  color: #001c4c;
+  color: var(--cui-primary);
   text-decoration: underline;
 }
 
@@ -215,7 +215,7 @@ body {
 }
 
 .file-type {
-  background: #001c4c;
+  background: var(--cui-primary);
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 4px;

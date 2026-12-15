@@ -29,7 +29,7 @@
   padding: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   &::before {
     display: none; // removes the default mat-dialog-title spacer
@@ -49,10 +49,10 @@
   --mdc-outlined-text-field-container-shape: 10px;
   --mdc-outlined-text-field-outline-color: #cbd5e1;
   --mdc-outlined-text-field-hover-outline-color: #94a3b8;
-  --mdc-outlined-text-field-focus-outline-color: #001c4c;
-  --mdc-outlined-text-field-focus-label-text-color: #001c4c;
-  --mdc-outlined-text-field-caret-color: #001c4c;
-  --mat-select-focus-arrow-color: #001c4c;
+  --mdc-outlined-text-field-focus-outline-color: var(--cui-primary);
+  --mdc-outlined-text-field-focus-label-text-color: var(--cui-primary);
+  --mdc-outlined-text-field-caret-color: var(--cui-primary);
+  --mat-select-focus-arrow-color: var(--cui-primary);
 
   ::ng-deep .mat-mdc-input-element,
   ::ng-deep .mat-mdc-select,
@@ -83,7 +83,7 @@
 .days-field {
   ::ng-deep .mat-mdc-input-element {
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 

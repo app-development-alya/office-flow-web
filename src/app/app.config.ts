@@ -1,4 +1,8 @@
-import { ApplicationConfig, importProvidersFrom } from "@angular/core";
+import {
+  APP_INITIALIZER,
+  ApplicationConfig,
+  importProvidersFrom,
+} from "@angular/core";
 import { provideAnimations } from "@angular/platform-browser/animations";
 import {
   HTTP_INTERCEPTORS,
@@ -31,6 +35,8 @@ import { initializeApp, provideFirebaseApp } from "@angular/fire/app";
 import { getMessaging, provideMessaging } from "@angular/fire/messaging";
 import { environment } from "../app/environments/environment";
 import { CustomReuseStrategy } from "../app/common/route-reuse-strategy";
+import { BrandingService } from "./common/services/branding-service";
+import { firebaseEnabled } from "./common/fcm-service";
 import { LocationStrategy, HashLocationStrategy } from "@angular/common";
 
 export const APP_DATE_FORMATS = {
@@ -47,6 +53,13 @@ export const APP_DATE_FORMATS = {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: (brandingService: BrandingService) => () =>
+        brandingService.load(),
+      deps: [BrandingService],
+      multi: true,
+    },
     provideRouter(
       routes,
       withRouterConfig({
@@ -72,8 +85,12 @@ export const appConfig: ApplicationConfig = {
     { provide: MAT_DATE_LOCALE, useValue: "en-GB" },
     { provide: DateAdapter, useClass: CustomDateAdapter },
     { provide: MAT_DATE_FORMATS, useValue: APP_DATE_FORMATS },
-    provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-    provideMessaging(() => getMessaging()),
+    ...(firebaseEnabled
+      ? [
+          provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
+          provideMessaging(() => getMessaging()),
+        ]
+      : []),
     { provide: RouteReuseStrategy, useClass: CustomReuseStrategy },
     { provide: LocationStrategy, useClass: HashLocationStrategy },
   ],

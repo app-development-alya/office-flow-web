@@ -15,7 +15,7 @@
   font-size: 28px;
   height: 28px;
   width: 28px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .modal-title {
@@ -53,7 +53,7 @@
   font-size: 16px;
   height: 16px;
   width: 16px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .modal-actions {

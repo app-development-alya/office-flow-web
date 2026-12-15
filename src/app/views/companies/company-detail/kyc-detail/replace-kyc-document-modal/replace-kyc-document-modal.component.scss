@@ -28,7 +28,7 @@ mat-dialog-actions {
   margin-bottom: 16px;
 
   &:hover {
-    border-color: #001c4c;
+    border-color: var(--cui-primary);
     background: rgba(52, 152, 219, 0.03);
   }
 
@@ -52,7 +52,7 @@ mat-dialog-actions {
   fill: #7f8c8d;
 
   .upload-card:hover & {
-    fill: #001c4c;
+    fill: var(--cui-primary);
   }
 }
 
@@ -73,7 +73,7 @@ mat-dialog-actions {
   }
 
   .browse-link {
-    color: #001c4c;
+    color: var(--cui-primary);
     text-decoration: underline;
     cursor: pointer;
   }
@@ -99,7 +99,7 @@ mat-dialog-actions {
 }
 
 .file-type {
-  background: #001c4c;
+  background: var(--cui-primary);
   color: white;
   padding: 4px 12px;
   border-radius: 6px;
@@ -200,7 +200,7 @@ mat-form-field[appearance="fill"] {
 
 .progress-bar {
   height: 100%;
-  background: #001c4c;
+  background: var(--cui-primary);
   border-radius: 4px;
   transition: width 0.3s ease;
 }

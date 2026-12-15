@@ -33,10 +33,10 @@ $brand-primary: (
   50:  #e6eaf0,
   100: #c0cbdc,
   200: #96a9c5,
-  300: #6c87ad,
+  300: var(--brand-primary-300),
   400: #4d6d9c,
-  500: #001c4c,
-  600: #001943,
+  500: var(--cui-primary),
+  600: var(--brand-primary-600),
   700: #001538,
   800: #00112e,
   900: #000a1e,
@@ -77,6 +77,47 @@ $my-theme: mat.m2-define-light-theme((
 ));
 
 @include mat.all-component-themes($my-theme);
+
+/* Material cannot fade a CSS variable, so the translucent primary tokens are set here */
+html {
+  --mdc-filled-text-field-focus-label-text-color: rgba(var(--cui-primary-rgb), 0.87);
+  --mdc-outlined-text-field-focus-label-text-color: rgba(var(--cui-primary-rgb), 0.87);
+  --mat-form-field-focus-select-arrow-color: rgba(var(--cui-primary-rgb), 0.87);
+  --mat-select-focused-arrow-color: rgba(var(--cui-primary-rgb), 0.87);
+  --mat-slider-hover-state-layer-color: rgba(var(--cui-primary-rgb), 0.05);
+  --mat-slider-focus-state-layer-color: rgba(var(--cui-primary-rgb), 0.2);
+  --mat-datepicker-calendar-date-selected-disabled-state-background-color: rgba(var(--cui-primary-rgb), 0.4);
+  --mat-datepicker-calendar-date-focus-state-background-color: rgba(var(--cui-primary-rgb), 0.3);
+  --mat-datepicker-calendar-date-hover-state-background-color: rgba(var(--cui-primary-rgb), 0.3);
+  --mat-datepicker-calendar-date-in-range-state-background-color: rgba(var(--cui-primary-rgb), 0.2);
+}
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-track-color: rgba(var(--cui-primary-rgb), 0.25);
+}
+
+.mat-mdc-button.mat-primary {
+  --mat-text-button-ripple-color: rgba(var(--cui-primary-rgb), 0.1);
+}
+
+.mat-mdc-outlined-button.mat-primary {
+  --mat-outlined-button-ripple-color: rgba(var(--cui-primary-rgb), 0.1);
+}
+
+html .mat-mdc-icon-button.mat-primary {
+  --mat-icon-button-ripple-color: rgba(var(--cui-primary-rgb), 0.1);
+}
+
+.btn-primary {
+  --cui-btn-bg: var(--cui-primary);
+  --cui-btn-border-color: var(--cui-primary);
+  --cui-btn-hover-bg: var(--brand-primary-600);
+  --cui-btn-hover-border-color: var(--brand-primary-600);
+  --cui-btn-active-bg: var(--brand-primary-600);
+  --cui-btn-active-border-color: var(--brand-primary-600);
+  --cui-btn-disabled-bg: var(--cui-primary);
+  --cui-btn-disabled-border-color: var(--cui-primary);
+}
 
 .white-snackbar {
   background: rgba(255, 255, 255, 1);
@@ -159,8 +200,12 @@ html {
 }
 
 :root {
+  /* Default theme colour. BrandingService overrides these when branding.json sets primaryColor */
   --cui-primary: #001c4c;
   --cui-primary-rgb: 0, 28, 76;
+  --brand-primary-300: #6c87ad;
+  --brand-primary-400: #4d6d9c;
+  --brand-primary-600: #001943;
 }
 
 .custom-sidebar {
@@ -190,12 +235,12 @@ c-sidebar-nav.sidebar-nav {
   --cui-sidebar-nav-link-hover-bg: rgba(255, 255, 255, 0.75);
   --cui-sidebar-nav-link-hover-color: var(--cui-primary, #001c4c);
   --cui-sidebar-nav-link-active-color: var(--cui-primary, #001c4c);
-  --cui-sidebar-nav-link-icon-color: #4d6d9c; // brand-primary 400
+  --cui-sidebar-nav-link-icon-color: var(--brand-primary-400); // brand-primary 400
   --cui-sidebar-nav-link-hover-icon-color: var(--cui-primary, #001c4c);
   --cui-sidebar-nav-link-active-icon-color: var(--cui-primary, #001c4c);
   --cui-sidebar-nav-group-bg: transparent;
   --cui-sidebar-nav-group-toggle-show-color: #374151;
-  --cui-sidebar-nav-group-indicator-color: #6c87ad; // brand-primary 300
+  --cui-sidebar-nav-group-indicator-color: var(--brand-primary-300); // brand-primary 300
   --cui-sidebar-nav-group-indicator-hover-color: var(--cui-primary, #001c4c);
 
   /* ===== TOP-LEVEL ITEMS (incl. group toggles like "HR", "Marketing") ===== */
@@ -226,7 +271,7 @@ c-sidebar-nav.sidebar-nav {
   /* ===== SUB MENU (nav-group-items) — visually demoted vs top level ===== */
 .nav-group-items {
     position: relative;
-    background: rgba(0, 28, 76, 0.03);
+    background: rgba(var(--cui-primary-rgb), 0.03);
     border-radius: 6px;
     margin: 2px 0 6px;
 
@@ -238,27 +283,27 @@ c-sidebar-nav.sidebar-nav {
       top: 4px;
       bottom: 4px;
       width: 1px;
-      background: rgba(0, 28, 76, 0.12);
+      background: rgba(var(--cui-primary-rgb), 0.12);
     }
 
     .nav-link {
       font-size: 12px;
       font-weight: 400;
-      color: #4d6d9c; // brand-primary 400
+      color: var(--brand-primary-400); // brand-primary 400
       padding: 0.5rem 0.9rem 0.5rem 2.5rem;
       border-radius: 6px;
       margin: 1px 6px;
 
       &:hover {
-        color: #001c4c;
-        background: rgba(0, 28, 76, 0.05);
+        color: var(--cui-primary);
+        background: rgba(var(--cui-primary-rgb), 0.05);
         transform: none; // don't slide sub items, keep it calm
       }
 
       &.active {
         color: var(--cui-primary, #001c4c);
         font-weight: 600;
-        background: rgba(0, 28, 76, 0.08);
+        background: rgba(var(--cui-primary-rgb), 0.08);
 
         /* accent bar for sub-items, aligned to the guide line */
         &::before {
@@ -297,7 +342,7 @@ c-sidebar-nav.sidebar-nav {
       .nav-link {
         padding-left: 3.4rem;
         font-size: 11.5px;
-        color: #6c87ad; // brand-primary 300
+        color: var(--brand-primary-300); // brand-primary 300
       }
 
       .nav-icon-bullet {
@@ -337,7 +382,7 @@ c-sidebar-nav.sidebar-nav {
   .nav-group > .nav-group-toggle.flyout-open {
     color: var(--cui-primary, #001c4c);
     background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 1px 4px rgba(0, 28, 76, 0.1);
+    box-shadow: 0 1px 4px rgba(var(--cui-primary-rgb), 0.1);
   }
 
   /* the active child is hidden, so its parent shows as the current page */
@@ -362,10 +407,10 @@ c-sidebar-nav.sidebar-nav {
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-left: 0;
   border-radius: 0 12px 12px 0;
-  box-shadow: 8px 8px 24px rgba(0, 28, 76, 0.12);
+  box-shadow: 8px 8px 24px rgba(var(--cui-primary-rgb), 0.12);
 
   c-sidebar-nav.sidebar-nav {
-    --cui-sidebar-nav-link-hover-bg: rgba(0, 28, 76, 0.06);
+    --cui-sidebar-nav-link-hover-bg: rgba(var(--cui-primary-rgb), 0.06);
 
     .nav-icon {
       display: none; // only bullets here, no real icons

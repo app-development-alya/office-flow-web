@@ -42,7 +42,6 @@ import {
   ProposalWorkDetails,
 } from "../../../../../model/proposal";
 import { Lead } from "../../../../../../app/model/lead";
-import { GenerateProposalService } from "./generate-proposal-service";
 import { GenerateProposalServiceVersion2 } from "./generate-proposal-service-v2";
 import { EmployeeService } from "../../../../../../app/views/employees/employee.service";
 import { RegionService } from "../../../../../../app/views/regions/region.service";
@@ -149,7 +148,6 @@ export class GenerateProposalComponent {
     private authService: AuthService,
     @Optional() @Inject(MAT_DIALOG_DATA) public data: any,
     private eventBus: EventBusService,
-    private proposalService: GenerateProposalService,
     private proposalServiceV2: GenerateProposalServiceVersion2,
     private regionService: RegionService,
     private employeeService: EmployeeService,

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, inject } from "@angular/core";
 import {
   FormGroup,
   FormBuilder,
@@ -7,6 +7,7 @@ import {
 } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { PublicQuestionnaireService } from "../../common/public-questionnaire-service";
+import { BrandingService } from "../../common/services/branding-service";
 import { QuestionnaireQuestion } from "../../model/questionnaire";
 import { CommonModule } from "@angular/common";
 import { MatButtonModule } from "@angular/material/button";
@@ -43,6 +44,8 @@ type PageState = "loading" | "form" | "submitted" | "invalid" | "error";
   styleUrl: "./public-questionnaire.component.scss",
 })
 export class PublicQuestionnaireComponent {
+  readonly branding = inject(BrandingService).branding;
+  readonly year = new Date().getFullYear();
   state: PageState = "loading";
   questions: QuestionnaireQuestion[] = [];
   form!: FormGroup;

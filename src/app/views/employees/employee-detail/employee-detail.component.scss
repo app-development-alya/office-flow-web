@@ -147,7 +147,7 @@ body {
 }
 
 .detail-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -338,7 +338,7 @@ body {
   height: 40px;
   border-radius: 10px;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -385,7 +385,7 @@ body {
 }
 
 .field-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 19px;
   width: 19px;
   height: 19px;
@@ -545,7 +545,7 @@ body {
  
 .net-pay-value {
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 
@@ -573,7 +573,7 @@ body {
 
   .leave-type {
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 
   .leave-remaining {
@@ -626,5 +626,5 @@ body {
   font-size: 11px;
   font-weight: 600;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
 }

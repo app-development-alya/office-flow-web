@@ -5,35 +5,35 @@
 <div style="margin-left: 0px; margin-right: 0px;">
     <c-breadcrumb style="margin-left: 0px">
         @if(isFromCompanyDetails && !isFromDashboard) {
-        <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-        <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+        <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+        <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         } @else if(isFromInReviewServices) {
-        <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+        <c-breadcrumb-item url="/services-in-review" style="color: var(--cui-primary); font-size: 14px;">IN REVIEW
             SERVICES</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }@else if(isFromDashboard) {
-        <c-breadcrumb-item url="/home" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+        <c-breadcrumb-item url="/home" style="color: var(--cui-primary); font-size: 14px;">DASHBOARD</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }@else if(isFromServiceDashboard) {
-        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+        <c-breadcrumb-item url="/employees/analytics" style="color: var(--cui-primary); font-size: 14px;">SERVICE
             ANALYTICS</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }@else if(isFromReferelList) {
-        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+        <c-breadcrumb-item url="/employees/analytics" style="color: var(--cui-primary); font-size: 14px;">SERVICE
             ANALYTICS</c-breadcrumb-item>
-        <c-breadcrumb-item url="/employees/refered-services" style="color: #001c4c; font-size: 14px;">REFERED
+        <c-breadcrumb-item url="/employees/refered-services" style="color: var(--cui-primary); font-size: 14px;">REFERED
             SERVICES</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }@else if(isFromReviewersList) {
-        <c-breadcrumb-item url="/employees/analytics" style="color: #001c4c; font-size: 14px;">SERVICE
+        <c-breadcrumb-item url="/employees/analytics" style="color: var(--cui-primary); font-size: 14px;">SERVICE
             ANALYTICS</c-breadcrumb-item>
-        <c-breadcrumb-item url="/employees/review-analytics" style="color: #001c4c; font-size: 14px;">REVIEWERS
+        <c-breadcrumb-item url="/employees/review-analytics" style="color: var(--cui-primary); font-size: 14px;">REVIEWERS
             OVERVIEW</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }
         @else {
-        <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+        <c-breadcrumb-item url="/list-services" style="color: var(--cui-primary); font-size: 14px;">CLIENT
             SERVICES</c-breadcrumb-item>
         <c-breadcrumb-item [active]="true" style="font-size: 14px;">SERVICE</c-breadcrumb-item>
         }

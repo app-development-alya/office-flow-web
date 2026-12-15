@@ -101,7 +101,7 @@
 
 .run-stat-net .run-stat-value {
   font-size: 18px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .run-card-chevron {
@@ -250,15 +250,15 @@
 
   &.active {
     background: #fff;
-    color: #001c4c;
-    box-shadow: 0 1px 4px rgba(0, 28, 76, 0.14);
+    color: var(--cui-primary);
+    box-shadow: 0 1px 4px rgba(var(--cui-primary-rgb), 0.14);
   }
 }
 
 .pill-count {
   padding: 1px 7px;
   border-radius: 100px;
-  background: rgba(0, 28, 76, 0.08);
+  background: rgba(var(--cui-primary-rgb), 0.08);
   font-size: 10px;
   font-weight: 600;
 }

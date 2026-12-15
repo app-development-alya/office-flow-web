@@ -187,7 +187,7 @@
   }
 
   &.active {
-    border-color: #001c4c;
+    border-color: var(--cui-primary);
     background: #eef2ff;
   }
 }
@@ -195,7 +195,7 @@
 .overview-value {
   font-size: 22px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .overview-label {

@@ -124,7 +124,7 @@ body {
   }
   
   .chip-value {
-      color: #001c4c;
+      color: var(--cui-primary);
       display: inline-block !important;
       word-break: break-word !important;
       overflow-wrap: break-word !important;

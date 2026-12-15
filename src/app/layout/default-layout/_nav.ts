@@ -228,6 +228,11 @@ export const navItemsForSuperAdmin: INavData[] = [
     iconComponent: { name: "cil-settings" },
     children: [
       {
+        name: "Branding",
+        url: "/settings/branding",
+        icon: "nav-icon-bullet",
+      },
+      {
         name: "Regions",
         icon: "nav-icon-bullet",
         children: [

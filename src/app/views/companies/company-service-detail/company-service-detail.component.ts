@@ -63,6 +63,7 @@ import { ClientIntimationModalComponent } from "../../client-intimation-modal/cl
 import { ClientIntimationChecklist } from "../../../model/client-intimation-checklist";
 import { ServiceReferral } from "../../../model/service-referral";
 import { ReferToDialogComponent } from "./referto-dialog/refer-to-dialog.component";
+import { PdfBrandingService } from "../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-company-service-modal",
@@ -92,6 +93,7 @@ import { ReferToDialogComponent } from "./referto-dialog/refer-to-dialog.compone
   styleUrls: ["./company-service-detail.component.scss"],
 })
 export class CompanyServiceDetailComponent {
+  private pdfBranding = inject(PdfBrandingService);
   @ViewChild("employeeSearch")
   employeeSearchInput?: ElementRef<HTMLInputElement>;
   company?: Company;
@@ -784,10 +786,9 @@ export class CompanyServiceDetailComponent {
     if (!this.timeLog) return;
 
     const pdf = new jsPDF();
-    const headerUrl = "assets/logo.png";
 
     try {
-      const headerDataURL = await this.getImageAsDataURL(headerUrl);
+      const headerDataURL = await this.pdfBranding.logo();
 
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
@@ -828,14 +829,7 @@ export class CompanyServiceDetailComponent {
       const headerHeight = 16;
       pdf.addImage(headerDataURL, "JPEG", 10, 10, 110, headerHeight);
 
-      const companyInfo = [
-        "Office No. 1802, Silver Tower",
-        "Marasi Drive, Business Bay",
-        "Dubai, United Arab Emirates",
-        "P.O Box: 19389",
-        "TRN 105397535300003",
-        "info@alyaauditors.com",
-      ];
+      const companyInfo = this.pdfBranding.addressBlock();
 
       const textYPosition = 5 + headerHeight + 12;
       const leftMargin = 10;
@@ -1066,34 +1060,6 @@ export class CompanyServiceDetailComponent {
       this.isLoading = false;
       console.error(error);
     }
-  }
-
-  getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.7);
-        resolve(dataURL);
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
   }
 
   goBack() {

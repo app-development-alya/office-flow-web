@@ -43,7 +43,7 @@
 
   h5 {
     margin: 0;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -52,7 +52,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #001c4c;
+  color: var(--cui-primary);
   background: #eef1f6;
   padding: 4px 10px;
   border-radius: 12px;
@@ -275,7 +275,7 @@
   h2 {
     font-size: 18px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
     margin: 0 0 2px;
   }
 
@@ -295,7 +295,7 @@
 
   mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 4px; }
 
-  &:not([disabled]):hover { border-color: #001c4c; color: #001c4c; background: #eef2ff; }
+  &:not([disabled]):hover { border-color: var(--cui-primary); color: var(--cui-primary); background: #eef2ff; }
   &[disabled] { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -410,8 +410,8 @@
   cursor: pointer;
 
   &.status-toggle-active {
-    border-color: #001c4c;
-    color: #001c4c;
+    border-color: var(--cui-primary);
+    color: var(--cui-primary);
     background: #eef2ff;
   }
 }

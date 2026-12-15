@@ -89,6 +89,7 @@ import { EmployeeDetailComponent } from "./views/employees/employee-detail/emplo
 import { PayrollRunsListComponent } from "./views/payroll/payroll-runs-list/payroll-runs-list.component";
 import { PayrollRunDetailComponent } from "./views/payroll/payroll-run-detail/payroll-run-detail.component";
 import { TallySettingsComponent } from "./views/tally-settings/tally-settings.component";
+import { BrandingSettingsComponent } from "./views/branding-settings/branding-settings.component";
 import { TallyReconcileComponent } from "./views/tally-reconcile/tally-reconcile.component";
 import { TallyVouchersComponent } from "./views/tally-vouchers/tally-vouchers.component";
 import { ReceiptStatementComponent } from "./views/receipt-statement/receipt-statement.component";
@@ -742,6 +743,16 @@ export const routes: Routes = [
         component: PayrollRunDetailComponent,
       },
     ],
+  },
+  {
+    path: "settings",
+    component: DefaultLayoutComponent,
+    canActivate: [LoginActivate],
+    data: {
+      title: "Settings",
+      expectedRole: ["superadmin"],
+    },
+    children: [{ path: "branding", component: BrandingSettingsComponent }],
   },
   {
     path: "regions",

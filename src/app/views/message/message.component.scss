@@ -64,7 +64,7 @@
 
 .employee-item.active {
   background: #e8eaff;
-  border-left: 4px solid #001c4c;
+  border-left: 4px solid var(--cui-primary);
 }
 
 /* ⭐ Highlight employees with unread messages */
@@ -316,7 +316,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #001c4c;
+  background: var(--cui-primary);
   color: #fff;
   margin-bottom: 2px;
 }

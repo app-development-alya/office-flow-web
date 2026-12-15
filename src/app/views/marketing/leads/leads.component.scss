@@ -1,4 +1,4 @@
-$navy: #001c4c;
+$navy: var(--cui-primary);
 $border: #e6e8f0;
 $muted: #6b7280;
 
@@ -258,7 +258,7 @@ button:focus {
   background: #fff;
   border: 1px solid #e2e4ec;
   border-radius: 24px;
-  box-shadow: 0 1px 3px rgba(0, 28, 76, 0.04);
+  box-shadow: 0 1px 3px rgba(var(--cui-primary-rgb), 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   mat-icon:first-child {
@@ -303,7 +303,7 @@ button:focus {
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -389,7 +389,7 @@ button:focus {
 
   &:hover {
     border-color: #c9d1e3;
-    box-shadow: 0 6px 18px rgba(0, 28, 76, 0.1);
+    box-shadow: 0 6px 18px rgba(var(--cui-primary-rgb), 0.1);
     transform: translateY(-1px);
   }
 
@@ -712,7 +712,7 @@ button:focus {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #001c4c;
+    background: var(--cui-primary);
     color: #fff;
     display: flex;
     align-items: center;
@@ -821,13 +821,13 @@ button:focus {
   margin-top: 12px;
   font-size: 12px;
   font-weight: 500;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   &__icon {
     font-size: 18px;
     width: 18px;
     height: 18px;
-    color: #001c4c;
+    color: var(--cui-primary);
     animation: aiPulse 1.2s ease-in-out infinite;
   }
 
@@ -971,7 +971,7 @@ button:focus {
 .ai-chip {
   border: 1px solid #cfd4ee;
   background: #fff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 10px;
@@ -980,13 +980,13 @@ button:focus {
   transition: background 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: #001c4c;
-    border-color: #001c4c;
+    background: var(--cui-primary);
+    border-color: var(--cui-primary);
     color: #fff;
   }
 
   &:focus-visible {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 
@@ -1014,8 +1014,8 @@ button:focus {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &--filled {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.07);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.07);
   }
 
   &__head {
@@ -1036,7 +1036,7 @@ button:focus {
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 
   &__check {
@@ -1097,7 +1097,7 @@ button:focus {
   span {
     padding: 4px 10px;
     border-radius: 20px;
-    background: #001c4c;
+    background: var(--cui-primary);
     color: #fff;
     font-size: 10px;
     font-weight: 600;
@@ -1113,7 +1113,7 @@ button:focus {
   border-radius: 20px;
   border: 1px solid #b9c1ee;
   background: #fff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -1128,8 +1128,8 @@ button:focus {
   }
 
   &:hover:not(:disabled) {
-    background: #001c4c;
-    border-color: #001c4c;
+    background: var(--cui-primary);
+    border-color: var(--cui-primary);
     color: #fff;
   }
 
@@ -1146,7 +1146,7 @@ button:focus {
   white-space: nowrap;
   border: 1px solid #cfd4ee;
   background: #fff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
@@ -1176,7 +1176,7 @@ button:focus {
   }
 
   &:focus-visible {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 

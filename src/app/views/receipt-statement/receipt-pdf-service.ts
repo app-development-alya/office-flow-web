@@ -1,10 +1,11 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import jsPDF from "jspdf";
 import { callAddFont } from "../../common/fonts/arabic";
 import { addArabicBoldFont } from "../../common/fonts/arabic-bold";
 import { formatWithOutPaddingZeros } from "../../common/number.format";
 import { convertNumberToWords } from "../invoice/invoice.component";
 import { formatDate } from "../company-services/list-services/list-services.component";
+import { PdfBrandingService } from "../../common/services/pdf-branding-service";
 
 export interface ReceiptPdfData {
   receiptNumber: number | string;
@@ -28,6 +29,7 @@ let fontsRegistered = false;
  */
 @Injectable({ providedIn: "root" })
 export class ReceiptPdfService {
+  private pdfBranding = inject(PdfBrandingService);
   async generate(data: ReceiptPdfData): Promise<jsPDF> {
     // Register the Arabic fonts once, before any document is created
     if (!fontsRegistered) {
@@ -41,24 +43,11 @@ export class ReceiptPdfService {
     const pdf = new jsPDF();
     pdf.internal.pageSize.height = isCheque ? 155 : 145;
 
-    const headerDataURL = await this.getImageAsDataURL("assets/logo.png");
+    const headerDataURL = await this.pdfBranding.logo();
 
-    // A missing signature image should not block the receipt
-    let signatureDataURL: string | null = null;
-    const email = data.employeeEmail?.trim();
-    var hasSignature = true;
-    if (email) {
-      try {
-        signatureDataURL = await this.getImagePNGAsDataURL(
-          `assets/signs/${email}.png`,
-        );
-      } catch {
-        hasSignature = false;
-        signatureDataURL = await this.getImagePNGAsDataURL(
-          `assets/signs/sneha@alyaauditors.com.png`,
-        );
-      }
-    }
+    const signatureDataURL = await this.pdfBranding.signature(
+      data.employeeEmail,
+    );
 
     const pdfWidth = pdf.internal.pageSize.getWidth();
 
@@ -68,10 +57,9 @@ export class ReceiptPdfService {
 
     const rightX = pdfWidth - 10;
     pdf.setFontSize(10);
-    pdf.text("Tel: (04) 876 9377", rightX, 8, { align: "right" });
-    pdf.text("Mob: +971 52 9750690", rightX, 13, { align: "right" });
-    pdf.text("P.O. Box 19389, Dubai, UAE", rightX, 18, { align: "right" });
-    pdf.text("info@alyaauditors.com", rightX, 23, { align: "right" });
+    this.pdfBranding.contactLines().forEach((line, index) => {
+      pdf.text(line, rightX, 8 + index * 5, { align: "right" });
+    });
 
     const centerX = pdfWidth / 2;
 
@@ -308,9 +296,7 @@ export class ReceiptPdfService {
 
     nextYPosition += 20;
 
-    const accountantName = hasSignature
-      ? `${data.employeeFirstName ?? ""}`
-      : "Sneha";
+    const accountantName = data.employeeFirstName ?? "";
 
     const englishAccountant = "Accountant";
     const arabicAccountant = "محاسب";
@@ -367,42 +353,6 @@ export class ReceiptPdfService {
     pdf.rect(footerBoxX, footerBoxY, footerBoxWidth, footerBoxHeight, "F");
 
     return pdf;
-  }
-
-  private getImageAsDataURL(imageSource: string): Promise<string> {
-    return this.loadImage(imageSource, "image/jpeg", 0.7);
-  }
-
-  private getImagePNGAsDataURL(imageSource: string): Promise<string> {
-    return this.loadImage(imageSource, "image/png");
-  }
-
-  private loadImage(
-    imageSource: string,
-    mime: string,
-    quality?: number,
-  ): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-        canvas.width = img.width;
-        canvas.height = img.height;
-        context.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL(mime, quality));
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
   }
 
   private drawDottedLine(

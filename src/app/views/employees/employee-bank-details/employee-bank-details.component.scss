@@ -70,8 +70,8 @@
   }
 
   &:focus-within {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -257,7 +257,7 @@
   }
 
   &:hover {
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -334,7 +334,7 @@
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
   white-space: nowrap;
   cursor: pointer;
 
@@ -389,7 +389,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -402,7 +402,7 @@
   justify-content: center;
   border-radius: 12px;
   background: #eef2ff;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   mat-icon {
     width: 24px;
@@ -501,7 +501,7 @@
     }
 
     &:hover {
-      color: #001c4c;
+      color: var(--cui-primary);
     }
   }
 }

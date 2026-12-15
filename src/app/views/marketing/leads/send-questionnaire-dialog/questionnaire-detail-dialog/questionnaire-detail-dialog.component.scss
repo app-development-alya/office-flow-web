@@ -15,7 +15,7 @@ mat-dialog-content {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
     padding-right: 32px;
   }
 }
@@ -44,7 +44,7 @@ mat-dialog-content {
   padding: 4px 10px;
   border-radius: 20px;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   mat-icon {
     font-size: 14px;
@@ -88,7 +88,7 @@ mat-dialog-content {
   }
 
   &.manual mat-icon { color: #b26a00; }
-  &.edited mat-icon { color: #001c4c; }
+  &.edited mat-icon { color: var(--cui-primary); }
 }
 
 .qa-list {

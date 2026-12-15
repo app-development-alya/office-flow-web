@@ -81,7 +81,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #001c4c, #001c4c);
+  background: linear-gradient(135deg, var(--cui-primary), var(--cui-primary));
   color: #fff;
   display: flex;
   align-items: center;
@@ -108,7 +108,7 @@ body {
   gap: 4px;
   align-self: flex-start;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 8px;
@@ -176,7 +176,7 @@ body {
 }
 
 .detail-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -332,7 +332,7 @@ table {
 
 .description-field:focus {
   outline: none;
-  border-color: #001c4c;
+  border-color: var(--cui-primary);
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
@@ -346,7 +346,7 @@ table {
 }
 
 .upload-card:hover {
-  border-color: #001c4c;
+  border-color: var(--cui-primary);
   background: rgba(52, 152, 219, 0.03);
 }
 
@@ -370,7 +370,7 @@ table {
 }
 
 .upload-card:hover .upload-icon {
-  fill: #001c4c;
+  fill: var(--cui-primary);
 }
 
 .upload-text {
@@ -385,7 +385,7 @@ table {
 }
 
 .browse-link {
-  color: #001c4c;
+  color: var(--cui-primary);
   text-decoration: underline;
 }
 
@@ -407,7 +407,7 @@ table {
 }
 
 .file-type {
-  background: #001c4c;
+  background: var(--cui-primary);
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 4px;
@@ -461,7 +461,7 @@ table {
 
 .progress-bar {
   height: 100%;
-  background: #001c4c;
+  background: var(--cui-primary);
   border-radius: 4px;
   transition: width 0.3s ease;
 }
@@ -471,7 +471,7 @@ table {
   right: 0;
   top: -1.5rem;
   font-size: 0.9rem;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .indeterminate-after-upload {

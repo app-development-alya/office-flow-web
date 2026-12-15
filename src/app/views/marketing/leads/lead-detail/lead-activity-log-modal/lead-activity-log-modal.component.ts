@@ -14,6 +14,7 @@ import { timeAgo } from "../../../../../common/date.format";
 import { Lead } from "../../../../../model/lead";
 import { LeadActivityLog, LogDetails } from "../../../../../model/lead-log";
 import { LeadManager } from "../../leads.manager";
+import { PdfBrandingService } from "../../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-lead-activity-log-modal",
@@ -30,6 +31,7 @@ import { LeadManager } from "../../leads.manager";
   styleUrl: "./lead-activity-log-modal.component.scss",
 })
 export class LeadActivityLogModalComponent {
+  private pdfBranding = inject(PdfBrandingService);
   readonly dialogRef = inject(MatDialogRef<LeadActivityLogModalComponent>);
   lead?: Lead;
   isLoading = false;
@@ -110,29 +112,6 @@ export class LeadActivityLogModalComponent {
     );
   }
 
-  private getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "Anonymous";
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        if (!context) {
-          reject("Canvas context error");
-          return;
-        }
-        canvas.width = img.width;
-        canvas.height = img.height;
-        context.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg", 0.9));
-      };
-
-      img.onerror = (err) => reject(err);
-    });
-  }
-
   private formatLogDetails(log: LeadActivityLog): any {
     const d = log.details;
     if (!d) return "";
@@ -156,23 +135,15 @@ export class LeadActivityLogModalComponent {
 
     const pdf = new jsPDF("p", "mm", "a4");
     const pageWidth = pdf.internal.pageSize.getWidth();
-    const logoUrl = "assets/logo.png";
 
     try {
-      const logoDataURL = await this.getImageAsDataURL(logoUrl);
+      const logoDataURL = await this.pdfBranding.logo();
       let y = 10;
 
       pdf.addImage(logoDataURL, "JPEG", 10, y, 110, 16);
       y += 25;
 
-      const companyInfo = [
-        "Office No. 1802, Silver Tower",
-        "Marasi Drive, Business Bay",
-        "Dubai, United Arab Emirates",
-        "P.O Box: 19389",
-        "TRN 105397535300003",
-        "info@alyaauditors.com",
-      ];
+      const companyInfo = this.pdfBranding.addressBlock();
       pdf.setFontSize(8);
       companyInfo.forEach((line, i) => pdf.text(line, 10, y + i * 4));
       y += companyInfo.length * 4 + 10;

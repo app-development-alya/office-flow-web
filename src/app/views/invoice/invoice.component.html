@@ -3,38 +3,38 @@
 }
 <c-breadcrumb style="margin-left: 0px">
     @if(isFromCompanyDetails) {
-    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     } @else if(isFromListServices) {
-    <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+    <c-breadcrumb-item url="/list-services" style="color: var(--cui-primary); font-size: 14px;">CLIENT
         SERVICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
 
     } @else if(isFromInReviewServices) {
-    <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+    <c-breadcrumb-item url="/services-in-review" style="color: var(--cui-primary); font-size: 14px;">IN REVIEW
         SERVICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
 
     } @else if(isFromCompanyInvoices) {
-    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoices()"
-        style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">INVOICES</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     } @else if(isFromDashboard) {
-    <c-breadcrumb-item url="/invoices/dashboard" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+    <c-breadcrumb-item url="/invoices/dashboard" style="color: var(--cui-primary); font-size: 14px;">DASHBOARD</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     }
 
     @else {
-    <c-breadcrumb-item url="/invoices/all" style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item url="/invoices/all" style="color: var(--cui-primary); font-size: 14px;">INVOICES</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     }
 </c-breadcrumb>
@@ -80,7 +80,7 @@
                     @for (item of proposal.items; track item) {
                     <div class="list-item">
                         <span class="detail-label">{{ item.item }}:</span>
-                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{
+                        <span class="block-text" style="font-weight: bold; color: var(--cui-primary);">{{
                             item.amount |
                             number:'1.2-2' }}</span>
                     </div>
@@ -96,7 +96,7 @@
                     @for (item of proposal.otherItems; track item) {
                     <div class="list-item">
                         <span class="detail-label">{{ item.item }}:</span>
-                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{
+                        <span class="block-text" style="font-weight: bold; color: var(--cui-primary);">{{
                             item.amount |
                             number:'1.2-2' }}</span>
                     </div>
@@ -129,19 +129,19 @@
                     @if (proposal.isMonthly) {
                     <div class="list-item">
                         <span class="detail-label">Billing Frequency:</span>
-                        <span class="block-text" style="font-weight: bold; color: #001c4c;">Monthly (per month
+                        <span class="block-text" style="font-weight: bold; color: var(--cui-primary);">Monthly (per month
                             rate)</span>
                     </div>
                     }
                     <div class="list-item">
                         <span class="detail-label">Currency:</span>
-                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{proposal.isUSD ? 'USD'
+                        <span class="block-text" style="font-weight: bold; color: var(--cui-primary);">{{proposal.isUSD ? 'USD'
                             :'AED'}}</span>
                     </div>
 
                     <div class="list-item">
                         <span class="detail-label">VAT:</span>
-                        <span class="block-text" style="font-weight: bold; color: #001c4c;">{{proposal.isVatIncluded ?
+                        <span class="block-text" style="font-weight: bold; color: var(--cui-primary);">{{proposal.isVatIncluded ?
                             'Included' :'Excluded'}}</span>
                     </div>
 

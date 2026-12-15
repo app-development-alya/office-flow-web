@@ -1,5 +1,5 @@
 // ── Tokens ───────────────────────────────────────────────────────
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $muted:  #6b7280;
 $border: #e8eaf0;
 $ok:     #1e7a34;
@@ -156,7 +156,7 @@ $bp-mobile: 768px;
   color: #fff;
   background: $navy;
 
-  &:hover:not([disabled]) { box-shadow: 0 4px 14px rgba(0, 28, 76, 0.2); }
+  &:hover:not([disabled]) { box-shadow: 0 4px 14px rgba(var(--cui-primary-rgb), 0.2); }
 
   &[disabled] {
     color: #fff;

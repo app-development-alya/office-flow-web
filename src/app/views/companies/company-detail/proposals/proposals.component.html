@@ -7,16 +7,16 @@
             <c-breadcrumb style="align-items: center;">
                 @if(isFromLeads) {
                 <c-breadcrumb-item url="/marketing/leads"
-                    style="color: #001c4c; font-size: 14px;">LEADS</c-breadcrumb-item>
+                    style="color: var(--cui-primary); font-size: 14px;">LEADS</c-breadcrumb-item>
                 <c-breadcrumb-item [url]="leadDetailUrl" style="font-size: 14px;">DETAIL</c-breadcrumb-item>
                 <c-breadcrumb-item [active]="true" style="font-size: 14px;">PROPOSALS</c-breadcrumb-item>
                 }@else if(isFromPendingProposals) {
-                <c-breadcrumb-item url="/pending-proposals" style="color: #001c4c; font-size: 14px;">PENDING
+                <c-breadcrumb-item url="/pending-proposals" style="color: var(--cui-primary); font-size: 14px;">PENDING
                     PROPOSALS</c-breadcrumb-item>
                 <c-breadcrumb-item [active]="true" style="font-size: 14px;">PROPOSALS</c-breadcrumb-item>
                 } @else {
-                <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-                <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+                <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+                <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
                 <c-breadcrumb-item [active]="true" style="font-size: 14px;">PROPOSALS</c-breadcrumb-item>
                 }
 
@@ -163,11 +163,11 @@
                 <mat-chip-row [removable]="false" [disableRipple]="true"
                     style="font-size: 13px; white-space: normal; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; display: block; overflow: hidden; padding-right: 8px;">
                     <span>{{ filter.key }}</span>:
-                    <span style="color: #001c4c;">{{ filter.value.join(', ') }}</span>
+                    <span style="color: var(--cui-primary);">{{ filter.value.join(', ') }}</span>
                 </mat-chip-row>
             </ng-container>
         </mat-chip-grid>
-        <label style="font-size: medium; color: #001c4c; margin-left: 0px; font-style: italic; margin-top: 8px;">
+        <label style="font-size: medium; color: var(--cui-primary); margin-left: 0px; font-style: italic; margin-top: 8px;">
             {{invoiceLabel}}
         </label>
         <div style="display: flex; justify-content: space-between; align-items: center; margin: 4px 4px; font-size: small;"

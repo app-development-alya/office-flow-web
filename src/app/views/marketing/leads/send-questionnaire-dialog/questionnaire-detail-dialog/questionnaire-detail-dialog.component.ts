@@ -1,5 +1,5 @@
 // components/questionnaire-detail-dialog/questionnaire-detail-dialog.component.ts
-import { Component, Inject } from "@angular/core";
+import { Component, Inject, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   MAT_DIALOG_DATA,
@@ -14,6 +14,7 @@ import {
 } from "../../../../../model/questionnaire";
 import { MatButtonModule } from "@angular/material/button";
 import jsPDF from "jspdf";
+import { PdfBrandingService } from "../../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-questionnaire-detail-dialog",
@@ -29,6 +30,7 @@ import jsPDF from "jspdf";
   styleUrl: "./questionnaire-detail-dialog.component.scss",
 })
 export class QuestionnaireDetailDialogComponent {
+  private pdfBranding = inject(PdfBrandingService);
   exporting = false;
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { detail: QuestionnaireInviteDetail },
@@ -59,26 +61,18 @@ export class QuestionnaireDetailDialogComponent {
   async exportToPdf(): Promise<void> {
     this.exporting = true;
     const pdf = new jsPDF();
-    const headerUrl = "assets/logo.png";
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
     const leftMargin = 10;
     const bottomMargin = 20;
 
     try {
-      const headerDataURL = await this.getImageAsDataURL(headerUrl);
+      const headerDataURL = await this.pdfBranding.logo();
       const headerHeight = 16;
 
       pdf.addImage(headerDataURL, "JPEG", 10, 10, 110, headerHeight);
 
-      const companyInfo = [
-        "Office No. 1802, Silver Tower",
-        "Marasi Drive, Business Bay",
-        "Dubai, United Arab Emirates",
-        "P.O Box: 19389",
-        "TRN 105397535300003",
-        "info@alyaauditors.com",
-      ];
+      const companyInfo = this.pdfBranding.addressBlock();
 
       const textYPosition = 5 + headerHeight + 12;
       const lineSpacing = 4;
@@ -165,28 +159,6 @@ export class QuestionnaireDetailDialogComponent {
     } finally {
       this.exporting = false;
     }
-  }
-
-  getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-        canvas.width = img.width;
-        canvas.height = img.height;
-        context.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg", 0.7));
-      };
-
-      img.onerror = (error) => reject("Error loading image: " + error);
-    });
   }
 
   // add to component class

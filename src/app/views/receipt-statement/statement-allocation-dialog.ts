@@ -207,7 +207,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
     `
       :host {
         display: block;
-        --primary: #001c4c;
+        --primary: var(--cui-primary);
         --border: #e3e6ee;
         --muted: #6b7280;
         --soft: #f6f7fb;
@@ -429,7 +429,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
       }
       .alloc-input:focus {
         border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.1);
+        box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.1);
       }
       .alloc-input.invalid {
         border-color: var(--red);

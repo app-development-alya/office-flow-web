@@ -2,7 +2,7 @@
 //  Tally Vouchers  (same theme as Clients page)
 // ═════════════════════════════════════════════════════════════════
 
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $border: #e0e0e0;
 $muted:  #6b7280;
 $red:    #c62828;
@@ -187,7 +187,7 @@ $bp-mobile: 768px;
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -373,7 +373,7 @@ td.empty {
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 

@@ -3,7 +3,7 @@
 // ═════════════════════════════════════════════════════════════════
 
 // ── Tokens ───────────────────────────────────────────────────────
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $border: #e0e0e0;
 $muted:  #6b7280;
 
@@ -119,8 +119,8 @@ width: 100%;
 
   &:focus-within,
   &.mat-mdc-select-panel-open {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -152,7 +152,7 @@ width: 100%;
 
   &:hover {
     border-color: #c9d1e3;
-    box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 4px 14px rgba(var(--cui-primary-rgb), 0.08);
     transform: translateY(-1px);
   }
 }
@@ -319,15 +319,15 @@ h5[mat-dialog-title] {
   border-radius: 8px;
 
   .mat-pseudo-checkbox {
-    color: #001c4c !important;
+    color: var(--cui-primary) !important;
 
     &::after {
-      color: #001c4c !important;
+      color: var(--cui-primary) !important;
     }
   }
 
   .mdc-list-item--selected .mdc-list-item__primary-text,
   .mat-mdc-option.mdc-list-item--selected {
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }

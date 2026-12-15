@@ -135,8 +135,8 @@
   }
 
   &:focus-within {
-    border-color: #001c4c;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    border-color: var(--cui-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -222,7 +222,7 @@
 }
 
 .applied-chip-val {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-weight: 500;
 }
 
@@ -239,7 +239,7 @@
 .summary-label {
   font-size: 13px;
   font-style: italic;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-weight: 500;
   flex: 1;
 }
@@ -273,7 +273,7 @@
 
   &:hover {
     border-color: #c9d1e3;
-    box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 4px 14px rgba(var(--cui-primary-rgb), 0.08);
     transform: translateY(-1px);
   }
 
@@ -309,7 +309,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-weight: 600;
   text-decoration: none;
   font-size: 14px;
@@ -319,7 +319,7 @@
   }
 
   &:focus {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -500,7 +500,7 @@
     margin-left: 12px;
 
     .mat-icon {
-      color: #001c4c;
+      color: var(--cui-primary);
     }
   }
 }
@@ -802,7 +802,7 @@
 
     &:hover .status-badge {
       transform: translateY(-1px);
-      box-shadow: 0 2px 6px rgba(0, 28, 76, 0.18);
+      box-shadow: 0 2px 6px rgba(var(--cui-primary-rgb), 0.18);
       filter: brightness(0.97);
 
       .edit-icon { opacity: 1; }
@@ -815,7 +815,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 }

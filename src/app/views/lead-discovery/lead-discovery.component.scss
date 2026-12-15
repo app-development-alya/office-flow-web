@@ -4,7 +4,7 @@
   --ld-line: var(--border-color, #e2e8f0);
   --ld-surface: var(--surface-color, #ffffff);
   --ld-wash: var(--surface-alt, #f8fafc);
-  --ld-accent: #001c4c;
+  --ld-accent: var(--cui-primary);
   --ld-accent-soft: #eef2ff;
   --ld-accent-ink: #ffffff;
   --ld-strong: #15803d;
@@ -144,7 +144,7 @@
   }
   &:focus-within {
     border-color: var(--ld-accent);
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.1);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.1);
   }
 }
 .ld-submit { height: 44px; padding: 0 1.4rem; border-radius: 999px; }
@@ -370,7 +370,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  border: 2px solid rgba(0, 28, 76, 0.2);
+  border: 2px solid rgba(var(--cui-primary-rgb), 0.2);
   border-top-color: var(--ld-accent);
   border-radius: 50%;
   animation: ld-spin 0.8s linear infinite;

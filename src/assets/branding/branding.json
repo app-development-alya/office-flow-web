@@ -1,0 +1,42 @@
+{
+  "appName": "Office Flow",
+  "legalName": "Office Flow",
+  "primaryColor": "",
+  "logoFull": "assets/branding/logo-full.svg",
+  "logoIcon": "assets/branding/logo-icon.svg",
+  "favicon": "assets/branding/logo-icon.svg",
+  "addressLines": [],
+  "shortAddress": "",
+  "taxNumber": "",
+  "phone": "",
+  "mobile": "",
+  "email": "",
+  "website": "",
+  "stampImage": "",
+  "signatoryName": "",
+  "signatoryTitle": "",
+  "bank": {
+    "accountHolder": "",
+    "accountNumber": "",
+    "bankName": "",
+    "swiftCode": "",
+    "iban": ""
+  },
+  "proposal": {
+    "aboutFirm": [
+      "{firm} provides accounting, tax and business advisory services to companies across the UAE.",
+      "We take the time to understand each client's business, so that our work fits their needs."
+    ],
+    "purpose": "Our purpose is to support businesses, entrepreneurs and individuals across the UAE with reliable accounting, planning and advisory services.",
+    "whatWeDo": [
+      "{firm} provides financial and business advisory services that support growth, compliance and decision-making for companies across the UAE."
+    ],
+    "whyChooseUs": [
+      "{firm} goes beyond responding to your requirements. We work with you as a partner in your business."
+    ],
+    "registrations": "",
+    "qualityStatement": "",
+    "credentials": [],
+    "indemnityInsurance": ""
+  }
+}

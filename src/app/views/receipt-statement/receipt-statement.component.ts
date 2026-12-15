@@ -405,14 +405,9 @@ export class ReceiptStatementComponent implements OnInit {
       // generate a receipt without them just because the list hasn't loaded.
 
       console.log("this.employees", this.employees);
-      var employee = this.employees.find(
+      const employee = this.employees.find(
         (e) => String(e.id) === String(job.employeeId),
       );
-      if (job.employeeId && !employee) {
-        employee = this.employees.find(
-          (e) => String(e.email) === "sneha@alyaauditors.com",
-        );
-      }
 
       const pdf = await this.receiptPdf.generate({
         ...job.data,

@@ -51,6 +51,7 @@ import { AuthService } from "../../../../auth/auth.service";
 import { ConsultancyService } from "../../../../consultancies/consultancy-service";
 import { InvoiceModalComponent } from "../../../../invoice/invoice-modal/invoice-modal.component";
 import { convertNumberToWords } from "../../../../invoice/invoice.component";
+import { PdfBrandingService } from "../../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-proforma-modal",
@@ -76,6 +77,7 @@ import { convertNumberToWords } from "../../../../invoice/invoice.component";
   styleUrl: "./proforma-modal.component.scss",
 })
 export class ProformaModalComponent {
+  private pdfBranding = inject(PdfBrandingService);
   readonly dialogRef = inject(MatDialogRef<InvoiceModalComponent>);
   invoicesForm!: FormGroup;
   uploadProgress = 0;
@@ -424,12 +426,10 @@ export class ProformaModalComponent {
     isPreview: boolean,
   ): Promise<jsPDF> {
     const pdf = new jsPDF();
-    const headerUrl = "assets/logo.png";
-    const sealUrl = "assets/alya-sign.png";
 
     try {
-      const headerDataURL = await this.getImageAsDataURL(headerUrl);
-      const sealDataURL = await this.getImageAsDataURL(sealUrl);
+      const headerDataURL = await this.pdfBranding.logo();
+      const sealDataURL = await this.pdfBranding.stamp();
 
       const img = new Image();
       img.src = headerDataURL;
@@ -467,13 +467,7 @@ export class ProformaModalComponent {
           pdf.text(`${proposal.proposalNumber || ""}`, numX, 25);
 
           // Company Info
-          const companyInfo = [
-            "Office No. 1802, Silver Tower",
-            "Marasi Drive, Business Bay",
-            "Dubai, United Arab Emirates",
-            "P.O Box: 19389",
-            "newbiz@alyaauditors.com",
-          ];
+          const companyInfo = this.pdfBranding.addressBlock();
           let y = 5 + headerHeight + 12;
           pdf.setFontSize(8);
           companyInfo.forEach((line) => {
@@ -679,28 +673,14 @@ export class ProformaModalComponent {
 
           pdf.setFont("helvetica", "normal");
 
-          const keys = [
-            "Account holder:",
-            "A/c No:",
-            "Bank Name:",
-            "Swift Code:",
-            "IBAN:",
-          ];
-
-          const values = [
-            "ALYA NEXUS AUDITING LLC",
-            "1015951721801",
-            "Emirates NBD",
-            "EBILAEADXXX",
-            "AE180260001015951721801",
-          ];
+          const bankRows = this.pdfBranding.bankRows();
 
           const accountInfoX = 10;
           let accountInfoY = footerY + 3; // ← tighter
 
-          for (let i = 0; i < keys.length; i++) {
-            pdf.text(keys[i], accountInfoX, accountInfoY);
-            pdf.text(values[i], accountInfoX + 40, accountInfoY);
+          for (const [label, value] of bankRows) {
+            pdf.text(label, accountInfoX, accountInfoY);
+            pdf.text(value, accountInfoX + 40, accountInfoY);
             accountInfoY += 4.5;
           }
 
@@ -719,7 +699,11 @@ export class ProformaModalComponent {
           // Authorized Signature text
           const textBelowImageY = signatureLogoY + 44 + 5;
           pdf.setFont("helvetica", "bold");
-          pdf.text("Bibin Jose FCA", signatureLogoX, textBelowImageY);
+          pdf.text(
+            this.pdfBranding.branding.signatoryName,
+            signatureLogoX,
+            textBelowImageY,
+          );
           pdf.setFont("helvetica", "normal");
           pdf.text("Authorized Signature", signatureLogoX, textBelowImageY + 5);
           pdf.setTextColor(0, 0, 0);
@@ -828,34 +812,6 @@ export class ProformaModalComponent {
       // Align page number to the right at the bottom
       pdf.text(pageText, pageWidth - textWidth - 10, pageHeight - 10);
     }
-  }
-
-  getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.7);
-        resolve(dataURL);
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
   }
 
   disableEditPaidStatus(): boolean {

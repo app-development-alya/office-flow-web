@@ -133,7 +133,7 @@ body {
 }
 
       .company-link {
-  color: #001c4c;           // same blue as your breadcrumb      
+  color: var(--cui-primary);           // same blue as your breadcrumb      
   text-decoration: none;
   cursor: pointer;
 
@@ -142,7 +142,7 @@ body {
   }
 
   &:focus {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 }
@@ -217,7 +217,7 @@ body {
 }
 
 .detail-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -287,7 +287,7 @@ body {
   gap: 4px;
   align-self: flex-start;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 8px;
@@ -315,7 +315,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #001c4c, #001c4c);
+  background: linear-gradient(135deg, var(--cui-primary), var(--cui-primary));
   color: #fff;
   display: flex;
   align-items: center;
@@ -394,7 +394,7 @@ body {
     font-size: 16px;
     width: 16px;
     height: 16px;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
@@ -525,7 +525,7 @@ body {
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  background-color: #001c4c;
+  background-color: var(--cui-primary);
   color: #fff;
   overflow: hidden;
   border: 2px solid #fff;
@@ -575,7 +575,7 @@ body {
 
 .avatar-overflow {
   background-color: #eef0fb !important;
-  color: #001c4c !important;
+  color: var(--cui-primary) !important;
   font-size: 9px !important;
 }
 
@@ -586,7 +586,7 @@ body {
 }
 
 ::ng-deep .mat-mdc-tooltip.assignee-tooltip .mdc-tooltip__surface {
-  background-color: #001c4c;
+  background-color: var(--cui-primary);
   font-size: 11px;
 }
 
@@ -602,7 +602,7 @@ body {
   width: 18px;
   height: 18px;
   line-height: 18px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .status-badge {

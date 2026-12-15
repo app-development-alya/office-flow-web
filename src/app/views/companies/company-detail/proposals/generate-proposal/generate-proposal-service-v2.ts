@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { callAddTahomaFont } from "../../../../../common/fonts/tahoma";
@@ -14,6 +14,7 @@ import { callAddCodecProFont } from "../../../../../common/fonts/codec-pro";
 import { callAddLatoBoldFont } from "../../../../../common/fonts/lato-bold";
 import { callAddTimesNormalFont } from "../../../../../common/fonts/times-normal";
 import { callAddTimesBoldFont } from "../../../../../common/fonts/times-bold";
+import { PdfBrandingService } from "../../../../../common/services/pdf-branding-service";
 
 @Injectable({
   providedIn: "root",
@@ -24,7 +25,13 @@ export class GenerateProposalServiceVersion2 {
   private paymentTermsRenderedInBudget: boolean = false;
   private governingAndConflictRenderedInBudget: boolean = false;
 
+  private pdfBranding = inject(PdfBrandingService);
+
   constructor() {}
+
+  private get firm(): string {
+    return this.pdfBranding.branding.legalName;
+  }
 
   async generateBusinessProposalPDF(
     proposal: Proposal,
@@ -201,23 +208,17 @@ export class GenerateProposalServiceVersion2 {
 
       const logoY = dateY + lineHeight * 2 + 35;
       const logoX = dateX - 110;
-      const logoImg = "assets/proposal-v2/acct-front-logo.png";
-      const logoImgUrl = await this.getImageAsDataURLForJPEG(logoImg);
+      const logoImgUrl = await this.pdfBranding.icon();
       pdf.addImage(logoImgUrl, "PNG", logoX, logoY, 40, 40);
       pdf.setFont("Lato-bold");
-      pdf.setFontSize(45);
+      pdf.setFontSize(32);
       pdf.setTextColor(0, 84, 147);
-      const companyText1 = "ALYA NEXUS";
       const captionX = logoX + 45;
-      let captionY = headingY + 45;
-      pdf.text(companyText1, captionX, captionY, { charSpace: 1 });
-
-      pdf.setFontSize(27);
-      const companyText2 = "AUDITING LLC";
-      captionY += 15;
-      pdf.text(companyText2, captionX, captionY, { charSpace: 1 });
+      const captionY = headingY + 45;
+      const firmLines = pdf.splitTextToSize(this.firm.toUpperCase(), 100);
+      pdf.text(firmLines, captionX, captionY, { charSpace: 1 });
     } else {
-      const topCoverUrl = "assets/proposal-v2/front-cover-top.png";
+      const topCoverUrl = "assets/proposal-v2/front-cover-photo.jpg";
       const topCoverDataUrl = await this.getImageAsDataURLForJPEG(topCoverUrl);
 
       const topImageWidth = pageWidth - 5;
@@ -233,6 +234,7 @@ export class GenerateProposalServiceVersion2 {
         topImageWidth,
         topImageHeight,
       );
+      pdf.addImage(await this.pdfBranding.banner(20), "JPEG", 0, 5.4, 185, 20);
 
       // Bottom Image
       const bottomCoverUrl = "assets/proposal-v2/front-cover-bottom.png";
@@ -272,12 +274,9 @@ export class GenerateProposalServiceVersion2 {
       pdf.setTextColor(white);
       pdf.setFont("Tahoma Regular font");
 
-      const paragraph = `Our team includes professionals certified in Six Sigma Green Belt, ensuring that every process we undertake is lean, efficient, and value-focused. By integrating Six Sigma methodologies into our audit, accounting, and consulting practices, we identify and eliminate inefficiencies, reduce errors, and enhance client satisfaction.`;
-      // const summaryText = pdf.splitTextToSize("", 150);
-
       this.justifyTextWithBold(
         pdf,
-        paragraph,
+        this.pdfBranding.proposalContent().purpose,
         [],
         marginLeft - 5,
         topImageHeight + 70,
@@ -314,7 +313,7 @@ export class GenerateProposalServiceVersion2 {
       pdf.setFont("Tahoma Regular font");
       pdf.setFontSize(14);
       pdf.setTextColor(white);
-      const companyText = pdf.splitTextToSize("ALYA NEXUS AUDITING LLC", 70);
+      const companyText = pdf.splitTextToSize(this.firm.toUpperCase(), 70);
 
       pdf.text(companyText, 20, pageHeight - 20);
 
@@ -353,9 +352,7 @@ export class GenerateProposalServiceVersion2 {
       pdf.text(watermarkText, pdfWidth / 3, pageHeight / 2, { angle: 45 });
       pdf.restoreGraphicsState();
     }
-    const logoUrl = await this.getImageAsDataURLForJPEG(
-      "assets/proposal-v2/alya-header-image.png",
-    );
+    const logoUrl = await this.pdfBranding.logo(75, 20);
     const logoWidth = 75;
     const logoHeight = 20;
     const rightMargin = 35;
@@ -480,16 +477,13 @@ export class GenerateProposalServiceVersion2 {
     });
     pdf.setTextColor(100, 100, 100);
     pdf.setFontSize(10);
-    const footerText1 =
-      "P.O. Box: 19389, Dubai, UAE. Tel: +971 -4- 8769377, Mob: +971 - 52-9750690";
+    const [footerText1, footerText2] = this.pdfBranding.footerLines();
     pdf.text(
       footerText1,
       pageWidth / 2,
       pdf.internal.pageSize.getHeight() - 30,
       { align: "center" },
     );
-    const footerText2 =
-      "Email: audit@alyaauditors.com Web: www.alyaauditors.com";
     pdf.text(
       footerText2,
       pageWidth / 2,
@@ -570,20 +564,7 @@ export class GenerateProposalServiceVersion2 {
         leftImageHeight,
       );
 
-      const paragraphs = [
-        {
-          text: "Alya Nexus Auditing LLC is a dynamic and innovative Chartered Accounting firm headquartered in Business Bay, Dubai, with branches across the UAE and India. Our extensive national network allows us to deliver value-added services that drive improvement and growth across specialized sectors.",
-          bold: ["Alya Nexus Auditing LLC"],
-        },
-        {
-          text: "Backed by the diverse skills, resources, and experience of Alya Auditors, we bring expertise to a wide range of engagements, ensuring tailored solutions that meet client needs.",
-          bold: ["Alya Auditors,"],
-        },
-        {
-          text: "Our strong commitment to innovation and client-centric approach has positioned Alya Nexus Auditing as a forward-thinking specialist firm, dedicated to excellence and sustainable growth.",
-          bold: ["Alya Nexus"],
-        },
-      ];
+      const { aboutFirm, purpose } = this.pdfBranding.proposalContent();
 
       const lineSpacing = 7;
 
@@ -592,11 +573,11 @@ export class GenerateProposalServiceVersion2 {
       pdf.setTextColor(0, 0, 0);
 
       let textY = currentY;
-      paragraphs.forEach((p) => {
+      aboutFirm.forEach((text) => {
         textY = this.justifyTextWithBold(
           pdf,
-          p.text,
-          p.bold,
+          text,
+          [this.firm],
           rightX,
           textY + 5,
           rightWidth,
@@ -627,19 +608,10 @@ export class GenerateProposalServiceVersion2 {
       pdf.setFontSize(12);
       pdf.setTextColor(0, 0, 0);
 
-      const visionParagraph = `Our purpose is to empower businesses, entrepreneurs, and
-individuals across the UAE with exceptional accounting,
-planning, and advisory services—delivered with precision,
-innovation, and genuine care. We strive to be the most
-respected and trusted professional firm in the region, where
-clients find peace of mind knowing their interests are
-protected by a passionate team that thrives on collaboration,
-excellence, and exceeding expectations.`;
-
       const maxWidth = pageWidth - 2 * margin;
       currentY = this.justifyTextWithBold(
         pdf,
-        visionParagraph,
+        purpose,
         [],
         margin,
         currentY,
@@ -647,8 +619,7 @@ excellence, and exceeding expectations.`;
         7,
       );
     } else {
-      const headerImage = "assets/proposal-v2/top-banner.png";
-      const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+      const headerImageUrl = await this.pdfBranding.banner();
       pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
       const sideImage = "assets/proposal-v2/about-us-side.png";
@@ -674,9 +645,9 @@ excellence, and exceeding expectations.`;
       );
 
       let textY = 50 + coverAboutImageHeight + 25;
-      const paragraph1 = `We, Alya Nexus Auditing LLC , are pleased to submit our proposal to provide statutory audit services to ${this.company?.name} in accordance with the requirements of the UAE Commercial Companies Law and International Standards on Auditing (ISA).`;
+      const paragraph1 = `We, ${this.firm}, are pleased to submit our proposal to provide statutory audit services to ${this.company?.name} in accordance with the requirements of the UAE Commercial Companies Law and International Standards on Auditing (ISA).`;
 
-      const paragraph2 = `Our firm is approved by the Ministry of Economy and registered with various Free Zones and Mainland authorities across the UAE. We offer industry-specific knowledge with a commitment to compliance and quality.`;
+      const { registrations } = this.pdfBranding.proposalContent();
 
       pdf.setFont("Tahoma Regular font");
       pdf.setTextColor(0, 0, 0);
@@ -694,7 +665,7 @@ excellence, and exceeding expectations.`;
 
       textY = this.justifyTextWithBold(
         pdf,
-        paragraph2,
+        registrations,
         [],
         margin,
         textY,
@@ -759,11 +730,7 @@ excellence, and exceeding expectations.`;
       });
 
       currentY += coverImageHeight + 15;
-      const paragraphs = [
-        "We are your steadfast companion on the path to success in the UAE. Alya Nexus Auditing LLC stands as a trusted and dependable ally, offering unparalleled expertise and customer support.",
-        "Our pride lies in maintaining a consistent customer satisfaction rate of 98% over many years, a testament to the relentless dedication and exceptional teamwork of our staff",
-        "Passion drives us, and we wholeheartedly engage in what we love, doing what we are genuinely passionate about!",
-      ];
+      const { whatWeDo } = this.pdfBranding.proposalContent();
 
       const lineSpacing = 10;
       pdf.setFont("Poppins Regular font");
@@ -772,7 +739,7 @@ excellence, and exceeding expectations.`;
 
       let textY = currentY;
 
-      paragraphs.forEach((p) => {
+      whatWeDo.forEach((p) => {
         textY = this.justifyTextWithBold(
           pdf,
           p,
@@ -788,8 +755,7 @@ excellence, and exceeding expectations.`;
       pdf.setLineWidth(0.5);
       pdf.line(0, currentY, pageWidth, currentY);
     } else {
-      const headerImage = "assets/proposal-v2/top-banner.png";
-      const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+      const headerImageUrl = await this.pdfBranding.banner();
       pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
       pdf.setTextColor(textLightGreen);
@@ -799,8 +765,7 @@ excellence, and exceeding expectations.`;
 
       pdf.setFont("Tahoma Regular font");
       let textY = 50; // Starting Y position for text
-      const paragraph1 =
-        `At Alya Auditors, we provide a full suite of financial and business advisory services that support growth, compliance, and strategic decision-making for companies across the UAE.`.trim();
+      const paragraph1 = this.pdfBranding.proposalContent().whatWeDo.join(" ");
 
       pdf.setTextColor(0, 0, 0);
       pdf.setFontSize(12);
@@ -947,6 +912,10 @@ excellence, and exceeding expectations.`;
     });
 
     currentY += leftImageHeight + 15;
+    const { whyChooseUs } = this.pdfBranding.proposalContent();
+    if (!whyChooseUs.length) {
+      return pdf;
+    }
     pdf.setFont("Poppins Regular font");
     pdf.setFontSize(18);
     pdf.setTextColor(14, 75, 155);
@@ -957,14 +926,10 @@ excellence, and exceeding expectations.`;
     pdf.setFontSize(12);
     pdf.setTextColor(0, 0, 0);
 
-    const paragraphs = [
-      `Utilizing an innovative shared services framework and cutting-edge technologies, we consistently deliver exceptional value to our clients, frequently resulting in savings of up to 30% compared to traditional high-street accountants, while relieving you of the complexities of managing your finance functions and furnishing clear, insightful reports to facilitate informed strategic decision-making.`,
-      `In line with the provided information, Alya Nexus Auditing LLC goes beyond mere responsiveness to your requirements; we actively collaborate with you, functioning as a true partner in your journey to success.`,
-    ];
     textY = currentY;
     leftMargin = 20;
     rightMargin = 12;
-    paragraphs.forEach((p) => {
+    whyChooseUs.forEach((p) => {
       textY = this.justifyTextWithBold(
         pdf,
         p,
@@ -1127,9 +1092,7 @@ excellence, and exceeding expectations.`;
     } else if (this.proposalType?.toLowerCase() === "liquidation") {
       const margin = 20;
       let currentY = 10;
-      const logoUrl = await this.getImageAsDataURLForJPEG(
-        "assets/proposal-v2/alya-header-image.png",
-      );
+      const logoUrl = await this.pdfBranding.logo(75, 20);
       const logoWidth = 75;
       const logoHeight = 20;
       const rightMargin = 35;
@@ -1233,16 +1196,13 @@ excellence, and exceeding expectations.`;
 
       pdf.setTextColor(100, 100, 100);
       pdf.setFontSize(10);
-      const footerText1 =
-        "P.O. Box: 19389, Dubai, UAE. Tel: +971 -4- 8769377, Mob: +971 - 52-9750690";
+      const [footerText1, footerText2] = this.pdfBranding.footerLines();
       pdf.text(
         footerText1,
         pageWidth / 2,
         pdf.internal.pageSize.getHeight() - 30,
         { align: "center" },
       );
-      const footerText2 =
-        "Email: audit@alyaauditors.com Web: www.alyaauditors.com";
       pdf.text(
         footerText2,
         pageWidth / 2,
@@ -1251,26 +1211,28 @@ excellence, and exceeding expectations.`;
       );
     } else {
       pdf.setFont("Tahoma Regular font");
-      const headerImage = "assets/proposal-v2/top-banner.png";
-      const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+      const headerImageUrl = await this.pdfBranding.banner();
       pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
       let textY = 35; // Starting Y position for text
-      const paragraph1 = `At Alya Auditors, we take pride in delivering precision-driven audit and advisory services backed by globally recognized quality standards. Our team includes professionals certified in Six Sigma Green Belt, ensuring that every process we undertake is lean, efficient, and value-focused. By integrating Six Sigma methodologies into our audit, accounting, and consulting practices, we identify and eliminate inefficiencies, reduce errors, and enhance client satisfaction. This commitment to continuous improvement positions us as a trusted partner for businesses seeking not just compliance, but strategic growth and operational excellence in the UAE market.`;
+      const { qualityStatement, credentials } =
+        this.pdfBranding.proposalContent();
 
       pdf.setTextColor(0, 0, 0);
       pdf.setFontSize(12);
 
-      textY = this.justifyTextWithBold(
-        pdf,
-        paragraph1,
-        [],
-        margin + 5,
-        textY,
-        pageWidth - (2 * margin + 10),
-      );
+      if (qualityStatement) {
+        textY = this.justifyTextWithBold(
+          pdf,
+          qualityStatement,
+          [],
+          margin + 5,
+          textY,
+          pageWidth - (2 * margin + 10),
+        );
 
-      textY += 15;
+        textY += 15;
+      }
 
       pdf.setFont("TAHOMAB0-bold");
       pdf.setTextColor(textLightGreen);
@@ -1304,18 +1266,16 @@ excellence, and exceeding expectations.`;
         textY += 8;
       });
 
+      if (!credentials.length) {
+        return pdf;
+      }
+
       textY += 15;
       pdf.setFont("TAHOMAB0-bold");
       pdf.setTextColor(textLightGreen);
       pdf.setFontSize(22);
       pdf.text("Credentials", 40, textY);
       pdf.setTextColor(0, 0, 0);
-      const credentials = [
-        "Registered with UAE Ministry of Economy",
-        "Approved auditors across all major Free Zones",
-        "Over a decade of experience in diverse industries",
-        "ISO 9001:2015 Certified Firmy",
-      ];
       pdf.setFont("Tahoma Regular font");
       textY += 10;
       credentials.forEach((service) => {
@@ -1432,8 +1392,7 @@ excellence, and exceeding expectations.`;
     }
 
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let currentY = 35;
@@ -1649,8 +1608,7 @@ excellence, and exceeding expectations.`;
     }
 
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let textY = 40;
@@ -1963,8 +1921,7 @@ The management is responsible for maintaining proper accounting records, an appr
     pdf.addPage();
 
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let textY = 40;
@@ -2086,8 +2043,7 @@ only for the purpose of performing obligations under this letter.`.trim();
     }
 
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let textY = 40;
@@ -2177,7 +2133,7 @@ by the internal laws of the Emirate of Dubai, U.A.E.`.trim();
     textY += 10;
 
     const conflictText =
-      `The Company undertakes not to employ directly or indirectly any of the Alya Nexus Auditing LLC employees under any circumstances during the agreement period or within two
+      `The Company undertakes not to employ directly or indirectly any of the ${this.firm} employees under any circumstances during the agreement period or within two
 years from the date of termination of the services mentioned in the agreement without
 prior written approval from us.`.trim();
 
@@ -2194,6 +2150,11 @@ prior written approval from us.`.trim();
       pageWidth - 2 * margin,
     );
 
+    const { indemnityInsurance } = this.pdfBranding.proposalContent();
+    if (!indemnityInsurance) {
+      return pdf;
+    }
+
     textY += 10;
 
     pdf.setTextColor(textLightGreen);
@@ -2202,16 +2163,13 @@ prior written approval from us.`.trim();
     pdf.text("Professional Indemnity Insurance", margin, textY);
     textY += 10;
 
-    const professionalText =
-      `ALYA Auditors holds professional liability insurance for the amount of AED 1,000,000/- (One million only) covering services rendered under this contract and shall maintain it during the validity of this contract.`.trim();
-
     pdf.setFont("Tahoma Regular font");
     pdf.setFontSize(12);
     pdf.setTextColor(0, 0, 0);
 
     textY = this.justifyTextWithBold(
       pdf,
-      professionalText,
+      indemnityInsurance,
       [],
       margin,
       textY,
@@ -2247,8 +2205,7 @@ prior written approval from us.`.trim();
     const rowHeight = 10;
 
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let textY = 40;
@@ -2490,8 +2447,7 @@ force majeure event, shall inform the other party of its occurrence.`;
     const contentWidth = pageWidth - margin;
 
     // Header image setup
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
 
     pdf.addPage();
 
@@ -2506,9 +2462,7 @@ force majeure event, shall inform the other party of its occurrence.`;
 
     if (this.proposalType?.toLowerCase() === "liquidation") {
       let currentY = 10;
-      const logoUrl = await this.getImageAsDataURLForJPEG(
-        "assets/proposal-v2/alya-header-image.png",
-      );
+      const logoUrl = await this.pdfBranding.logo(75, 20);
       const logoWidth = 75;
       const logoHeight = 20;
       const rightMargin = 35;
@@ -2638,16 +2592,13 @@ force majeure event, shall inform the other party of its occurrence.`;
 
       pdf.setTextColor(100, 100, 100);
       pdf.setFontSize(10);
-      const footerText1 =
-        "P.O. Box: 19389, Dubai, UAE. Tel: +971 -4- 8769377, Mob: +971 - 52-9750690";
+      const [footerText1, footerText2] = this.pdfBranding.footerLines();
       pdf.text(
         footerText1,
         pageWidth / 2,
         pdf.internal.pageSize.getHeight() - 30,
         { align: "center" },
       );
-      const footerText2 =
-        "Email: audit@alyaauditors.com Web: www.alyaauditors.com";
       pdf.text(
         footerText2,
         pageWidth / 2,
@@ -2830,7 +2781,7 @@ force majeure event, shall inform the other party of its occurrence.`;
 
         // Texts for the two sections
         const governingText = `Exercising of rights and fulfilling obligations under this letter shall be governed by the internal laws of the Emirate of Dubai, U.A.E.`;
-        const conflictText = `The Company undertakes not to employ directly or indirectly any of the Alya Nexus Auditing LLC employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`;
+        const conflictText = `The Company undertakes not to employ directly or indirectly any of the ${this.firm} employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`;
 
         // Pre-calculate height for both sections
         pdf.setFont("Poppins-bold");
@@ -3208,7 +3159,7 @@ force majeure event, shall inform the other party of its occurrence.`;
     // pdf.setFontSize(12);
     // currentY = this.justifyTextWithBold(
     //   pdf,
-    //   `The Company undertakes not to employ directly or indirectly any of the Alya Nexus Auditing LLC employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`,
+    //   `The Company undertakes not to employ directly or indirectly any of the ${this.firm} employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`,
     //   [],
     //   leftMargin,
     //   currentY,
@@ -3244,7 +3195,7 @@ force majeure event, shall inform the other party of its occurrence.`;
       pdf.setFontSize(12);
       this.justifyTextWithBold(
         pdf,
-        `The Company undertakes not to employ directly or indirectly any of the Alya Nexus Auditing LLC employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`,
+        `The Company undertakes not to employ directly or indirectly any of the ${this.firm} employees under any circumstances during the agreement period or within two years from the date of termination of the services mentioned in the agreement without prior written approval from us.`,
         [],
         25,
         currentY,
@@ -3287,7 +3238,7 @@ reasons.`,
         {
           heading: "Conflict of Interest",
           text: `The Company undertakes not to employ directly or indirectly any of the
-Alya Nexus Auditing LLC employees under any circumstances during the agreement period
+${this.firm} employees under any circumstances during the agreement period
 or within two years from the date of termination of the services
 mentioned in the agreement without prior written approval from us.`,
         },
@@ -3340,8 +3291,7 @@ obligations under this letter.`,
       return pdf;
     }
     // Header image
-    const headerImage = "assets/proposal-v2/top-banner.png";
-    const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+    const headerImageUrl = await this.pdfBranding.banner();
     pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
 
     let textY = 40;
@@ -3455,8 +3405,7 @@ know if they are not in accordance with your understanding of our terms of appoi
 
     pdf.setTextColor(0, 0, 0);
 
-    const sealImageUrl = "assets/alya-sign.png";
-    const sealImageDataUrl = await this.getImageAsDataURLForJPEG(sealImageUrl);
+    const sealImageDataUrl = await this.pdfBranding.stamp();
 
     if (this.proposalType?.toLowerCase() === "accounting") {
       let currentY = 30;
@@ -3491,7 +3440,7 @@ know if they are not in accordance with your understanding of our terms of appoi
       pdf.text("Very truly yours,", margin, currentY);
       currentY += 10;
       pdf.setFont("Poppins-bold");
-      pdf.text("ALYA Nexus Auditing LLC", margin, currentY);
+      pdf.text(this.firm, margin, currentY);
 
       currentY += 10;
 
@@ -3501,14 +3450,14 @@ know if they are not in accordance with your understanding of our terms of appoi
         console.error("Failed to load seal image:", error);
       }
       pdf.setFont("Poppins Regular font");
-      pdf.text("Bibin Jose", margin, currentY);
+      pdf.text(this.pdfBranding.branding.signatoryName, margin, currentY);
       currentY += 10;
-      pdf.text("General Manager", margin, currentY);
+      pdf.text(this.pdfBranding.branding.signatoryTitle, margin, currentY);
 
       currentY += 44;
       pdf.text("To: ", margin, currentY);
       pdf.setFont("Poppins-bold");
-      pdf.text("ALYA Nexus Auditing LLC", margin + 10, currentY);
+      pdf.text(this.firm, margin + 10, currentY);
 
       currentY += 15;
       pdf.setFont("Poppins Regular font");
@@ -3563,19 +3512,12 @@ know if they are not in accordance with your understanding of our terms of appoi
         ? "Tahoma Regular font"
         : "times-normal";
     try {
-      const headerImage =
-        this.proposalType?.toLowerCase() === "auditing"
-          ? "assets/proposal-v2/top-banner.png"
-          : "assets/proposal-v2/alya-header-image.png";
-      const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
-
       if (this.proposalType?.toLowerCase() === "auditing") {
+        const headerImageUrl = await this.pdfBranding.banner();
         pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
         pdf.saveGraphicsState();
       } else {
-        const logoUrl = await this.getImageAsDataURLForJPEG(
-          "assets/proposal-v2/alya-header-image.png",
-        );
+        const logoUrl = await this.pdfBranding.logo(75, 20);
         const logoWidth = 75;
         const logoHeight = 20;
         const rightMargin = 35;
@@ -3601,7 +3543,7 @@ know if they are not in accordance with your understanding of our terms of appoi
     );
     pdf.setFontSize(12);
     nextY += 5;
-    pdf.text("Alya Nexus Auditing LLC", margin, nextY);
+    pdf.text(this.firm, margin, nextY);
 
     // Load and add seal/signature image
     if (this.proposalType?.toLowerCase() === "auditing") {
@@ -3622,8 +3564,8 @@ know if they are not in accordance with your understanding of our terms of appoi
     // Name and Title
     pdf.setFont(fontRegular);
     pdf.setFontSize(12);
-    pdf.text("Bibin Jose", margin, nextY + 15);
-    pdf.text("General Manager", margin, nextY + 20);
+    pdf.text(this.pdfBranding.branding.signatoryName, margin, nextY + 15);
+    pdf.text(this.pdfBranding.branding.signatoryTitle, margin, nextY + 20);
     // Confirmation Paragraph
     nextY += 50;
     if (
@@ -3688,16 +3630,13 @@ know if they are not in accordance with your understanding of our terms of appoi
       pdf.setFont(fontRegular);
       pdf.setTextColor(100, 100, 100);
       pdf.setFontSize(10);
-      const footerText1 =
-        "P.O. Box: 19389, Dubai, UAE. Tel: +971 -4- 8769377, Mob: +971 - 52-9750690";
+      const [footerText1, footerText2] = this.pdfBranding.footerLines();
       pdf.text(
         footerText1,
         pageWidth / 2,
         pdf.internal.pageSize.getHeight() - 30,
         { align: "center" },
       );
-      const footerText2 =
-        "Email: audit@alyaauditors.com Web: www.alyaauditors.com";
       pdf.text(
         footerText2,
         pageWidth / 2,
@@ -3818,14 +3757,19 @@ know if they are not in accordance with your understanding of our terms of appoi
       pdf.setDrawColor(0);
       pdf.setLineWidth(0.2);
       pdf.line(dividerX, currentY - 5, dividerX, currentY + 35);
-      const rightText = `Address Silver Tower\n\n1802, Business Bay, Dubai\n\nPh : 04 876 9377`;
-      pdf.text(rightText, rightX, currentY, { align: "left" });
+      const { addressLines, phone } = this.pdfBranding.branding;
+      const rightText = [...addressLines, phone && `Ph : ${phone}`].filter(
+        Boolean,
+      );
+      pdf.text(rightText, rightX, currentY, {
+        align: "left",
+        lineHeightFactor: 1.8,
+      });
       return pdf;
     }
 
     try {
-      const headerImage = "assets/proposal-v2/top-banner.png";
-      const headerImageUrl = await this.getImageAsDataURLForJPEG(headerImage);
+      const headerImageUrl = await this.pdfBranding.banner();
       pdf.addImage(headerImageUrl, "JPEG", 0, 8, pageWidth - 25, 15);
     } catch (error) {
       console.error("Failed to load header image:", error);
@@ -3858,12 +3802,13 @@ know if they are not in accordance with your understanding of our terms of appoi
     nextY += 20;
     pdf.setFont("Tahoma Regular font");
     pdf.setFontSize(20);
-    pdf.text("www.alyaauditors.com", 16, nextY);
-    nextY += 15;
-    pdf.text("audit@alyaauditors.com", 16, nextY);
-    nextY += 15;
-    pdf.text("Ph : 04 876 9377", 16, nextY);
-    pdf.text("Mob : +971 52 9750690", 16, nextY + 10);
+    const { website, email, phone, mobile } = this.pdfBranding.branding;
+    [website, email, phone && `Ph : ${phone}`, mobile && `Mob : ${mobile}`]
+      .filter(Boolean)
+      .forEach((line) => {
+        pdf.text(line, 16, nextY);
+        nextY += 13;
+      });
 
     return pdf;
   }
@@ -4135,10 +4080,8 @@ know if they are not in accordance with your understanding of our terms of appoi
     const footerReserve = 35;
     const companyName = this.company?.name ?? "Company Name";
 
-    const logoUrl = await this.getImageAsDataURLForJPEG(
-      "assets/proposal-v2/alya-header-image.png",
-    );
-    const sealUrl = await this.getImageAsDataURLForJPEG("assets/alya-sign.png");
+    const logoUrl = await this.pdfBranding.logo(75, 20);
+    const sealUrl = await this.pdfBranding.stamp();
     const logoWidth = 75;
     const logoHeight = 20;
     const logoX = pageWidth - logoWidth - 35;
@@ -4300,20 +4243,15 @@ know if they are not in accordance with your understanding of our terms of appoi
     currentY += 3;
 
     // ---------- 1. About ----------
-    heading("1. About Alya Nexus Auditing LLC");
-    para(
-      "Alya Nexus Auditing LLC is a professional auditing and accounting firm headquartered in Business Bay, Dubai. We provide accounting, taxation and financial compliance services to businesses across the UAE.",
-    );
-    para(
-      "With an experienced team and a technology-driven approach, we help businesses maintain accurate financial records, meet their tax obligations and make informed financial decisions.",
-      [],
-      6,
-    );
+    heading(`1. About ${this.firm}`);
+    this.pdfBranding
+      .proposalContent()
+      .aboutFirm.forEach((text) => para(text));
 
     // ---------- 2. Scope ----------
     heading("2. Scope of Services");
     para(
-      "Alya Nexus Auditing LLC shall provide the following services for quarterly VAT return preparation and filing:",
+      `${this.firm} shall provide the following services for quarterly VAT return preparation and filing:`,
     );
     list(
       [
@@ -4416,8 +4354,8 @@ know if they are not in accordance with your understanding of our terms of appoi
     );
 
     // ---------- 5. Our responsibilities ----------
-    heading("5. Alya Nexus Auditing LLC's Responsibilities");
-    para("Alya Nexus Auditing LLC shall:", [], 2);
+    heading(`5. ${this.firm}'s Responsibilities`);
+    para(`${this.firm} shall:`, [], 2);
     list(
       [
         "Review the documents and information provided by the client.",
@@ -4489,7 +4427,7 @@ know if they are not in accordance with your understanding of our terms of appoi
     setNormal();
     pdf.text("Very truly yours,", margin, currentY);
     currentY += 8;
-    pdf.text("Alya Nexus Auditing LLC", margin, currentY);
+    pdf.text(this.firm, margin, currentY);
     currentY += 4;
 
     const sealW = 50;
@@ -4502,14 +4440,14 @@ know if they are not in accordance with your understanding of our terms of appoi
     currentY += sealH + 8;
 
     setNormal();
-    pdf.text("Bibin Jose", margin, currentY);
+    pdf.text(this.pdfBranding.branding.signatoryName, margin, currentY);
     currentY += 5;
-    pdf.text("General Manager", margin, currentY);
+    pdf.text(this.pdfBranding.branding.signatoryTitle, margin, currentY);
     currentY += 14;
 
     setBold();
     pdf.text("To:", margin, currentY);
-    pdf.text("Alya Nexus Auditing LLC", margin + 10, currentY);
+    pdf.text(this.firm, margin + 10, currentY);
     currentY += 10;
 
     para(
@@ -4544,9 +4482,7 @@ know if they are not in accordance with your understanding of our terms of appoi
     const margin = 20;
     const footerReserve = 40; // space kept clear at the bottom for the footer block
 
-    const logoUrl = await this.getImageAsDataURLForJPEG(
-      "assets/proposal-v2/alya-header-image.png",
-    );
+    const logoUrl = await this.pdfBranding.logo(75, 20);
     const logoWidth = 75;
     const logoHeight = 20;
     const logoX = pageWidth - logoWidth - 35;
@@ -4594,11 +4530,11 @@ know if they are not in accordance with your understanding of our terms of appoi
     pdf.text("Dear Valued Client,", margin, currentY);
     currentY += 10;
 
-    const introText = `Thank you for considering Alya Nexus Auditing LLC for your business setup requirements. Please find below the detailed quotation for the proposed establishment of your ${this.company?.name ?? "business"} in ${mainlandLabel}. The service items and amounts below are based on the quotation shared with us by the external documents service provider, with Alya Nexus Auditing LLC's professional service charge added separately.`;
+    const introText = `Thank you for considering ${this.firm} for your business setup requirements. Please find below the detailed quotation for the proposed establishment of your ${this.company?.name ?? "business"} in ${mainlandLabel}. The service items and amounts below are based on the quotation shared with us by the external documents service provider, with ${this.firm}'s professional service charge added separately.`;
     currentY = this.justifyTextWithBold(
       pdf,
       introText,
-      ["Alya Nexus Auditing LLC"],
+      [this.firm],
       margin,
       currentY,
       pageWidth - margin * 2,
@@ -4725,12 +4661,12 @@ know if they are not in accordance with your understanding of our terms of appoi
 
     section(
       "SCOPE OF COORDINATION",
-      `Alya Nexus Auditing LLC will coordinate and follow up on the business setup requirements reflected in the quotation, including trade name procedures, initial enquiry and approval, MOA drafting, Dubai Municipality application, final submission, licensing coordination, partner visa processing, immigration card application, labour file opening, bank account opening assistance, and document clearing/service coordination.`,
+      `${this.firm} will coordinate and follow up on the business setup requirements reflected in the quotation, including trade name procedures, initial enquiry and approval, MOA drafting, Dubai Municipality application, final submission, licensing coordination, partner visa processing, immigration card application, labour file opening, bank account opening assistance, and document clearing/service coordination.`,
     );
 
     section(
       "NEXT STEPS",
-      `Upon acceptance of this proposal, Alya Nexus Auditing LLC will proceed with the required coordination and guide you through the documentation, applications and follow-up required for the business setup.`,
+      `Upon acceptance of this proposal, ${this.firm} will proceed with the required coordination and guide you through the documentation, applications and follow-up required for the business setup.`,
     );
 
     section(
@@ -4741,9 +4677,7 @@ know if they are not in accordance with your understanding of our terms of appoi
     // --- Signature block: continues on the same page if it fits, ---
     // --- otherwise rolls onto a new page with the header redrawn. ---
 
-    const sealImageUrl = await this.getImageAsDataURLForJPEG(
-      "assets/alya-sign.png",
-    );
+    const sealImageUrl = await this.pdfBranding.stamp();
     const sealWidth = 50;
     const sealHeight = 44;
 
@@ -4759,7 +4693,7 @@ know if they are not in accordance with your understanding of our terms of appoi
     currentY += 8;
 
     pdf.setFont("times-bold", "normal");
-    pdf.text("Alya Nexus Auditing LLC", margin, currentY);
+    pdf.text(this.firm, margin, currentY);
     currentY += 5;
 
     try {
@@ -4778,14 +4712,14 @@ know if they are not in accordance with your understanding of our terms of appoi
 
     pdf.setFont("times-normal", "normal");
     pdf.setFontSize(12);
-    pdf.text("Bibin Jose", margin, currentY);
+    pdf.text(this.pdfBranding.branding.signatoryName, margin, currentY);
     currentY += 5;
-    pdf.text("General Manager", margin, currentY);
+    pdf.text(this.pdfBranding.branding.signatoryTitle, margin, currentY);
     currentY += 15;
 
     pdf.setFont("times-bold", "normal");
     pdf.text("To:", margin, currentY);
-    pdf.text("Alya Nexus Auditing LLC", margin + 12, currentY);
+    pdf.text(this.firm, margin + 12, currentY);
     currentY += 10;
 
     pdf.setFont("times-normal", "normal");
@@ -4820,16 +4754,17 @@ know if they are not in accordance with your understanding of our terms of appoi
     pageWidth: number,
     pageHeight: number,
   ) {
+    const [footerText1, footerText2] = this.pdfBranding.footerLines();
     pdf.setTextColor(100, 100, 100);
     pdf.setFontSize(10);
     pdf.text(
-      "P.O. Box: 41102, Dubai, UAE. Tel: +971 -4- 8769377, Mob: +971 -52- 9750690",
+      footerText1,
       pageWidth / 2,
       pageHeight - 30,
       { align: "center" },
     );
     pdf.text(
-      "Email: audit@alyaauditors.com Web: www.alyaauditors.com",
+      footerText2,
       pageWidth / 2,
       pageHeight - 26,
       { align: "center" },

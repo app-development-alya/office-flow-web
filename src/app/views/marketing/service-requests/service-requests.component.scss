@@ -3,7 +3,7 @@
 // ═════════════════════════════════════════════════════════════════
 
 // ── Tokens ───────────────────────────────────────────────────────
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $border: #e0e0e0;
 $muted:  #6b7280;
 
@@ -190,7 +190,7 @@ body {
 
   &:hover {
     border-color: #c9d1e3;
-    box-shadow: 0 4px 14px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 4px 14px rgba(var(--cui-primary-rgb), 0.08);
     transform: translateY(-1px);
   }
 

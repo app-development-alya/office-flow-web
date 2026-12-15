@@ -223,7 +223,7 @@ input[type="number"]::-webkit-inner-spin-button {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #001c4c;
+  background: var(--cui-primary);
   color: #fff;
   display: flex;
   align-items: center;
@@ -250,7 +250,7 @@ input[type="number"]::-webkit-inner-spin-button {
   gap: 4px;
   align-self: flex-start;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 8px;
@@ -328,7 +328,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .detail-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -429,7 +429,7 @@ input[type="number"]::-webkit-inner-spin-button {
     flex: 0 0 auto;
     white-space: nowrap;
     font-weight: bold;
-    color: #001c4c;
+    color: var(--cui-primary);
     line-height: 1.4;
     margin: 0;
   }
@@ -520,7 +520,7 @@ input[type="number"]::-webkit-inner-spin-button {
   .summary-value {
     font-size: 15px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
 
     &.balance {
       color: #c62828;
@@ -590,7 +590,7 @@ input[type="number"]::-webkit-inner-spin-button {
         font-size: 14px;
         width: 14px;
         height: 14px;
-        color: #001c4c;
+        color: var(--cui-primary);
       }
     }
   }
@@ -666,7 +666,7 @@ input[type="number"]::-webkit-inner-spin-button {
 
     &.strong {
       font-weight: 700;
-      color: #001c4c;
+      color: var(--cui-primary);
     }
 
     &.paid {
@@ -681,7 +681,7 @@ input[type="number"]::-webkit-inner-spin-button {
 
 /* Generate payment link button */
 .generate-link-btn.mat-mdc-unelevated-button {
-  background-color: #001c4c;
+  background-color: var(--cui-primary);
   color: #fff;
 
   &:disabled {
@@ -701,7 +701,7 @@ input[type="number"]::-webkit-inner-spin-button {
   border-radius: 8px;
 
   > mat-icon {
-    color: #001c4c;
+    color: var(--cui-primary);
     font-size: 18px;
     width: 18px;
     height: 18px;
@@ -718,7 +718,7 @@ input[type="number"]::-webkit-inner-spin-button {
     white-space: nowrap;
     font-size: 12px;
     font-weight: 500;
-    color: #001c4c;
+    color: var(--cui-primary);
     text-decoration: none;
     align-self: center;
     line-height: 1;
@@ -755,7 +755,7 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 0 10px;
     font-size: 12px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -864,7 +864,7 @@ input[type="number"]::-webkit-inner-spin-button {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #001c4c;
+    background: var(--cui-primary);
     color: #fff;
     display: flex;
     align-items: center;
@@ -960,13 +960,13 @@ input[type="number"]::-webkit-inner-spin-button {
   margin-top: 12px;
   font-size: 12px;
   font-weight: 500;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   &__icon {
     font-size: 18px;
     width: 18px;
     height: 18px;
-    color: #001c4c;
+    color: var(--cui-primary);
     animation: aiPulse 1.2s ease-in-out infinite;
   }
 
@@ -1109,7 +1109,7 @@ input[type="number"]::-webkit-inner-spin-button {
 .ai-chip {
   border: 1px solid #cfd4ee;
   background: #fff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 10px;
@@ -1118,13 +1118,13 @@ input[type="number"]::-webkit-inner-spin-button {
   transition: background 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: #001c4c;
-    border-color: #001c4c;
+    background: var(--cui-primary);
+    border-color: var(--cui-primary);
     color: #fff;
   }
 
   &:focus-visible {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 
@@ -1160,7 +1160,7 @@ input[type="number"]::-webkit-inner-spin-button {
     margin: 0 0 12px;
     font-size: 13px;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 
   &__bar {
@@ -1208,7 +1208,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   &--on {
-    border-color: #001c4c;
+    border-color: var(--cui-primary);
     background: #f5f6fd;
   }
 }
@@ -1446,11 +1446,11 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
   z-index: 100010;
   border-radius: 0;
-  --mdc-linear-progress-active-indicator-color: #001c4c;
+  --mdc-linear-progress-active-indicator-color: var(--cui-primary);
   --mdc-linear-progress-track-color: #dfe3f6;
   --mdc-linear-progress-track-height: 3px;
   --mdc-linear-progress-active-indicator-height: 3px;
-  --mat-progress-bar-active-indicator-color: #001c4c;
+  --mat-progress-bar-active-indicator-color: var(--cui-primary);
   --mat-progress-bar-track-color: #dfe3f6;
   --mat-progress-bar-track-height: 3px;
   --mat-progress-bar-active-indicator-height: 3px;
@@ -1466,12 +1466,12 @@ input[type="number"]::-webkit-inner-spin-button {
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  background: #001c4c;
+  background: var(--cui-primary);
   color: #fff;
   font-size: 12px;
   font-weight: 500;
   border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(0, 28, 76, 0.25);
+  box-shadow: 0 4px 16px rgba(var(--cui-primary-rgb), 0.25);
 
   mat-icon {
     font-size: 16px;

@@ -34,13 +34,13 @@
   border-radius: 14px;
   box-shadow: 0 2px 12px rgba(63, 81, 181, 0.08);
   border: 1px solid #edeef5;
-  border-top: 4px solid #001c4c;
+  border-top: 4px solid var(--cui-primary);
   width: 100%;
   padding: 32px;
 }
 
 .form-title {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 24px;
@@ -82,7 +82,7 @@
   width: 100%;
   margin-top: 8px;
   padding: 6px 0;
-  background-color: #001c4c !important;
+  background-color: var(--cui-primary) !important;
 }
 
 .state-view {
@@ -94,7 +94,7 @@
   gap: 8px;
 
   h2 {
-    color: #001c4c;
+    color: var(--cui-primary);
     margin: 8px 0 0;
   }
 

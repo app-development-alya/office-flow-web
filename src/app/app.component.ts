@@ -4,7 +4,7 @@ import { Title } from "@angular/platform-browser";
 
 import { IconSetService } from "@coreui/icons-angular";
 import { iconSubset } from "./icons/icon-subset";
-import { FcmService } from "../app/common/fcm-service";
+import { FcmService, firebaseEnabled } from "../app/common/fcm-service";
 import { getMessaging, onMessage } from "firebase/messaging";
 import { NotificationService } from "./common/notification-popup/notification-service";
 import { NotificationSoundService } from "./common/notification-popup/notification-sound.service";
@@ -14,6 +14,7 @@ import { EmailAutocompleteService } from "./views/employees/email-autocomplete-s
 import { CallOverlayComponent } from "./call-overlay.component";
 import { SipService } from "./common/services/sip-service";
 import { AuthService } from "./views/auth/auth.service";
+import { BrandingService } from "./common/services/branding-service";
 
 @Component({
   selector: "app-root",
@@ -22,8 +23,8 @@ import { AuthService } from "./views/auth/auth.service";
   imports: [RouterOutlet, CallOverlayComponent],
 })
 export class AppComponent implements OnInit {
-  title = "Office Flow";
-  messaging = getMessaging();
+  title = inject(BrandingService).branding.appName;
+  messaging = firebaseEnabled ? getMessaging() : null;
   private overlayCleanupService = inject(OverlayCleanupService);
   private sip = inject(SipService); // new
   private authService = inject(AuthService);
@@ -73,6 +74,9 @@ export class AppComponent implements OnInit {
   }
 
   receieveMessage() {
+    if (!this.messaging) {
+      return;
+    }
     onMessage(this.messaging, (payload) => {
       this.notificationService.showNotification(
         payload.data?.["title"] ?? "",

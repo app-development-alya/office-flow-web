@@ -56,6 +56,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { SendPaymentLinkModalComponent } from "./send-payment-link-modal.component";
 import { AIManager } from "../ai-chat/ai-manager";
 import { InvoiceDraft } from "../../model/invoice-draft";
+import { PdfBrandingService } from "../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-company-documents",
@@ -88,6 +89,7 @@ import { InvoiceDraft } from "../../model/invoice-draft";
   styleUrl: "./invoice.component.scss",
 })
 export class InvoiceComponent {
+  private pdfBranding = inject(PdfBrandingService);
   @ViewChild("invoiceExpansionPanel") invoiceExpansionPanel!: ElementRef;
   invoicesForm!: FormGroup;
   emailForm!: FormGroup;
@@ -572,12 +574,10 @@ export class InvoiceComponent {
     isPreview: Boolean,
   ): Promise<jsPDF> {
     const pdf = new jsPDF();
-    const headerUrl = "assets/logo.png";
-    const sealUrl = "assets/alya-sign.png";
 
     try {
-      const headerDataURL = await this.getImageAsDataURL(headerUrl);
-      const sealDataURL = await this.getImageAsDataURL(sealUrl);
+      const headerDataURL = await this.pdfBranding.logo();
+      const sealDataURL = await this.pdfBranding.stamp();
       const img = new Image();
       img.src = headerDataURL;
 
@@ -628,14 +628,7 @@ export class InvoiceComponent {
           pdf.setTextColor(0, 0, 0);
 
           // Left-align company information below the header
-          const companyInfo = [
-            "Office No. 1802, Silver Tower",
-            "Marasi Drive, Business Bay",
-            "Dubai, United Arab Emirates",
-            "P.O Box: 19389",
-            "TRN 105397535300003",
-            "info@alyaauditors.com",
-          ];
+          const companyInfo = this.pdfBranding.addressBlock();
 
           const textYPosition = 5 + headerHeight + 12;
           pdf.setFont("helvetica");
@@ -1022,29 +1015,7 @@ export class InvoiceComponent {
 
           pdf.setFont("helvetica", "normal");
           // Key-value pairs for account information
-          const keys = [
-            "Account holder:",
-            "A/c No:",
-            "Bank Name:",
-            "Swift Code:",
-            "IBAN:",
-          ];
-
-          // const values = [
-          //   "ALYA NEXUS AUDITING LLC",
-          //   "10553431041001",
-          //   "ADCB",
-          //   "ADCBAEAA",
-          //   "AE330030010553431041001",
-          // ];
-
-          const values = [
-            "ALYA NEXUS AUDITING LLC",
-            "1015951721801",
-            "Emirates NBD",
-            "EBILAEADXXX",
-            "AE180260001015951721801",
-          ];
+          const bankRows = this.pdfBranding.bankRows();
 
           // Positioning for the account details section
           let accountInfoX = leftMargin;
@@ -1055,9 +1026,9 @@ export class InvoiceComponent {
           pdf.setFont("helvetica", "normal");
 
           // Loop through keys and values and render each as a row
-          for (let i = 0; i < keys.length; i++) {
-            pdf.text(keys[i], accountInfoX, accountInfoY);
-            pdf.text(values[i], accountInfoX + 40, accountInfoY); // 50 offset to align values to the right of keys
+          for (const [label, value] of bankRows) {
+            pdf.text(label, accountInfoX, accountInfoY);
+            pdf.text(value, accountInfoX + 40, accountInfoY); // 50 offset to align values to the right of keys
             accountInfoY += lineSpacing;
           }
 
@@ -1081,7 +1052,11 @@ export class InvoiceComponent {
           const textBelowImageY = signatureLogoY + imageHeight + 5; // Position text slightly below the image
           pdf.setFont("helvetica", "bold");
 
-          pdf.text("Bibin Jose FCA", signatureLogoX, textBelowImageY);
+          pdf.text(
+            this.pdfBranding.branding.signatoryName,
+            signatureLogoX,
+            textBelowImageY,
+          );
 
           pdf.setFont("helvetica", "normal");
           pdf.text("Authorized Signature", signatureLogoX, textBelowImageY + 5); // Position slightly below the first line of text
@@ -1090,7 +1065,7 @@ export class InvoiceComponent {
           const preparedByX = leftMargin; // Align with the left margin
           const preparedByY = accountInfoY + 5; // Adjust Y-position as needed, based on the last element of the key-value section
 
-          // Display "Prepared By" and "Bincy Eldhose"
+          // Display "Prepared By" and the employee name
           pdf.setFont("helvetica", "bold");
           pdf.text("Prepared By:", preparedByX, preparedByY);
 
@@ -1224,34 +1199,6 @@ export class InvoiceComponent {
       // Align page number to the right at the bottom
       pdf.text(pageText, pageWidth - textWidth - 10, pageHeight - 10);
     }
-  }
-
-  getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.7);
-        resolve(dataURL);
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
   }
 
   getUserDetail() {

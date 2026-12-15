@@ -32,6 +32,7 @@ import { Status, Phase } from "../../../../model/service";
 
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import jsPDF from "jspdf";
+import { PdfBrandingService } from "../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-service-activity-log-modal",
@@ -50,6 +51,7 @@ import jsPDF from "jspdf";
   styleUrl: "./service-activity-log-modal.component.scss",
 })
 export class ServiceActivityLogModalComponent {
+  private pdfBranding = inject(PdfBrandingService);
   readonly dialogRef = inject(MatDialogRef<ServiceCommentsModalComponent>);
   companyService?: CompanyService;
   isLoading = false;
@@ -181,30 +183,6 @@ export class ServiceActivityLogModalComponent {
     return dateFields.includes((details as any).field);
   }
 
-  private getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "Anonymous";
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        if (!context) {
-          reject("Canvas context error");
-          return;
-        }
-        canvas.width = img.width;
-        canvas.height = img.height;
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.9);
-        resolve(dataURL);
-      };
-
-      img.onerror = (err) => reject(err);
-    });
-  }
-
   private formatLogDetails(log: CompanyServiceActivityLog): any {
     const d = log.details;
     if (!d) return "";
@@ -259,10 +237,9 @@ export class ServiceActivityLogModalComponent {
 
     const pdf = new jsPDF("p", "mm", "a4");
     const pageWidth = pdf.internal.pageSize.getWidth();
-    const logoUrl = "assets/logo.png"; // adjust if path differs
 
     try {
-      const logoDataURL = await this.getImageAsDataURL(logoUrl);
+      const logoDataURL = await this.pdfBranding.logo();
 
       let y = 10;
 
@@ -271,14 +248,7 @@ export class ServiceActivityLogModalComponent {
       y += 25;
 
       // Company address (same as your time-log PDF)
-      const companyInfo = [
-        "Office No. 1802, Silver Tower",
-        "Marasi Drive, Business Bay",
-        "Dubai, United Arab Emirates",
-        "P.O Box: 19389",
-        "TRN 105397535300003",
-        "info@alyaauditors.com",
-      ];
+      const companyInfo = this.pdfBranding.addressBlock();
       pdf.setFontSize(8);
       companyInfo.forEach((line, i) => pdf.text(line, 10, y + i * 4));
       y += companyInfo.length * 4 + 10;

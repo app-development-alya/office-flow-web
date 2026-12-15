@@ -1,4 +1,4 @@
-$navy:   #001c4c;
+$navy:   var(--cui-primary);
 $border: #e0e0e0;
 $muted:  #6b7280;
 
@@ -169,7 +169,7 @@ body {
   }
   
   .chip-value {
-      color: #001c4c;
+      color: var(--cui-primary);
       display: inline-block !important;
       word-break: break-word !important;
       overflow-wrap: break-word !important;
@@ -186,7 +186,7 @@ body {
   }
 
   .company-link {
-  color: #001c4c;           // same blue as your breadcrumb      
+  color: var(--cui-primary);           // same blue as your breadcrumb      
   text-decoration: none;
   cursor: pointer;
 
@@ -195,7 +195,7 @@ body {
   }
 
   &:focus {
-    outline: 2px solid #001c4c;
+    outline: 2px solid var(--cui-primary);
     outline-offset: 2px;
   }
 }
@@ -241,12 +241,12 @@ body {
   padding: 10px 14px;
   margin-top: 16px;
   font-size: 13px;
-  color: #001c4c;
+  color: var(--cui-primary);
   margin-bottom: 12px;
 }
 
 .missing-details-banner mat-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 20px;
   height: 20px;
   width: 20px;
@@ -294,19 +294,19 @@ body {
 .missing-details-banner .banner-action {
   font-size: 12.5px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   align-self: center;
   padding: 6px 12px;
-  border: 1px solid #001c4c;
+  border: 1px solid var(--cui-primary);
   border-radius: 4px;
   transition: background-color 0.15s ease;
 }
 
 .missing-details-banner .banner-action:hover {
-  background-color: rgba(0, 28, 76, 0.06);
+  background-color: rgba(var(--cui-primary-rgb), 0.06);
 }
 
 .skeleton-caption {
@@ -403,7 +403,7 @@ body {
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 

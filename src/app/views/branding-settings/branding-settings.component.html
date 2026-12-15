@@ -1,0 +1,269 @@
+<div class="page-wrap">
+
+    <div class="page-header">
+        <div class="title-icon"><mat-icon>palette</mat-icon></div>
+        <div>
+            <h2>Branding</h2>
+            <p class="sub">Your firm's name, logos and colour, and the details printed on invoices, receipts and proposals.</p>
+        </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="save-bar">
+            <span class="unsaved" *ngIf="form.dirty">Unsaved changes</span>
+            <button mat-flat-button class="save-btn" type="submit" [disabled]="saving || loading">
+                <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+                {{ saving ? 'Saving…' : 'Save' }}
+            </button>
+        </div>
+
+        <mat-tab-group class="tabs" animationDuration="0ms" (selectedIndexChange)="onTabChange($event)">
+
+            <!-- ── Firm ── -->
+            <mat-tab label="Firm">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card">
+                        <div class="form">
+                            <div class="section-label">Name</div>
+                            <mat-form-field appearance="outline">
+                                <mat-label>App name</mat-label>
+                                <input matInput formControlName="appName" />
+                                <mat-hint>Shown in the browser tab</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Legal name</mat-label>
+                                <input matInput formControlName="legalName" />
+                                <mat-hint>Printed on documents, and used for {{ '{' }}firm{{ '}' }} in proposal wording</mat-hint>
+                            </mat-form-field>
+
+                            <div class="section-label">Theme colour</div>
+                            <div class="color-row">
+                                <input #colorPicker type="color" class="swatch"
+                                    [value]="form.controls.primaryColor.value || defaultColor"
+                                    (input)="pickColor(colorPicker)" aria-label="Pick theme colour" />
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Colour</mat-label>
+                                    <input matInput formControlName="primaryColor" placeholder="{{ defaultColor }}" />
+                                    <mat-hint>Like #1a2b3c. Leave empty for the default navy.</mat-hint>
+                                    <mat-error>Use the form #1a2b3c</mat-error>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="section-label">Contact details</div>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Address</mat-label>
+                                <textarea matInput formControlName="addressLines" rows="4"></textarea>
+                                <mat-hint>One line per row, as printed under the logo on invoices</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Short address</mat-label>
+                                <input matInput formControlName="shortAddress" placeholder="P.O. Box 123, Dubai, UAE" />
+                                <mat-hint>One line, for receipts and proposal footers</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>TRN</mat-label>
+                                <input matInput formControlName="taxNumber" />
+                            </mat-form-field>
+                            <div class="two-col">
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Phone</mat-label>
+                                    <input matInput formControlName="phone" />
+                                </mat-form-field>
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Mobile</mat-label>
+                                    <input matInput formControlName="mobile" />
+                                </mat-form-field>
+                            </div>
+                            <div class="two-col">
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Email</mat-label>
+                                    <input matInput formControlName="email" type="email" />
+                                    <mat-error>Enter a valid email</mat-error>
+                                </mat-form-field>
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Website</mat-label>
+                                    <input matInput formControlName="website" />
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
+            <!-- ── Logos & stamp ── -->
+            <mat-tab label="Logos & stamp">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card">
+                        <p class="note">PNG, JPEG, SVG or WebP, up to 500 KB. Use a transparent background where you can.</p>
+                        <div class="image-slot" *ngFor="let slot of imageSlots">
+                            <div class="image-preview" [class.wide]="slot.field === 'logoFull'">
+                                <img *ngIf="preview(slot.field) as src; else noImage" [src]="src" [alt]="slot.label" />
+                                <ng-template #noImage><span class="empty">None</span></ng-template>
+                            </div>
+                            <div class="image-info">
+                                <div class="image-label">
+                                    {{ slot.label }}
+                                    <span class="tag" *ngIf="isDefaultImage(slot.field)">Default</span>
+                                </div>
+                                <div class="image-hint">{{ slot.hint }}</div>
+                                <div class="image-actions">
+                                    <input #file type="file" hidden accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                                        (change)="onImagePicked(slot.field, file)" />
+                                    <button mat-stroked-button type="button" (click)="file.click()">
+                                        <mat-icon>upload</mat-icon> Upload
+                                    </button>
+                                    <button mat-button type="button" *ngIf="images[slot.field]"
+                                        (click)="removeImage(slot.field)">
+                                        {{ slot.field === 'stampImage' ? 'Remove' : 'Use default' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
+            <!-- ── Signing & bank ── -->
+            <mat-tab label="Signing & bank">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card">
+                        <div class="form">
+                            <div class="section-label">Authorised signatory</div>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Name</mat-label>
+                                <input matInput formControlName="signatoryName" />
+                                <mat-hint>Printed above "Authorized Signature" on invoices, credit notes and proformas</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Title</mat-label>
+                                <input matInput formControlName="signatoryTitle" placeholder="General Manager" />
+                                <mat-hint>Printed under the name on proposals</mat-hint>
+                            </mat-form-field>
+
+                            <div class="section-label">Bank account on invoices</div>
+                            <ng-container formGroupName="bank">
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Account holder</mat-label>
+                                    <input matInput formControlName="accountHolder" />
+                                </mat-form-field>
+                                <div class="two-col">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>Bank name</mat-label>
+                                        <input matInput formControlName="bankName" />
+                                    </mat-form-field>
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>Account number</mat-label>
+                                        <input matInput formControlName="accountNumber" />
+                                    </mat-form-field>
+                                </div>
+                                <div class="two-col">
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>IBAN</mat-label>
+                                        <input matInput formControlName="iban" />
+                                    </mat-form-field>
+                                    <mat-form-field appearance="outline">
+                                        <mat-label>SWIFT code</mat-label>
+                                        <input matInput formControlName="swiftCode" />
+                                    </mat-form-field>
+                                </div>
+                            </ng-container>
+                            <p class="note">Anything left empty is left off the documents.</p>
+                        </div>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
+            <!-- ── Proposal wording ── -->
+            <mat-tab label="Proposal wording">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card wide">
+                        <div class="form" formGroupName="proposal">
+                            <p class="note">
+                                {{ '{' }}firm{{ '}' }} is replaced with your legal name.
+                                Separate paragraphs with a blank line.
+                            </p>
+                            <mat-form-field appearance="outline">
+                                <mat-label>About the firm</mat-label>
+                                <textarea matInput formControlName="aboutFirm" rows="6"></textarea>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Purpose</mat-label>
+                                <textarea matInput formControlName="purpose" rows="3"></textarea>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>What we do</mat-label>
+                                <textarea matInput formControlName="whatWeDo" rows="5"></textarea>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Why choose us</mat-label>
+                                <textarea matInput formControlName="whyChooseUs" rows="5"></textarea>
+                            </mat-form-field>
+
+                            <div class="section-label">Claims</div>
+                            <p class="note">
+                                Fill these in only if you can back them up. Empty ones are left out of proposals.
+                            </p>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Registrations and approvals</mat-label>
+                                <textarea matInput formControlName="registrations" rows="2"></textarea>
+                                <mat-hint>e.g. approval by a ministry or free zone</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Quality statement</mat-label>
+                                <textarea matInput formControlName="qualityStatement" rows="2"></textarea>
+                                <mat-hint>e.g. ISO or Six Sigma practices</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Credentials</mat-label>
+                                <textarea matInput formControlName="credentials" rows="4"></textarea>
+                                <mat-hint>One per line</mat-hint>
+                            </mat-form-field>
+                            <mat-form-field appearance="outline">
+                                <mat-label>Professional indemnity insurance</mat-label>
+                                <textarea matInput formControlName="indemnityInsurance" rows="2"></textarea>
+                            </mat-form-field>
+                        </div>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
+            <!-- ── Signatures ── -->
+            <mat-tab label="Signatures">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card wide">
+                        <p class="note">
+                            Each person's signature is printed on the receipts they issue. Without one, the
+                            signature line is left blank. These are saved as soon as you upload them.
+                        </p>
+                        <mat-form-field appearance="outline" class="filter">
+                            <mat-label>Search</mat-label>
+                            <input matInput [(ngModel)]="signatureFilter" [ngModelOptions]="{ standalone: true }" />
+                            <mat-icon matSuffix>search</mat-icon>
+                        </mat-form-field>
+
+                        <div class="signature-row" *ngFor="let row of filteredSignatures">
+                            <div class="person">
+                                <div class="name">{{ row.name }}</div>
+                                <div class="email">{{ row.email }}</div>
+                            </div>
+                            <div class="signature-preview">
+                                <img *ngIf="row.image; else unsigned" [src]="row.image" alt="Signature" />
+                                <ng-template #unsigned><span class="empty">No signature</span></ng-template>
+                            </div>
+                            <div class="image-actions">
+                                <input #sig type="file" hidden accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                                    (change)="onSignaturePicked(row, sig)" />
+                                <button mat-stroked-button type="button" [disabled]="row.busy" (click)="sig.click()">
+                                    <mat-icon>upload</mat-icon> Upload
+                                </button>
+                                <button mat-button type="button" *ngIf="row.image" [disabled]="row.busy"
+                                    (click)="removeSignature(row)">Remove</button>
+                            </div>
+                        </div>
+                        <p class="note" *ngIf="signaturesLoaded && !filteredSignatures.length">No one found.</p>
+                    </mat-card>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </form>
+</div>

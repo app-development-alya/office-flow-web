@@ -4,7 +4,7 @@
     }
 </div>
 <c-breadcrumb style="margin-left: 0px">
-    <c-breadcrumb-item url="/consultancies/manage-consultancies" style="color: #001c4c; font-size: 14px;">
+    <c-breadcrumb-item url="/consultancies/manage-consultancies" style="color: var(--cui-primary); font-size: 14px;">
         <a routerLink="/consultancies/manage-consultancies"
             style="color: inherit; text-decoration: none;">CONSULTANCIES</a>
     </c-breadcrumb-item>
@@ -224,7 +224,7 @@
             <button mat-icon-button (click)="exportToExcel()" *ngIf="dataSource.length > 0"
                 style="display: flex; width: 24px; height: 24px; border: none; background: transparent; box-shadow: none; margin-top: 4px;">
                 <mat-icon
-                    style="font-size: 20px; color: #001c4c; align-items: center; justify-content: center; margin-top: 0px;">download</mat-icon>
+                    style="font-size: 20px; color: var(--cui-primary); align-items: center; justify-content: center; margin-top: 0px;">download</mat-icon>
             </button>
         </div>
 

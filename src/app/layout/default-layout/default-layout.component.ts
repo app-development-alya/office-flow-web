@@ -3,6 +3,7 @@ import {
   Component,
   HostListener,
   ViewEncapsulation,
+  inject,
 } from "@angular/core";
 import {
   NavigationStart,
@@ -46,6 +47,7 @@ import { CustomReuseStrategy } from "../../common/route-reuse-strategy";
 import { DashboardService } from "../../views/home/dashboard.service";
 import { Subscription } from "rxjs";
 import { EventBusService } from "../../common/event-bus-service";
+import { BrandingService } from "../../common/services/branding-service";
 
 function isOverflown(element: HTMLElement) {
   return (
@@ -79,6 +81,8 @@ function isOverflown(element: HTMLElement) {
   encapsulation: ViewEncapsulation.None,
 })
 export class DefaultLayoutComponent {
+  private brandingService = inject(BrandingService);
+  readonly branding = this.brandingService.branding;
   public navItems = navItemsForUser;
   leaveRequestCount?: string | number;
   generateServicesCount?: string | number;
@@ -107,6 +111,7 @@ export class DefaultLayoutComponent {
   onScrollbarUpdate($event: any) {}
 
   ngOnInit(): void {
+    this.brandingService.loadFull();
     this.subscription.add(
       this.eventBus.on("UPDATE_LEAVE_REQUEST_COUNT", () => {
         this.loadLeaveRequestStats();

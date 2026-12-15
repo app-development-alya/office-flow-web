@@ -125,7 +125,7 @@ export interface SendPaymentLinkData {
         background: #eef0fb;
         border-radius: 10px;
         font-size: 12px;
-        color: #001c4c;
+        color: var(--cui-primary);
       }
       .link-preview mat-icon {
         font-size: 18px;

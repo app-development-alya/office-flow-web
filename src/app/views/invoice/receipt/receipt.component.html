@@ -4,41 +4,41 @@
 }
 <c-breadcrumb style="margin-left: 0px">
     @if(isFromCompanyDetails) {
-    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
     } @else if(isFromListServices) {
-    <c-breadcrumb-item url="/list-services" style="color: #001c4c; font-size: 14px;">CLIENT
+    <c-breadcrumb-item url="/list-services" style="color: var(--cui-primary); font-size: 14px;">CLIENT
         SERVICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
     } @else if(isFromInReviewServices) {
-    <c-breadcrumb-item url="/services-in-review" style="color: #001c4c; font-size: 14px;">IN REVIEW
+    <c-breadcrumb-item url="/services-in-review" style="color: var(--cui-primary); font-size: 14px;">IN REVIEW
         SERVICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToService()"
-        style="color: #001c4c; font-size: 14px;">SERVICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">SERVICE</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">CREDIT NOTE</c-breadcrumb-item>
     } @else if(isFromCompanyInvoices) {
-    <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
-    <c-breadcrumb-item [url]="detailUrl" style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+    <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
+    <c-breadcrumb-item [url]="detailUrl" style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoices()"
-        style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">INVOICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()"
-        style="color: #001c4c; font-size: 14px;">INVOICE</c-breadcrumb-item>
+        style="color: var(--cui-primary); font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
     } @else if(isFromDashboard) {
-    <c-breadcrumb-item url="/invoices/dashboard" style="color: #001c4c; font-size: 14px;">DASHBOARD</c-breadcrumb-item>
+    <c-breadcrumb-item url="/invoices/dashboard" style="color: var(--cui-primary); font-size: 14px;">DASHBOARD</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;">RECEIPT</c-breadcrumb-item>
     }
     @else if(isFromInvoices) {
-    <c-breadcrumb-item url="/invoices/all" style="color: #001c4c; font-size: 14px;">INVOICES</c-breadcrumb-item>
+    <c-breadcrumb-item url="/invoices/all" style="color: var(--cui-primary); font-size: 14px;">INVOICES</c-breadcrumb-item>
     <c-breadcrumb-item (click)="navigateToInvoice()" style="font-size: 14px;">INVOICE</c-breadcrumb-item>
     <c-breadcrumb-item [active]="true" style="font-size: 14px;"> RECEIPT</c-breadcrumb-item>
     }

@@ -206,7 +206,7 @@
   font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.5px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .amount-converted {
@@ -260,7 +260,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #001c4c;
+  color: var(--cui-primary);
   margin-bottom: 14px;
   padding-bottom: 10px;
   border-bottom: 1px solid #eee;
@@ -270,7 +270,7 @@
   font-size: 18px;
   height: 18px;
   width: 18px;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .card-body-text {
@@ -397,7 +397,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #001c4c;
+  color: var(--cui-primary);
   background: #e8eaf6;
   padding: 3px 8px;
   border-radius: 4px;

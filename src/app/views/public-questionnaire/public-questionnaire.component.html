@@ -2,7 +2,7 @@
     <div class="public-questionnaire-page">
 
         <div class="brand-header">
-            <img src="/assets/logo-full.png" alt="Alya Nexus Auditing" class="brand-logo" />
+            <img [src]="branding.logoFull" [alt]="branding.legalName" class="brand-logo" />
         </div>
 
         <div class="public-questionnaire-card">
@@ -90,7 +90,7 @@
         </div>
 
         <div class="brand-footer">
-            <p>Copyright © 2026 Alya Nexus Auditing L.L.C. All rights reserved.</p>
+            <p>Copyright © {{ year }} {{ branding.legalName }} – All rights reserved.</p>
         </div>
 
     </div>

@@ -310,8 +310,8 @@ let nextId = 0;
         border-color: #cbd5e1;
       }
       .dlc-btn.primary {
-        background: var(--ld-accent, #001c4c);
-        border-color: var(--ld-accent, #001c4c);
+        background: var(--ld-accent, var(--cui-primary));
+        border-color: var(--ld-accent, var(--cui-primary));
         color: var(--ld-accent-ink, #fff);
       }
       .dlc-btn.primary:hover:not(:disabled) {
@@ -328,7 +328,7 @@ let nextId = 0;
       }
       .dlc-btn:focus-visible,
       .dlc-input:focus-visible {
-        outline: 3px solid var(--ld-accent, #001c4c);
+        outline: 3px solid var(--ld-accent, var(--cui-primary));
         outline-offset: 2px;
       }
 
@@ -405,8 +405,8 @@ let nextId = 0;
         resize: vertical;
       }
       .dlc-input:focus {
-        border-color: var(--ld-accent, #001c4c);
-        box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.1);
+        border-color: var(--ld-accent, var(--cui-primary));
+        box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.1);
       }
       .dlc-input.invalid {
         border-color: var(--ld-weak, #b42318);

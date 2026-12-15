@@ -11,7 +11,7 @@
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 .close-btn.mat-mdc-icon-button {
   --mdc-icon-button-state-layer-size: 36px;
@@ -30,7 +30,7 @@
     font-size: 20px;
     line-height: 20px;
   }
-  &:hover { color: #001c4c; }
+  &:hover { color: var(--cui-primary); }
 }
 
 /* ── Body ── */
@@ -74,7 +74,7 @@
   justify-content: center;
   border-radius: 50%;
   background: #eef2ff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
@@ -139,7 +139,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: #001c4c;
+  color: var(--cui-primary);
   border-color: #c7d2fe;
 
   mat-icon {

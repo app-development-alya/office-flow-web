@@ -5,7 +5,7 @@
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .modal-container {
@@ -79,7 +79,7 @@
   padding: 2px 9px;
   border-radius: 999px;
   background: #eef2ff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 12px;
   font-weight: 500;
 }
@@ -150,7 +150,7 @@
   tr.current-type td.mat-mdc-cell {
     background: #eef2ff;
     font-weight: 600;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 
   tr.mat-mdc-row:last-child td.mat-mdc-cell {
@@ -244,7 +244,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: #001c4c;
+  color: var(--cui-primary);
   border-color: #c7d2fe;
 
   mat-icon {

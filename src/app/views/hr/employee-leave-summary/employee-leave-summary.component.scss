@@ -202,7 +202,7 @@ body {
 
 
 
-$navy: #001c4c;
+$navy: var(--cui-primary);
 
 // ── Filter row ───────────────────────────────────────────────────
 .filter-row {
@@ -266,7 +266,7 @@ $navy: #001c4c;
 
   &:focus-within {
     border-color: $navy;
-    box-shadow: 0 0 0 3px rgba(0, 28, 76, 0.08);
+    box-shadow: 0 0 0 3px rgba(var(--cui-primary-rgb), 0.08);
   }
 }
 
@@ -311,13 +311,13 @@ $navy: #001c4c;
 
   ::ng-deep .fc {
     --fc-border-color: #cbd5e1;
-    --fc-button-bg-color: #001c4c;
-    --fc-button-border-color: #001c4c;
+    --fc-button-bg-color: var(--cui-primary);
+    --fc-button-border-color: var(--cui-primary);
     --fc-button-hover-bg-color: #0a2d6e;
     --fc-button-hover-border-color: #0a2d6e;
     --fc-button-active-bg-color: #001437;
     --fc-button-active-border-color: #001437;
-    --fc-today-bg-color: rgba(0, 28, 76, 0.05);
+    --fc-today-bg-color: rgba(var(--cui-primary-rgb), 0.05);
     --fc-neutral-bg-color: #f8fafc;
   }
 
@@ -341,7 +341,7 @@ $navy: #001c4c;
     border-radius: 20px;
     padding: 4px 12px;
     background: #fff;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 
   ::ng-deep .fc .fc-toolbar .fc-yearSelect-button:hover {
@@ -418,7 +418,7 @@ $navy: #001c4c;
   margin-bottom: 10px;
   font-size: 15px;
   font-weight: 600;
-  color: #001c4c;
+  color: var(--cui-primary);
 
   mat-icon {
     font-size: 20px;
@@ -474,7 +474,7 @@ $navy: #001c4c;
   padding: 3px 10px;
   border-radius: 999px;
   background: #eef2ff;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 12px;
   font-weight: 500;
 }

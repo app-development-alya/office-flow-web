@@ -10,17 +10,17 @@
         @if(isFromAllProposals) {
         <c-breadcrumb>
             <c-breadcrumb-item url="/list-proposals"
-                style="color: #001c4c; font-size: 14px;">PROPOSALS</c-breadcrumb-item>
+                style="color: var(--cui-primary); font-size: 14px;">PROPOSALS</c-breadcrumb-item>
             <c-breadcrumb-item [active]="true" style="font-size: 14px;">{{ proposal?.proposalNumber
                 }}</c-breadcrumb-item>
         </c-breadcrumb>
         }@else {
         <c-breadcrumb>
-            <c-breadcrumb-item url="/companies" style="color: #001c4c; font-size: 14px;">CLIENTS</c-breadcrumb-item>
+            <c-breadcrumb-item url="/companies" style="color: var(--cui-primary); font-size: 14px;">CLIENTS</c-breadcrumb-item>
             <c-breadcrumb-item [url]="companyDetailUrl"
-                style="color: #001c4c; font-size: 14px;">DETAIL</c-breadcrumb-item>
+                style="color: var(--cui-primary); font-size: 14px;">DETAIL</c-breadcrumb-item>
             <c-breadcrumb-item [url]="proposalsUrl"
-                style="color: #001c4c; font-size: 14px;">PROPOSALS</c-breadcrumb-item>
+                style="color: var(--cui-primary); font-size: 14px;">PROPOSALS</c-breadcrumb-item>
             <c-breadcrumb-item [active]="true" style="font-size: 14px;">{{ proposal?.proposalNumber
                 }}</c-breadcrumb-item>
         </c-breadcrumb>

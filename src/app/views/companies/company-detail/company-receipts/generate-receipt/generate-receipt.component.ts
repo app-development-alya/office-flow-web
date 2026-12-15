@@ -48,6 +48,7 @@ import { InvoiceFilterRequest } from "../../../../../model/invoice-filter-reques
 import { subDays, startOfToday, endOfToday } from "date-fns";
 import { Pagination } from "../../../../../model/company-service";
 import { EmailAutocompleteDirective } from "../../../../employees/email-autocomplete-directive";
+import { PdfBrandingService } from "../../../../../common/services/pdf-branding-service";
 
 @Component({
   selector: "app-generate-receipt",
@@ -74,6 +75,7 @@ import { EmailAutocompleteDirective } from "../../../../employees/email-autocomp
   styleUrl: "./generate-receipt.component.scss",
 })
 export class GenerateReceiptComponent {
+  private pdfBranding = inject(PdfBrandingService);
   readonly dialogRef = inject(MatDialogRef<ReceiptModalComponent>);
   company?: Company;
   receiptForm: FormGroup;
@@ -252,7 +254,6 @@ export class GenerateReceiptComponent {
 
   async generateReceipt(receipt: Receipt, isPreview: Boolean): Promise<jsPDF> {
     const pdf = new jsPDF();
-    const headerUrl = "assets/logo.png";
     let customHeight = 145;
     if (this.showCheckSection()) {
       customHeight = 155;
@@ -264,27 +265,12 @@ export class GenerateReceiptComponent {
     jsPDF.API.events.push(["addFonts", addArabicBoldFont]);
     let employeeEmail = receipt?.employee?.email;
     try {
-      const signatureImage = `assets/signs/${employeeEmail?.trim()}.png`;
+      const headerDataURL = await this.pdfBranding.logo();
 
-      const headerDataURL = await this.getImageAsDataURL(headerUrl);
 
-      // const signatureDataURL = await this.getImagePNGAsDataURL(signatureImage);
-
-      var signatureDataURL: string | null = null;
-      const email = employeeEmail?.trim();
-      var hasSignature = true;
-      if (email) {
-        try {
-          signatureDataURL = await this.getImagePNGAsDataURL(
-            `assets/signs/${email}.png`,
-          );
-        } catch {
-          hasSignature = false;
-          signatureDataURL = await this.getImagePNGAsDataURL(
-            `assets/signs/sneha@alyaauditors.com.png`,
-          );
-        }
-      }
+      const signatureDataURL = await this.pdfBranding.signature(
+        employeeEmail,
+      );
 
       const img = new Image();
       img.src = headerDataURL;
@@ -315,12 +301,9 @@ export class GenerateReceiptComponent {
 
           const rightX = pdfWidth - 10;
           pdf.setFontSize(10);
-          pdf.text("Tel: (04) 876 9377", rightX, 8, { align: "right" });
-          pdf.text("Mob: +971 52 9750690", rightX, 13, { align: "right" });
-          pdf.text("P.O. Box 19389, Dubai, UAE", rightX, 18, {
-            align: "right",
+          this.pdfBranding.contactLines().forEach((line, index) => {
+            pdf.text(line, rightX, 8 + index * 5, { align: "right" });
           });
-          pdf.text("info@alyaauditors.com", rightX, 23, { align: "right" });
 
           const centerX = pdfWidth / 2;
 
@@ -657,62 +640,6 @@ export class GenerateReceiptComponent {
       this.isLoading = false;
       throw new Error("Error generating PDF: " + error);
     }
-  }
-
-  getImageAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/jpeg", 0.7);
-        resolve(dataURL);
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
-  }
-
-  getImagePNGAsDataURL(imageSource: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.src = imageSource;
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject("Unable to get canvas context.");
-          return;
-        }
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        context.drawImage(img, 0, 0);
-        const dataURL = canvas.toDataURL("image/png");
-        resolve(dataURL);
-      };
-
-      img.onerror = (error) => {
-        reject("Error loading image: " + error);
-      };
-    });
   }
 
   drawDottedLine(pdf: jsPDF, startX: number, endX: number, y: number): void {

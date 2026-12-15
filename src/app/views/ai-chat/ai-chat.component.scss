@@ -1,5 +1,5 @@
 .ai-chat-container {
-  --brand: #001c4c;
+  --brand: var(--cui-primary);
   --brand-hover: #0a3274;
   --surface: #ffffff;
   --surface-alt: #f5f7fa;
@@ -79,7 +79,7 @@
 /* Header */
 .chat-header {
   padding: 14px 16px 14px 20px;
-  background: linear-gradient(135deg, #001c4c, #0a3274);
+  background: linear-gradient(135deg, var(--cui-primary), #0a3274);
   color: white;
   display: flex;
   align-items: center;

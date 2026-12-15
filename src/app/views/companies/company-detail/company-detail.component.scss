@@ -67,7 +67,7 @@ table {
 .mat-card-title {
   font-size: 24px;
   font-weight: bold;
-  color: #001c4c;
+  color: var(--cui-primary);
 }
 
 .progress-overlay {
@@ -202,7 +202,7 @@ table {
 }
 
 .detail-icon {
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -279,7 +279,7 @@ table {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #001c4c, #001c4c);
+  background: linear-gradient(135deg, var(--cui-primary), var(--cui-primary));
   color: #fff;
   display: flex;
   align-items: center;
@@ -302,7 +302,7 @@ table {
 
 
 .edit-btn {
-  color: #001c4c;
+  color: var(--cui-primary);
   margin-right: 0px;
   margin-top: -8px;
   margin-left: 8px;
@@ -356,7 +356,7 @@ table {
   gap: 4px;
   align-self: flex-start;
   background: #eef0fb;
-  color: #001c4c;
+  color: var(--cui-primary);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 8px;
@@ -443,7 +443,7 @@ table {
     font-size: 16px;
     width: 16px;
     height: 16px;
-    color: #001c4c;
+    color: var(--cui-primary);
   }
 }
 
