@@ -45,12 +45,6 @@
                 <div class="message-header">
                     <img [src]="selectedEmployee.imageUrl || defaultAvatar" class="header-avatar" alt="" />
                     <div class="header-name">{{ selectedEmployee.firstName }} {{ selectedEmployee.lastName }}</div>
-
-                    <button mat-icon-button class="call-btn" [disabled]="!canCall" (click)="callSelected()"
-                        [attr.aria-label]="'Call ' + selectedEmployee.firstName"
-                        [title]="canCall ? 'Call ' + selectedEmployee.firstName : 'Call unavailable'">
-                        <mat-icon>call</mat-icon>
-                    </button>
                 </div>
 
                 <div class="messages-container" #scrollMe (scroll)="onScroll($event)">

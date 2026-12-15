@@ -51,6 +51,7 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { MatCheckboxModule } from "@angular/material/checkbox";
 import { INDUSTRY_TYPES } from "../../../model/activity";
+import { FEATURES } from "../../../common/features";
 
 @Component({
   selector: "app-company-modal",
@@ -77,6 +78,7 @@ import { INDUSTRY_TYPES } from "../../../model/activity";
   styleUrl: "./company-modal.component.scss",
 })
 export class CompanyModalComponent {
+  readonly features = FEATURES;
   @ViewChild("regionInput") regionInput?: ElementRef<HTMLInputElement>;
   @ViewChild("industryInput") industryInput!: ElementRef<HTMLInputElement>;
   readonly dialogRef = inject(MatDialogRef<CompanyModalComponent>);
@@ -241,9 +243,9 @@ export class CompanyModalComponent {
       this.companyForm.get("tradingName")?.disable();
     }
 
-    this.loadDocmanCompany();
+    if (FEATURES.docman) this.loadDocmanCompany();
     this.loadRegions();
-    this.loadDocmanClients();
+    if (FEATURES.docman) this.loadDocmanClients();
   }
 
   toggleMoreFields() {

@@ -39,6 +39,7 @@
             </div>
 
             <!-- Docman service categories -->
+            @if (features.docman) {
             <div>
                 <mat-form-field appearance="fill" style="width: 100%;">
                     <mat-label style="font-size: 13px;">Docman Categories</mat-label>
@@ -84,6 +85,7 @@
                     <span *ngIf="!isDocmanLoading">Without a Docman category, blueprint folder structure won’t be created in Docman</span>
                 </div>
             </div>
+            }
 
             <div style="text-align: left;">
                 <mat-slide-toggle color="primary" formControlName="hasOfficialDeadline"

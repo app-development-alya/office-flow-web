@@ -259,29 +259,6 @@
 }
 
 /* Call button */
-.call-btn {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  background: #e6f6ec;
-  color: #1a9d55;
-  transition: background 0.2s, color 0.2s, transform 0.1s;
-  margin-right: 16px;
-}
-.call-btn:hover:not([disabled]) {
-  background: #1a9d55;
-  color: #fff;
-}
-.call-btn:active:not([disabled]) {
-  transform: scale(0.94);
-}
-.call-btn[disabled] {
-  background: #f1f1f1;
-  color: #b0b0b0;
-}
-
 /* Empty state */
 .select-user-placeholder {
   flex: 1;

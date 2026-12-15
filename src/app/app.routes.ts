@@ -94,6 +94,8 @@ import { TallyVouchersComponent } from "./views/tally-vouchers/tally-vouchers.co
 import { ReceiptStatementComponent } from "./views/receipt-statement/receipt-statement.component";
 import { LeadDiscoveryComponent } from "./views/lead-discovery/lead-discovery.component";
 import { InvoiceEditRequestsComponent } from "./views/invoice/invoice-edit-requests/invoice-edit-requests.component";
+import { HelpPageComponent } from "./views/help/help-page.component";
+import { FEATURES } from "./common/features";
 
 @Injectable({
   providedIn: "root",
@@ -751,7 +753,42 @@ export const routes: Routes = [
       title: "Settings",
       expectedRole: ["superadmin"],
     },
-    children: [{ path: "branding", component: BrandingSettingsComponent }],
+    children: [
+      { path: "branding", component: BrandingSettingsComponent },
+      {
+        path: "deployment-checklist",
+        component: HelpPageComponent,
+        data: { title: "Deployment Checklist", doc: "deployment-checklist" },
+      },
+    ],
+  },
+  {
+    path: "help",
+    component: DefaultLayoutComponent,
+    canActivate: [LoginActivate],
+    data: {
+      title: "Help",
+      expectedRole: [
+        "superadmin",
+        "admin",
+        "employee",
+        "proadmin",
+        "accountingadmin",
+        "restrictedadmin",
+        "restrictedemployee",
+        "reviewadmin",
+        "hr&marketingadmin",
+        "marketingadmin",
+      ],
+    },
+    children: [
+      { path: "", redirectTo: "user-guide", pathMatch: "full" },
+      {
+        path: "user-guide",
+        component: HelpPageComponent,
+        data: { title: "User Guide", doc: "user-guide" },
+      },
+    ],
   },
   {
     path: "regions",
@@ -878,6 +915,7 @@ export const routes: Routes = [
   {
     path: "tally",
     component: DefaultLayoutComponent,
+    canMatch: [() => FEATURES.tally],
     canActivate: [LoginActivate],
     data: {
       title: "Tally",
@@ -1079,6 +1117,7 @@ export const routes: Routes = [
   {
     path: "docman-integrations",
     component: DefaultLayoutComponent,
+    canMatch: [() => FEATURES.docman],
     canActivate: [LoginActivate],
     data: {
       title: "Docman Integrations",

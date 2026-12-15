@@ -59,6 +59,7 @@ import { MatChipsModule } from "@angular/material/chips";
 import { ENTER, COMMA } from "@angular/cdk/keycodes";
 import { CompanyEmployeeModalComponent } from "../company-employee/company-employee-modal/company-employee-modal.component";
 import { CompanyFtaAccountComponent } from "./company-fta-account/company-fta-account.component";
+import { FEATURES } from "../../../common/features";
 
 @Component({
   selector: "app-company-detail",
@@ -92,6 +93,7 @@ import { CompanyFtaAccountComponent } from "./company-fta-account/company-fta-ac
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CompanyDetailComponent implements OnInit {
+  readonly features = FEATURES;
   @ViewChild("employeeSearch")
   employeeSearchInput?: ElementRef<HTMLInputElement>;
   @Input() company?: Company;

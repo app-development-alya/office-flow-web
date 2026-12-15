@@ -54,7 +54,6 @@
     "firebase": "~10.13.1",
     "jspdf": "~2.5.2",
     "jspdf-autotable": "^5.0.2",
-    "jssip": "^3.13.9",
     "lodash-es": "~4.17.21",
     "marked": "^18.0.2",
     "ng2-charts": "^7.0.0",

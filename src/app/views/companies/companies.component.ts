@@ -72,6 +72,7 @@ import { Service } from "../../model/service";
 import { ServiceCategory } from "../../model/service-category";
 import { AIManager } from "../ai-chat/ai-manager";
 import { AiFeaturesService } from "../../common/services/ai-features.service";
+import { FEATURES } from "../../common/features";
 type KycLevel = "red" | "orange" | "blue" | "green";
 @Component({
   selector: "app-companies",
@@ -108,6 +109,7 @@ type KycLevel = "red" | "orange" | "blue" | "green";
   styleUrls: ["./companies.component.scss"],
 })
 export class CompaniesComponent implements OnInit {
+  readonly features = FEATURES;
   @ViewChild("regionInput") regionInput?: ElementRef<HTMLInputElement>;
   @ViewChild("industryInput") industryInput!: ElementRef<HTMLInputElement>;
   @ViewChild("kycFileInput") kycFileInput?: ElementRef<HTMLInputElement>;
@@ -424,7 +426,7 @@ export class CompaniesComponent implements OnInit {
 
     this.loadCompanies();
     this.loadRegions();
-    this.loadDocmanClients();
+    if (FEATURES.docman) this.loadDocmanClients();
     window.addEventListener("resize", this.checkMobileView.bind(this));
 
     this.filteredAuthorities = this.companyForm

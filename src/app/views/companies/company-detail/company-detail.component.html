@@ -191,12 +191,14 @@
                     {{ company?.trnNumber || 'Not Provided' }}
                 </span>
             </div>
+            @if (features.docman) {
             <div class="detail-row">
                 <span class="detail-row-label">Docman Client</span>
                 <span class="detail-value" [ngClass]="{'empty': isEmpty(company?.docmanClient?.username)}">
                     {{ company?.docmanClient?.username || 'Not Connected' }}
                 </span>
             </div>
+            }
             <div class="detail-row">
                 <div class="detail-row-label">
                     <mat-icon class="detail-icon">supervisor_account</mat-icon>

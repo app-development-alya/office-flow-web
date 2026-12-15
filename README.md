@@ -53,6 +53,19 @@ The backend (OfficeFlowApi) provides these endpoints; see its README for setup. 
 
 `public/branding` is fetched without the auth interceptor, so it must allow cross-origin requests like the other endpoints.
 
+## Optional integrations
+
+Docman and Tally are switched off in `src/app/common/features.ts`: their menu entries, pages and form fields are hidden. Set `docman` or `tally` to `true` and rebuild to show them again. Docman also needs `DOCMAN_ENABLED=true` on the API.
+
+## Help pages
+
+The app has two built-in help pages, written in Markdown under `src/assets/help/`:
+
+- `user-guide.md`: **User Guide** in every staff menu (`/help/user-guide`)
+- `deployment-checklist.md`: **Help → Deployment Checklist** for super admins (`/settings/deployment-checklist`). Its boxes can be ticked; ticks are saved in that browser only
+
+Edit the files to change the pages; no code change is needed. They are served as public assets, so keep secrets out of them.
+
 ## Push notifications
 
 Notifications are off until you fill in `firebaseConfig` (including `vapidKey`) in `src/app/environments/environment*.ts` with your own Firebase project. The service worker receives the same config from the app, so there is only one place to change.

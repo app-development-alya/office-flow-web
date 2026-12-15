@@ -49,7 +49,6 @@ import { MessageComponent } from "../../../../app/views/message/message.componen
 import { MessageService } from "../../../../app/views/message/message-service";
 import { Employee } from "../../../model/employe";
 import { EmployeeService } from "../../../views/employees/employee.service";
-import { SipService } from "src/app/common/services/sip-service";
 
 @Component({
   selector: "app-default-header",
@@ -115,7 +114,6 @@ export class DefaultHeaderComponent extends HeaderComponent {
   maxWidth = window.innerWidth - 550;
   currentStatus: "available" | "occupied" = "available"; // Default
   lastStatusChange = new Date();
-  private sip = inject(SipService); // new
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -197,7 +195,6 @@ export class DefaultHeaderComponent extends HeaderComponent {
       if (result) {
         this.routerStratergy.clearAllRouteCache();
         this.authService.logOut();
-        this.sip.stop();
       }
     });
   }

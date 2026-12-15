@@ -27,6 +27,7 @@ import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { DocmanService } from "../../docman-sync/docman.service";
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { DocmanBluePrint } from "../../../model/docman";
+import { FEATURES } from "../../../common/features";
 
 @Component({
   selector: "app-service-modal-component",
@@ -51,6 +52,7 @@ import { DocmanBluePrint } from "../../../model/docman";
   styleUrls: ["./service-modal.component.scss"],
 })
 export class ServiceModalComponent {
+  readonly features = FEATURES;
   readonly dialogRef = inject(MatDialogRef<ServiceModalComponent>);
   readonly addOnBlur = true;
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
@@ -75,7 +77,7 @@ export class ServiceModalComponent {
     @Optional() @Inject(MAT_DIALOG_DATA) public data: Service
   ) {
     this.service = data;
-    this.loadDocmanBlueprint();
+    if (FEATURES.docman) this.loadDocmanBlueprint();
     this.serviceForm = this.fb.group({
       name: [this.service.name, Validators.required],
       period: [this.service.period],
@@ -86,7 +88,7 @@ export class ServiceModalComponent {
       hasPhase: [this.service.hasPhase],
     });
     this.statuses.set(this.service.statuses || []);
-    this.loadDocmanCategories();
+    if (FEATURES.docman) this.loadDocmanCategories();
     this.initializePhases();
   }
 

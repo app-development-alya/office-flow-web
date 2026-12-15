@@ -64,6 +64,7 @@ import { ClientIntimationChecklist } from "../../../model/client-intimation-chec
 import { ServiceReferral } from "../../../model/service-referral";
 import { ReferToDialogComponent } from "./referto-dialog/refer-to-dialog.component";
 import { PdfBrandingService } from "../../../common/services/pdf-branding-service";
+import { FEATURES } from "../../../common/features";
 
 @Component({
   selector: "app-company-service-modal",
@@ -93,6 +94,7 @@ import { PdfBrandingService } from "../../../common/services/pdf-branding-servic
   styleUrls: ["./company-service-detail.component.scss"],
 })
 export class CompanyServiceDetailComponent {
+  readonly features = FEATURES;
   private pdfBranding = inject(PdfBrandingService);
   @ViewChild("employeeSearch")
   employeeSearchInput?: ElementRef<HTMLInputElement>;

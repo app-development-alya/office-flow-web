@@ -46,7 +46,6 @@ import { Pagination } from "../../model/company-service";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { EventBusService } from "../../common/event-bus-service";
 import { MessageUser } from "../../model/message-user";
-import { SipService } from "src/app/common/services/sip-service";
 
 @Component({
   selector: "app-message",
@@ -115,7 +114,6 @@ export class MessageComponent {
     private authService: AuthService,
     private messageService: MessageService,
     private eventBus: EventBusService,
-    public sip: SipService,
   ) {
     this.role = this.authService.getUser()?.role?.toLowerCase() || null;
     this.loggedInUserId = this.authService.getUser()?.id || "";
@@ -248,24 +246,11 @@ export class MessageComponent {
   closeAlert() {
     this.alertMessage = null;
   }
-  callSelected() {
-    const ext = this.sip.extensionFor(this.selectedEmployee?.id);
-    if (ext) this.sip.call(ext);
-  }
-
   onEnter(event: Event) {
     const e = event as KeyboardEvent;
     if (e.shiftKey) return;
     e.preventDefault();
     this.onSendMessage();
-  }
-
-  get canCall(): boolean {
-    return (
-      !!this.selectedEmployee &&
-      this.sip.isReady() &&
-      !!this.sip.extensionFor(this.selectedEmployee.id)
-    );
   }
 
   selectChatEmployee(employee: MessageUser) {

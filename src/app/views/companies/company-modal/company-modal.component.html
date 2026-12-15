@@ -251,6 +251,7 @@
         </mat-form-field>
 
         <!-- Docman Clients -->
+        @if (features.docman) {
         <mat-form-field appearance="outline">
           <mat-label>Docman Client</mat-label>
           <input type="text" matInput [formControl]="docmanSearchControl" [matAutocomplete]="docmanAuto"
@@ -268,6 +269,7 @@
             Loading docman clients...
           </ng-container>
         </div>
+        }
 
       </div>
     </form>

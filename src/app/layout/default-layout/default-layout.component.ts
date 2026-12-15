@@ -49,6 +49,7 @@ import { Subscription } from "rxjs";
 import { EventBusService } from "../../common/event-bus-service";
 import { BrandingService } from "../../common/services/branding-service";
 import { AiFeaturesService } from "../../common/services/ai-features.service";
+import { FEATURES } from "../../common/features";
 
 function isOverflown(element: HTMLElement) {
   return (
@@ -411,20 +412,32 @@ export class DefaultLayoutComponent {
     this.hideAiPages();
   }
 
-  /** Pages that only work with AI are left out of the menu until it is set up */
+  /**
+   * Pages that only work with AI are left out of the menu until it is set up,
+   * and integrations switched off in FEATURES are left out entirely
+   */
   private hideAiPages(): void {
     const hidden = this.aiFeatures.isOn("leadDiscovery")
       ? []
       : ["/marketing/leads-discovery"];
-    if (!hidden.length) {
+    const hiddenSections = [
+      ...(FEATURES.docman ? [] : ["/docman-integrations"]),
+      ...(FEATURES.tally ? [] : ["/tally"]),
+    ];
+    if (!hidden.length && !hiddenSections.length) {
       return;
     }
+    const isHidden = (url: string) =>
+      hidden.includes(url) ||
+      hiddenSections.some((section) => url === section || url.startsWith(`${section}/`));
     const keep = (items: INavData[]): INavData[] =>
       items
-        .filter((item) => !hidden.includes(String(item.url ?? "")))
+        .filter((item) => !isHidden(String(item.url ?? "")))
         .map((item) =>
           item.children ? { ...item, children: keep(item.children) } : item,
-        );
+        )
+        // drop a group whose pages are all hidden
+        .filter((item) => !item.children || item.children.length > 0);
     this.navItems = keep(this.navItems);
   }
 }

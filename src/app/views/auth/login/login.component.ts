@@ -15,7 +15,6 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { toUser } from "../../../model/user";
 import { v4 as uuidv4 } from "uuid";
-import { SipService } from "src/app/common/services/sip-service";
 
 @Component({
   selector: "app-login",
@@ -38,7 +37,6 @@ export class LoginComponent implements OnInit {
   isLoading = false;
   alertMessage: string | null = null;
   alertType: string = "danger";
-  private sip = inject(SipService); // new
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
@@ -69,7 +67,6 @@ export class LoginComponent implements OnInit {
         this.authService.clearUser();
         user.currentDeviceId = uuidv4();
         this.authService.saveUser(user);
-        this.sip.start();
         this.navigateBasedOnRole(user.role?.toLowerCase());
         this.isLoading = false;
       },

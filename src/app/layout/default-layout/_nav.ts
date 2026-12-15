@@ -324,6 +324,23 @@ export const navItemsForSuperAdmin: INavData[] = [
       },
     ],
   },
+  {
+    name: "Help",
+    url: "/help",
+    iconComponent: { name: "cil-description" },
+    children: [
+      {
+        name: "User Guide",
+        url: "/help/user-guide",
+        icon: "nav-icon-bullet",
+      },
+      {
+        name: "Deployment Checklist",
+        url: "/settings/deployment-checklist",
+        icon: "nav-icon-bullet",
+      },
+    ],
+  },
 ];
 
 export const navItemsForAdmin: INavData[] = [
@@ -524,6 +541,11 @@ export const navItemsForAdmin: INavData[] = [
       },
     ],
   },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
+  },
 ];
 
 export const navItemsForUser: INavData[] = [
@@ -608,6 +630,11 @@ export const navItemsForEmployee: INavData[] = [
       },
     ],
   },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
+  },
 ];
 
 export const navItemsForReviewAdmin: INavData[] = [
@@ -667,6 +694,11 @@ export const navItemsForReviewAdmin: INavData[] = [
         icon: "nav-icon-bullet",
       },
     ],
+  },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
   },
 ];
 
@@ -843,6 +875,11 @@ export const navItemsForAccountingAdmin: INavData[] = [
       },
     ],
   },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
+  },
 ];
 
 export const navItemsForPROAdmin: INavData[] = [
@@ -980,6 +1017,11 @@ export const navItemsForPROAdmin: INavData[] = [
     name: "Questionnaire",
     url: "/questionnaire-templates",
     iconComponent: { name: "cil-list" },
+  },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
   },
 ];
 
@@ -1154,6 +1196,11 @@ export const navItemsForRestrictedAdmin: INavData[] = [
       },
     ],
   },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
+  },
 ];
 
 export const navItemsForRestrictedEmployee: INavData[] = [
@@ -1229,6 +1276,11 @@ export const navItemsForRestrictedEmployee: INavData[] = [
         icon: "nav-icon-bullet",
       },
     ],
+  },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
   },
 ];
 
@@ -1420,6 +1472,11 @@ export const navItemsForHRANDMarketingAdmin: INavData[] = [
       },
     ],
   },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
+  },
 ];
 
 export const navItemsForMarketingAdmin: INavData[] = [
@@ -1481,5 +1538,10 @@ export const navItemsForMarketingAdmin: INavData[] = [
         icon: "nav-icon-bullet",
       },
     ],
+  },
+  {
+    name: "User Guide",
+    url: "/help/user-guide",
+    iconComponent: { name: "cil-description" },
   },
 ];

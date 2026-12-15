@@ -69,6 +69,7 @@
               </mat-form-field>
             </div>
             <!-- Docman service categories -->
+            @if (features.docman) {
             <div>
               <mat-form-field appearance="fill" style="width: 100%;">
                 <mat-label style="font-size: 13px;">Docman Categories</mat-label>
@@ -109,6 +110,7 @@
                   NOT be created in Docman.</span>
               </div>
             </div>
+            }
             <div appearance="fill">
               <mat-slide-toggle color="primary" formControlName="hasOfficialDeadline"
                 style="width: 100%; margin-bottom: 16px; font-size: 13px;"> <label style="font-size: 13px;">Has

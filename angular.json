@@ -42,7 +42,7 @@
               "src/scss/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["dompurify", "buffer", "pako", "html2canvas", "lodash", "crypto-js", "jssip"]
+            "allowedCommonJsDependencies": ["dompurify", "buffer", "pako", "html2canvas", "lodash", "crypto-js"]
           },
           "configurations": {
             "production": {

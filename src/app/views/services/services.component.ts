@@ -48,6 +48,7 @@ import { InputModalComponent } from "../input-modal/input-modal.component";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { MatTooltipModule } from "@angular/material/tooltip";
 import { DocmanService } from "../docman-sync/docman.service";
+import { FEATURES } from "../../common/features";
 
 @Component({
   selector: "app-services",
@@ -80,6 +81,7 @@ import { DocmanService } from "../docman-sync/docman.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServicesComponent implements OnInit {
+  readonly features = FEATURES;
   serviceForm: FormGroup;
 
   readonly addOnBlur = true;
@@ -124,7 +126,7 @@ export class ServicesComponent implements OnInit {
     });
 
     this.loadCategories();
-    this.loadDocmanCategories();
+    if (FEATURES.docman) this.loadDocmanCategories();
     this.serviceForm.statusChanges.subscribe((status) => {
       this.changeDetectionRef.detectChanges();
     });

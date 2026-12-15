@@ -1,0 +1,91 @@
+.help-page {
+  max-width: 920px;
+  margin: 16px auto 48px;
+  padding: 24px 32px;
+  background: var(--cui-body-bg, #fff);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.help-progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--cui-secondary-color, #6b7280);
+}
+
+.help-error {
+  color: #d32f2f;
+}
+
+.help-doc {
+  font-size: 14px;
+  line-height: 1.6;
+
+  ::ng-deep {
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 32px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--cui-border-color, #e5e7eb);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--cui-border-color, #e5e7eb);
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--cui-tertiary-bg, #f8f9fa);
+      font-weight: 600;
+    }
+
+    code {
+      font-size: 12.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--cui-tertiary-bg, #f3f4f6);
+      color: inherit;
+      word-break: break-word;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    li:has(> input[type="checkbox"]) {
+      list-style: none;
+      margin-left: -22px;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 8px;
+      cursor: pointer;
+      accent-color: var(--cui-primary);
+    }
+  }
+}

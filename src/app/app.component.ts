@@ -11,22 +11,19 @@ import { NotificationSoundService } from "./common/notification-popup/notificati
 import { EventBusService } from "./common/event-bus-service";
 import { OverlayCleanupService } from "./overlay-clean-up";
 import { EmailAutocompleteService } from "./views/employees/email-autocomplete-service";
-import { CallOverlayComponent } from "./call-overlay.component";
-import { SipService } from "./common/services/sip-service";
 import { AuthService } from "./views/auth/auth.service";
 import { BrandingService } from "./common/services/branding-service";
 
 @Component({
   selector: "app-root",
-  template: "<router-outlet/><app-call-overlay />",
+  template: "<router-outlet/>",
   standalone: true,
-  imports: [RouterOutlet, CallOverlayComponent],
+  imports: [RouterOutlet],
 })
 export class AppComponent implements OnInit {
   title = inject(BrandingService).branding.appName;
   messaging = firebaseEnabled ? getMessaging() : null;
   private overlayCleanupService = inject(OverlayCleanupService);
-  private sip = inject(SipService); // new
   private authService = inject(AuthService);
   private notificationSound = inject(NotificationSoundService);
   constructor(
@@ -69,7 +66,6 @@ export class AppComponent implements OnInit {
     const isPublicQuestionnaire = window.location.hash.startsWith("#/q/");
     if (!isPublicQuestionnaire) {
       this.emailService.loadEmails().subscribe();
-      if (this.authService.getUser()) this.sip.start();
     }
   }
 
