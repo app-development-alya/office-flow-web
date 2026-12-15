@@ -104,9 +104,6 @@ import {
   cibGoogleAnalytics,
 } from "@coreui/icons";
 
-import { signet } from "./signet";
-import { logo } from "./logo";
-
 export const iconSubset = {
   cibCcAmex,
   cibCcApplePay,
@@ -204,8 +201,6 @@ export const iconSubset = {
   cilUserFemale,
   cilUserFollow,
   cilUserUnfollow,
-  logo,
-  signet,
   cilBuilding,
   cibWhenIWork,
   cilGlobeAlt,
@@ -312,8 +307,6 @@ export enum IconSubset {
   cilUserFemale = "cilUserFemale",
   cilUserFollow = "cilUserFollow",
   cilUserUnfollow = "cilUserUnfollow",
-  logo = "logo",
-  signet = "signet",
   cilbuilding = "cilbuilding",
   cibWhenIWork = "cibWhenIWork",
   cilGlobeAlt = "cilGlobeAlt",
