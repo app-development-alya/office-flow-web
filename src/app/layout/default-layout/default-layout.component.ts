@@ -48,6 +48,7 @@ import { DashboardService } from "../../views/home/dashboard.service";
 import { Subscription } from "rxjs";
 import { EventBusService } from "../../common/event-bus-service";
 import { BrandingService } from "../../common/services/branding-service";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 
 function isOverflown(element: HTMLElement) {
   return (
@@ -82,13 +83,13 @@ function isOverflown(element: HTMLElement) {
 })
 export class DefaultLayoutComponent {
   private brandingService = inject(BrandingService);
+  private aiFeatures = inject(AiFeaturesService);
   readonly branding = this.brandingService.branding;
   public navItems = navItemsForUser;
   leaveRequestCount?: string | number;
   generateServicesCount?: string | number;
   proposalInReviewCount?: string | number;
   private subscription: Subscription;
-  serviceRequestCount?: string | number;
 
   // Sidebar submenu panel. Tracked by name because badge updates replace the item objects.
   private flyoutName?: string;
@@ -112,6 +113,17 @@ export class DefaultLayoutComponent {
 
   ngOnInit(): void {
     this.brandingService.loadFull();
+    // The menu starts without AI pages. If one is on, rebuild the menu and its badges.
+    this.aiFeatures.load().then(() => {
+      if (this.aiFeatures.isOn("leadDiscovery")) {
+        this.updateNavItems();
+        this.loadLeaveRequestStats();
+        this.loadGenerateServicesStats();
+        if (this.showProposalCount()) {
+          this.loadProposaltStats();
+        }
+      }
+    });
     this.subscription.add(
       this.eventBus.on("UPDATE_LEAVE_REQUEST_COUNT", () => {
         this.loadLeaveRequestStats();
@@ -135,12 +147,6 @@ export class DefaultLayoutComponent {
       }),
     );
 
-    this.subscription.add(
-      this.eventBus.on("UPDATE_SERVICE_REQUEST_COUNT", () => {
-        this.loadServiceRequestStats();
-      }),
-    );
-
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart && event.url == "/list-services") {
         this.routerStratergy.clearAllRouteCache();
@@ -151,7 +157,6 @@ export class DefaultLayoutComponent {
     this.loadGenerateServicesStats();
     if (this.showProposalCount()) {
       this.loadProposaltStats();
-      this.loadServiceRequestStats();
     }
   }
 
@@ -277,20 +282,6 @@ export class DefaultLayoutComponent {
     });
   }
 
-  loadServiceRequestStats() {
-    this.dashboardService.getServiceRequestStats().subscribe({
-      next: (data) => {
-        this.serviceRequestCount = data.serviceRequestCount;
-        if (this.serviceRequestCount ?? 0 > 0) {
-          this.updateServiceRequestBadge(this.serviceRequestCount);
-        } else {
-          this.updateServiceRequestBadge("");
-        }
-      },
-      error: (error) => {},
-    });
-  }
-
   updateLeaveRequestBadge(count?: number | string) {
     const hrIndex = this.navItems.findIndex((item) => item.name === "HR");
     if (hrIndex !== -1) {
@@ -390,51 +381,6 @@ export class DefaultLayoutComponent {
     }
   }
 
-  updateServiceRequestBadge(count?: number | string) {
-    const serviceRequestIndex = this.navItems.findIndex(
-      (item) => item.name === "Service Requests",
-    );
-
-    if (serviceRequestIndex !== -1) {
-      const updatedProposal = { ...this.navItems[serviceRequestIndex] };
-      updatedProposal.badge = {
-        color: "danger",
-        text: `${count}`,
-        size: "100px",
-      };
-      this.navItems = [
-        ...this.navItems.slice(0, serviceRequestIndex),
-        updatedProposal,
-        ...this.navItems.slice(serviceRequestIndex + 1),
-      ];
-    } else {
-      const marketingIndex = this.navItems.findIndex(
-        (item) => item.name === "Marketing",
-      );
-      const updatedMarketing = {
-        ...this.navItems[marketingIndex],
-      };
-      const updatedChildren = updatedMarketing.children?.map((child) => {
-        if (child.url === "/service-requests/list") {
-          return {
-            ...child,
-            badge: { color: "danger", text: `${count}`, class: "badge-sm" },
-          };
-        }
-
-        return child;
-      });
-
-      updatedMarketing.children = updatedChildren;
-
-      this.navItems = [
-        ...this.navItems.slice(0, marketingIndex),
-        updatedMarketing,
-        ...this.navItems.slice(marketingIndex + 1),
-      ];
-    }
-  }
-
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
   }
@@ -462,5 +408,23 @@ export class DefaultLayoutComponent {
     } else if (role?.toLowerCase() === "marketingadmin") {
       this.navItems = navItemsForMarketingAdmin;
     }
+    this.hideAiPages();
+  }
+
+  /** Pages that only work with AI are left out of the menu until it is set up */
+  private hideAiPages(): void {
+    const hidden = this.aiFeatures.isOn("leadDiscovery")
+      ? []
+      : ["/marketing/leads-discovery"];
+    if (!hidden.length) {
+      return;
+    }
+    const keep = (items: INavData[]): INavData[] =>
+      items
+        .filter((item) => !hidden.includes(String(item.url ?? "")))
+        .map((item) =>
+          item.children ? { ...item, children: keep(item.children) } : item,
+        );
+    this.navItems = keep(this.navItems);
   }
 }

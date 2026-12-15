@@ -170,14 +170,6 @@ export class DashboardService {
     );
   }
 
-  getServiceRequestStats(): Observable<{
-    serviceRequestCount: string | number;
-  }> {
-    return this.apiService.get<{ serviceRequestCount: string | number }>(
-      "dashboard/service-request-count",
-    );
-  }
-
   getCompanyServicesCountByCategories(
     companies: string[],
   ): Observable<ServiceInsightsResponse> {

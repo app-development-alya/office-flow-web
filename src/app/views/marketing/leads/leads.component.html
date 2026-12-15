@@ -23,6 +23,7 @@
             </div>
         </div>
 
+        @if (aiFeatures.features.leadDraft) {
         <div class="ai-sources">
 
             <div class="ai-source" [class.ai-source--filled]="leadAiText.value.length > 0">
@@ -80,6 +81,7 @@
                 {{ isGeneratingLeadDraft ? 'Generating...' : 'Generate' }}
             </button>
         </div>
+        }
 
         <form [formGroup]="leadForm" novalidate class="lead-form">
 

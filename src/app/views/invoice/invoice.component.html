@@ -193,6 +193,7 @@
         <ng-container *ngIf="step === 'form'; else successView">
 
             <!-- ============ AI GENERATE ============ -->
+            @if (aiFeatures.features.invoiceDraft) {
             <div class="ai-panel" [class.ai-panel--busy]="isGeneratingDraft">
                 <div class="ai-panel__head">
                     <div class="ai-panel__icon"><mat-icon>auto_awesome</mat-icon></div>
@@ -262,6 +263,7 @@
                     AI-generated draft from the proposal. Please review before submitting.
                 </div>
             </div>
+            }
 
 
             <!-- ============ FORM ============ -->
@@ -649,42 +651,7 @@
                     Download
                 </button>
                 }
-
-
-
-                @if (canGeneratePaymentLink(invoice)) {
-                <button mat-flat-button class="action-chip generate-link-btn"
-                    (click)="generatePaymentLink($event, invoice)" [disabled]="generatingLinkId !== undefined">
-                    <mat-icon fontIcon="add_link"></mat-icon>
-                    {{ generatingLinkId === invoice.id
-                    ? 'Generating...'
-                    : (getPaymentLink(invoice) ? 'Regenerate link' : 'Generate payment link') }}
-                </button>
-                }
             </div>
-
-            <ng-container *ngIf="getPaymentLink(invoice) as link">
-                <div class="payment-link" (click)="$event.stopPropagation()">
-                    <mat-icon>link</mat-icon>
-                    <a [href]="link.url" target="_blank" rel="noopener" (click)="$event.stopPropagation()">{{ link.url
-                        }}</a>
-                    @if (link.expiresAt) {
-                    <span class="payment-link__expiry">
-                        Expires {{ link.expiresAt | date:'dd/MM/yyyy, HH:mm' }}
-                    </span>
-                    }
-                    <button mat-button type="button" class="send-link-btn"
-                        (click)="$event.stopPropagation(); openSendLinkDialog(invoice)">
-                        <mat-icon>send</mat-icon>
-                        Send
-                    </button>
-                    <button mat-button type="button"
-                        [matTooltip]="copiedInvoiceId === invoice.id ? 'Copied!' : 'Copy link'"
-                        (click)="$event.stopPropagation(); copyPaymentLink(invoice)">
-                        <mat-icon>{{ copiedInvoiceId === invoice.id ? 'check' : 'content_copy' }}</mat-icon>
-                    </button>
-                </div>
-            </ng-container>
         </div>
         }
     </div>

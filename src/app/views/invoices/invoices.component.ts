@@ -66,6 +66,7 @@ import { Region } from "../../../app/model/region";
 import { RegionService } from "../regions/region.service";
 import { AiChatComponent } from "../ai-chat/ai-chat.component";
 import { ServiceCategory } from "../../model/service-category";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 
 @Component({
   selector: "app-list-services",
@@ -160,6 +161,8 @@ export class InvoicesComponent {
   }
 
   dialog = inject(MatDialog);
+  /** Which AI features to show: none until a super admin sets up AI */
+  readonly aiFeatures = inject(AiFeaturesService);
   role: string | null = null;
   employeeId: string | null = null;
   pagination: Pagination = {

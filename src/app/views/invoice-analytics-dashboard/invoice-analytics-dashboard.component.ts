@@ -49,6 +49,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { CompanyManager } from "../companies/company.manager";
 import { MatDatepickerModule } from "@angular/material/datepicker";
 import { AiChatComponent } from "../ai-chat/ai-chat.component";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 
 // TODO: adjust to your actual service-type naming — reused the same keys
 // as TYPE_COLORS in the leads dashboard as a starting point since services
@@ -278,6 +279,8 @@ export class InvoiceAnalyticsDashboardComponent implements OnInit {
   employeeId: string | null = "-1";
   notifyingCompanyId: string | null = null;
   dialog = inject(MatDialog);
+  /** Which AI features to show: none until a super admin sets up AI */
+  readonly aiFeatures = inject(AiFeaturesService);
   companySoaFiles: { [companyId: string]: File[] } = {};
 
   // ── Constructor ────────────────────────────────────────────────────────────

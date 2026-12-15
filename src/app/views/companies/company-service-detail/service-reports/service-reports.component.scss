@@ -449,17 +449,6 @@
     justify-content: flex-end;
   }
   
-  .passkey-text {
-    font-family: 'Roboto', sans-serif;
-    font-size: 14px;
-    transition: filter 0.2s ease;
-}
-
-.blurred {
-    filter: blur(4px);
-    user-select: none;
-}
-
 .toggle-button {
     // border-radius: 16px;
     // border-color: #e0e0e0;
@@ -474,13 +463,9 @@
 .action-icons {
   display: flex;
   align-items: center;
-  gap: 8px; /* space between icons and passkey */
+  gap: 8px;
   flex-wrap: nowrap; /* ensures everything stays in one line */
 }
-.passkey-text.blurred {
-  filter: blur(4px);
-}
-
 /* when email form is active, make it fill the dialog and center content */
 .email-form-container {
   position: absolute;

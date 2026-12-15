@@ -36,7 +36,7 @@
         <div class="card-head">
             <div class="card-title">Create receipts from a bank statement</div>
             <p class="hint">
-                Upload an Excel, CSV or PDF statement. Only credit entries are read and matched to open invoices.
+                Upload an Excel{{ aiFeatures.features.statementPdf ? ', CSV or PDF' : ' or CSV' }} statement. Only credit entries are read and matched to open invoices.
                 You review everything before any receipt is created.
             </p>
         </div>
@@ -50,7 +50,7 @@
                 </mat-select>
             </mat-form-field>
 
-            <input #fileInput type="file" hidden accept=".xlsx,.xls,.csv,.pdf" (change)="onFileSelected($event)" />
+            <input #fileInput type="file" hidden [accept]="aiFeatures.features.statementPdf ? '.xlsx,.xls,.csv,.pdf' : '.xlsx,.xls,.csv'" (change)="onFileSelected($event)" />
 
             <button type="button" class="dropzone" [class.has-file]="!!file" (click)="fileInput.click()">
                 <mat-icon class="dropzone-icon">{{ file ? 'description' : 'cloud_upload' }}</mat-icon>
@@ -59,7 +59,7 @@
                 <span class="dropzone-sub">Click to choose a different file</span>
                 } @else {
                 <span class="dropzone-title">Choose a statement file</span>
-                <span class="dropzone-sub">.xlsx, .xls, .csv or .pdf</span>
+                <span class="dropzone-sub">.xlsx, .xls{{ aiFeatures.features.statementPdf ? ', .csv or .pdf' : ' or .csv' }}</span>
                 }
             </button>
 
@@ -216,7 +216,6 @@
                 <td mat-cell *matCellDef="let row" class="desc-cell">
                     <div class="desc-text">{{ row.description }}</div>
                     @if (row.reference) { <div class="cell-muted">Ref: {{ row.reference }}</div> }
-                    @if (row.likelyStripe) { <span class="flag">Looks like a Stripe payout</span> }
                     @if (!row.verified) { <div class="flag" [matTooltip]="row.note || ''">Verify against the statement
                     </div> }
                     @if (row.possibleDuplicate) { <div class="flag">A receipt already exists for this bank, date and

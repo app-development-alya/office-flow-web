@@ -71,6 +71,7 @@ export class BrandingService {
     Object.assign(this.branding, config, {
       bank: { ...this.branding.bank, ...config.bank },
       proposal: { ...this.branding.proposal, ...config.proposal },
+      emails: { ...this.branding.emails, ...config.emails },
     });
     for (const field of DEFAULT_IMAGE_FIELDS) {
       this.branding[field] ||= DEFAULT_BRANDING[field];

@@ -65,7 +65,6 @@ export class CompanyManager {
   private serviceTransferEndpoint = "service-transfer";
   private serviceScheduleEndpoint = "service-schedule";
   private referralEndpoint = "in-review-services";
-  private paymentEndpoint = "payment";
 
   constructor(private apiService: ApiService) {}
 
@@ -301,17 +300,6 @@ export class CompanyManager {
     return this.apiService.post<{ url: string }>(
       `${this.invoicesEndpoint}/download`,
       { companyServiceId, invoiceId, id },
-    );
-  }
-
-  getQRCode(
-    companyId?: string,
-    companyServiceId?: string,
-    serviceDownloadId?: string,
-  ): Observable<{ qrCodeBase64?: string; password?: string }> {
-    return this.apiService.post<{ qrCodeBase64?: string; password?: string }>(
-      `${this.serviceReportsEndpoint}/download-qrcode`,
-      { companyId, companyServiceId, serviceDownloadId },
     );
   }
 
@@ -1432,7 +1420,8 @@ export class CompanyManager {
     );
   }
 
-  sendQrCodeReport(
+  /** Emails a report to the client. The API path keeps its old name. */
+  sendReportByEmail(
     id?: string,
     email?: string,
     cc?: string,
@@ -1654,27 +1643,6 @@ export class CompanyManager {
     return this.apiService.get<Status[]>(
       `${this.serviceUrl}/service/statuses/all`,
       params,
-    );
-  }
-
-  generatePaymentLink(
-    invoiceId: number | string,
-  ): Observable<{ url: string; expiresAt: string }> {
-    return this.apiService.post(
-      `${this.paymentEndpoint}/invoices/${invoiceId}/payment-link`,
-      {},
-    );
-  }
-
-  sendPaymentLinkToClient(
-    email: string,
-    id: string | number,
-    paymentLink: string,
-    cc?: string,
-  ): Observable<string> {
-    return this.apiService.post<string>(
-      `${this.paymentEndpoint}/send-payment-link-to-client`,
-      { email, id, cc, paymentLink },
     );
   }
 

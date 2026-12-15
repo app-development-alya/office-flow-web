@@ -1,9 +1,11 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
+  AbstractControl,
   FormBuilder,
   FormsModule,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from "@angular/forms";
 import { MatTabsModule } from "@angular/material/tabs";
@@ -12,13 +14,27 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
+import { MatSelectModule } from "@angular/material/select";
+import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
 import { finalize, forkJoin } from "rxjs";
 import { BrandingManager } from "./branding.manager";
 import { BrandingService } from "../../common/services/branding-service";
 import { PdfBrandingService } from "../../common/services/pdf-branding-service";
 import { EmployeeService } from "../employees/employee.service";
-import { Branding, DEFAULT_BRANDING } from "../../model/branding";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
+import { EventBusService } from "../../common/event-bus-service";
+import { AI_FEATURES, AiFeature, AiSettings } from "../../model/ai-settings";
+import {
+  Branding,
+  DEFAULT_BRANDING,
+  MAIL_CATEGORIES,
+  MAIL_PRESETS,
+  MailAccount,
+  MailCategory,
+  MailRoute,
+  emptyMailRoutes,
+} from "../../model/branding";
 
 type ImageField = "logoFull" | "logoIcon" | "favicon" | "stampImage";
 
@@ -47,6 +63,8 @@ const IMAGE_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp"];
     MatInputModule,
     MatButtonModule,
     MatIconModule,
+    MatSelectModule,
+    MatCheckboxModule,
     MatSnackBarModule,
   ],
   templateUrl: "./branding-settings.component.html",
@@ -59,6 +77,8 @@ export class BrandingSettingsComponent implements OnInit {
   private pdfBranding = inject(PdfBrandingService);
   private employeeService = inject(EmployeeService);
   private snack = inject(MatSnackBar);
+  private aiFeatures = inject(AiFeaturesService);
+  private eventBus = inject(EventBusService);
 
   loading = true;
   saving = false;
@@ -94,7 +114,65 @@ export class BrandingSettingsComponent implements OnInit {
       credentials: [""],
       indemnityInsurance: [""],
     }),
+    emails: this.fb.nonNullable.group({
+      senderName: [""],
+      routes: this.fb.nonNullable.group({
+        account: routeGroup(this.fb),
+        billing: routeGroup(this.fb),
+        proposals: routeGroup(this.fb),
+        services: routeGroup(this.fb),
+        hr: routeGroup(this.fb),
+      }),
+    }),
   });
+
+  readonly mailCategories = MAIL_CATEGORIES;
+  readonly mailPresets = MAIL_PRESETS;
+
+  accounts: MailAccount[] = [];
+  accountsLoaded = false;
+  /** Which account the editor is open for: "new", an id, or null when closed */
+  editingAccount: "new" | number | null = null;
+  accountBusy = false;
+  testingAccount: number | null = null;
+
+  // Saved on its own, as soon as the super admin clicks Save account
+  accountForm = this.fb.nonNullable.group({
+    preset: ["google"],
+    label: ["", Validators.required],
+    email: ["", [Validators.required, Validators.email]],
+    host: ["", Validators.required],
+    port: [465, Validators.required],
+    secure: [true],
+    username: [""],
+    password: [""],
+    isDefault: [false],
+  });
+
+  // ── AI: saved on its own with Save AI settings ──
+  readonly aiFeatureList = AI_FEATURES;
+  aiSettings: AiSettings | null = null;
+  aiLoaded = false;
+  aiBusy = false;
+  aiTesting = false;
+
+  aiForm = this.fb.nonNullable.group({
+    apiKey: [""],
+    model: ["", Validators.pattern(/^([a-z0-9][a-z0-9.-]*)?$/i)],
+    features: this.fb.nonNullable.group(
+      Object.fromEntries(AI_FEATURES.map(({ key }) => [key, true])) as Record<
+        AiFeature,
+        boolean
+      >,
+    ),
+  });
+
+  get presetHint(): string {
+    return (
+      MAIL_PRESETS.find((p) => p.key === this.accountForm.controls.preset.value)
+        ?.hint ?? ""
+    );
+  }
 
   images: Record<ImageField, string> = {
     logoFull: "",
@@ -157,11 +235,262 @@ export class BrandingSettingsComponent implements OnInit {
       });
   }
 
-  /** Signatures are loaded when their tab is first opened. */
-  onTabChange(index: number): void {
-    if (index === 4 && !this.signaturesLoaded) {
+  /** Signatures and email accounts are loaded when their tab is first opened. */
+  onTabChange(label: string): void {
+    if (label === "Signatures" && !this.signaturesLoaded) {
       this.loadSignatures();
     }
+    if (label === "Emails" && !this.accountsLoaded) {
+      this.loadAccounts();
+    }
+    if (label === "AI" && !this.aiLoaded) {
+      this.loadAi();
+    }
+  }
+
+  // ── AI ──
+
+  saveAi(removeApiKey = false): void {
+    if (this.aiForm.invalid) {
+      this.aiForm.markAllAsTouched();
+      return;
+    }
+    const value = this.aiForm.getRawValue();
+    if (!removeApiKey && !value.apiKey.trim() && !this.aiSettings?.hasApiKey) {
+      this.notify("Enter an API key first");
+      return;
+    }
+    this.aiBusy = true;
+    this.manager
+      .saveAiSettings({
+        apiKey: removeApiKey ? undefined : value.apiKey.trim() || undefined,
+        removeApiKey,
+        model: value.model.trim(),
+        features: value.features,
+      })
+      .pipe(finalize(() => (this.aiBusy = false)))
+      .subscribe({
+        next: (response) => {
+          this.setAi(response.settings);
+          // Show or hide AI features across the app, including the menu
+          this.aiFeatures
+            .reload()
+            .then(() => this.eventBus.emit({ type: "UPDATE_NAV_ITEMS" }));
+          this.notify(removeApiKey ? "AI key removed: AI features are now hidden" : "AI settings saved");
+        },
+        error: (error) => this.notify(`Could not save: ${error.message}`),
+      });
+  }
+
+  removeAiKey(): void {
+    if (confirm("Remove the AI key? Every AI feature will be hidden until a new key is added.")) {
+      this.saveAi(true);
+    }
+  }
+
+  testAi(): void {
+    this.aiTesting = true;
+    this.manager
+      .testAiSettings()
+      .pipe(finalize(() => (this.aiTesting = false)))
+      .subscribe({
+        next: (response) => this.notify(response.message ?? "The AI key works"),
+        error: (error) => this.notify(error.message, 10000),
+      });
+  }
+
+  private loadAi(): void {
+    this.aiLoaded = true;
+    this.manager.getAiSettings().subscribe({
+      next: (response) => this.setAi(response.settings),
+      error: (error) => {
+        this.aiLoaded = false;
+        this.notify(`Could not load AI settings: ${error.message}`);
+      },
+    });
+  }
+
+  private setAi(settings?: AiSettings): void {
+    this.aiSettings = settings ?? null;
+    this.aiForm.reset({
+      apiKey: "",
+      model: settings?.model ?? "",
+      features: settings?.features,
+    });
+  }
+
+  // ── Email accounts ──
+
+  routeError(category: MailCategory): string | null {
+    return (
+      this.form.controls.emails.controls.routes.get([category, "cc"])?.errors?.[
+        "emailLines"
+      ] ?? null
+    );
+  }
+
+  newAccount(): void {
+    const preset = MAIL_PRESETS[0];
+    this.accountForm.reset({
+      preset: preset.key,
+      label: "",
+      email: "",
+      host: preset.host,
+      port: preset.port,
+      secure: preset.secure,
+      username: "",
+      password: "",
+      isDefault: !this.accounts.length,
+    });
+    this.setPasswordRequired(true);
+    this.editingAccount = "new";
+  }
+
+  editAccount(account: MailAccount): void {
+    this.accountForm.reset({
+      preset:
+        MAIL_PRESETS.find(
+          (p) => p.host === account.host && p.port === account.port,
+        )?.key ?? "other",
+      label: account.label,
+      email: account.email,
+      host: account.host,
+      port: account.port,
+      secure: account.secure,
+      username: account.username === account.email ? "" : account.username,
+      password: "",
+      isDefault: account.isDefault,
+    });
+    this.setPasswordRequired(false);
+    this.editingAccount = account.id;
+  }
+
+  cancelAccount(): void {
+    this.editingAccount = null;
+  }
+
+  onPresetChange(key: string): void {
+    const preset = MAIL_PRESETS.find((p) => p.key === key);
+    if (preset && preset.key !== "other") {
+      this.accountForm.patchValue({
+        host: preset.host,
+        port: preset.port,
+        secure: preset.secure,
+      });
+    }
+  }
+
+  /** SSL/TLS goes with port 465 and STARTTLS with 587 */
+  onSecurityChange(secure: boolean): void {
+    this.accountForm.controls.port.setValue(secure ? 465 : 587);
+  }
+
+  saveAccount(): void {
+    if (this.accountForm.invalid) {
+      this.accountForm.markAllAsTouched();
+      return;
+    }
+    const { preset, ...value } = this.accountForm.getRawValue();
+    const id = this.editingAccount === "new" ? undefined : this.editingAccount!;
+    this.accountBusy = true;
+    this.manager
+      .saveMailAccount(
+        {
+          ...value,
+          label: value.label.trim(),
+          email: value.email.trim(),
+          host: value.host.trim(),
+          port: Number(value.port),
+          username: value.username.trim() || value.email.trim(),
+          password: value.password || undefined,
+        },
+        id,
+      )
+      .pipe(finalize(() => (this.accountBusy = false)))
+      .subscribe({
+        next: (response) => {
+          this.setAccounts(response.accounts);
+          this.editingAccount = null;
+          this.notify("Email account saved");
+        },
+        error: (error) => this.notify(`Could not save: ${error.message}`),
+      });
+  }
+
+  makeDefault(account: MailAccount): void {
+    const { id, isDefault, ...rest } = account;
+    this.accountBusy = true;
+    this.manager
+      .saveMailAccount({ ...rest, isDefault: true }, id)
+      .pipe(finalize(() => (this.accountBusy = false)))
+      .subscribe({
+        next: (response) => this.setAccounts(response.accounts),
+        error: (error) => this.notify(`Could not save: ${error.message}`),
+      });
+  }
+
+  deleteAccount(account: MailAccount): void {
+    if (
+      !confirm(
+        `Remove ${account.label} (${account.email})? Emails it sends will go through the default account.`,
+      )
+    ) {
+      return;
+    }
+    this.accountBusy = true;
+    this.manager
+      .deleteMailAccount(account.id)
+      .pipe(finalize(() => (this.accountBusy = false)))
+      .subscribe({
+        next: (response) => {
+          this.setAccounts(response.accounts);
+          this.notify("Email account removed");
+        },
+        error: (error) => this.notify(`Could not remove: ${error.message}`),
+      });
+  }
+
+  testAccount(account: MailAccount): void {
+    this.testingAccount = account.id;
+    this.manager
+      .testMailAccount(account.id)
+      .pipe(finalize(() => (this.testingAccount = null)))
+      .subscribe({
+        next: (response) => this.notify(response.message ?? "Test email sent"),
+        error: (error) => this.notify(error.message, 10000),
+      });
+  }
+
+  private loadAccounts(): void {
+    this.accountsLoaded = true;
+    this.manager.getMailAccounts().subscribe({
+      next: (response) => this.setAccounts(response.accounts),
+      error: (error) => {
+        this.accountsLoaded = false;
+        this.notify(`Could not load email accounts: ${error.message}`);
+      },
+    });
+  }
+
+  private setAccounts(accounts?: MailAccount[]): void {
+    this.accounts = accounts ?? [];
+    // Kinds of email set to a removed account now use the default one
+    const routes = this.form.controls.emails.controls.routes.controls;
+    for (const { key } of MAIL_CATEGORIES) {
+      const control = routes[key].controls.accountId;
+      if (
+        control.value !== null &&
+        !this.accounts.some((a) => a.id === control.value)
+      ) {
+        control.setValue(null);
+      }
+    }
+  }
+
+  private setPasswordRequired(required: boolean): void {
+    const password = this.accountForm.controls.password;
+    password.setValidators(required ? Validators.required : null);
+    password.updateValueAndValidity();
   }
 
   isDefaultImage(field: ImageField): boolean {
@@ -285,7 +614,7 @@ export class BrandingSettingsComponent implements OnInit {
   }
 
   private fill(branding: Branding): void {
-    const { bank, proposal } = branding;
+    const { bank, proposal, emails } = branding;
     this.form.reset({
       appName: branding.appName,
       legalName: branding.legalName,
@@ -306,6 +635,18 @@ export class BrandingSettingsComponent implements OnInit {
         whatWeDo: paragraphs(proposal.whatWeDo),
         whyChooseUs: paragraphs(proposal.whyChooseUs),
         credentials: lines(proposal.credentials),
+      },
+      emails: {
+        senderName: emails.senderName,
+        // Branding saved before routes existed has none, so those start empty
+        routes: mapRoutes(
+          { ...emptyMailRoutes(), ...emails.routes },
+          (route: MailRoute) => ({
+            accountId: route.accountId,
+            senderName: route.senderName,
+            cc: lines(route.cc),
+          }),
+        ),
       },
     });
     // Show the default logos as "default" rather than as uploaded images
@@ -331,6 +672,14 @@ export class BrandingSettingsComponent implements OnInit {
         whatWeDo: splitParagraphs(value.proposal.whatWeDo),
         whyChooseUs: splitParagraphs(value.proposal.whyChooseUs),
         credentials: splitLines(value.proposal.credentials),
+      },
+      emails: {
+        senderName: value.emails.senderName.trim(),
+        routes: mapRoutes(value.emails.routes, (route) => ({
+          accountId: route.accountId,
+          senderName: route.senderName.trim(),
+          cc: splitLines(route.cc),
+        })),
       },
     };
   }
@@ -361,9 +710,35 @@ export class BrandingSettingsComponent implements OnInit {
     });
   }
 
-  private notify(message: string): void {
-    this.snack.open(message, "Close", { duration: 4000 });
+  private notify(message: string, duration = 4000): void {
+    this.snack.open(message, "Close", { duration });
   }
+}
+
+/** One kind of email: which account sends it, the sender name, and copies (one per line) */
+const routeGroup = (fb: FormBuilder) =>
+  fb.group({
+    accountId: fb.control<number | null>(null),
+    senderName: fb.nonNullable.control(""),
+    cc: fb.nonNullable.control("", emailLines),
+  });
+
+/** Applies fn to each kind of email */
+function mapRoutes<From, To>(
+  routes: Record<MailCategory, From>,
+  fn: (route: From) => To,
+): Record<MailCategory, To> {
+  return Object.fromEntries(
+    MAIL_CATEGORIES.map(({ key }) => [key, fn(routes[key])]),
+  ) as Record<MailCategory, To>;
+}
+
+/** Every non-empty line must be an email address */
+function emailLines(control: AbstractControl): ValidationErrors | null {
+  const bad = splitLines(control.value ?? "").find(
+    (line) => Validators.email({ value: line } as AbstractControl) !== null,
+  );
+  return bad ? { emailLines: bad } : null;
 }
 
 const lines = (items?: string[]) => (items ?? []).join("\n");

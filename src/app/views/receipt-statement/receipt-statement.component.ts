@@ -27,6 +27,7 @@ import { EmployeeService } from "../employees/employee.service";
 import { Employee } from "../../model/employe";
 import { StatementAllocationDialogComponent } from "./statement-allocation-dialog";
 import { ReceiptPdfData, ReceiptPdfService } from "./receipt-pdf-service";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 
 type Step = "upload" | "review" | "done";
 
@@ -70,6 +71,8 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 })
 export class ReceiptStatementComponent implements OnInit {
   dialog = inject(MatDialog);
+  /** PDF statements are read by AI, so they are only offered when it is set up */
+  readonly aiFeatures = inject(AiFeaturesService);
 
   step: Step = "upload";
   bank = "ENBD";
@@ -177,7 +180,6 @@ export class ReceiptStatementComponent implements OnInit {
       row.include =
         r.confidence === "high" &&
         this.isRowValid(row) &&
-        !r.likelyStripe &&
         r.verified;
       return row;
     });
@@ -228,7 +230,6 @@ export class ReceiptStatementComponent implements OnInit {
         !r.ignored &&
         r.confidence === "high" &&
         this.isRowValid(r) &&
-        !r.likelyStripe &&
         r.verified;
       r.include = ok && count < MAX_RECEIPTS_PER_SUBMIT;
       if (r.include) count++;

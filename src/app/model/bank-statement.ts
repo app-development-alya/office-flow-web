@@ -32,7 +32,6 @@ export interface StatementRow {
   reason: string;
   companyName: string | null;
   allocations: StatementAllocation[];
-  likelyStripe: boolean;
   suggestedType: string;
   verified: boolean; // false = AI-read row that could not be cross-checked
   note: string | null;

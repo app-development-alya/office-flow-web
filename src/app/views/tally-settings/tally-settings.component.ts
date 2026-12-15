@@ -50,7 +50,6 @@ export class TallySettingsComponent implements OnInit {
 
   vatOptions: string[] = [];
   cashOptions: string[] = [];
-  stripeOptions: string[] = [];
   salesOptions: string[] = [];
   salesGroups: { group: string; names: string[] }[] = [];
 
@@ -64,7 +63,6 @@ export class TallySettingsComponent implements OnInit {
       vatLedger: [""],
       defaultSalesLedger: [""],
       cashLedger: [""],
-      stripeLedger: [""],
     });
   }
 
@@ -80,7 +78,6 @@ export class TallySettingsComponent implements OnInit {
           companyName: s.companyName ?? "",
           vatLedger: s.vatLedger ?? "",
           cashLedger: s.cashLedger ?? "",
-          stripeLedger: s.stripeLedger ?? "",
           defaultSalesLedger: s.defaultSalesLedger ?? "",
         });
         this.loadLedgerOptions();
@@ -103,16 +100,6 @@ export class TallySettingsComponent implements OnInit {
         ledgers,
         ["Cash-in-Hand", "Bank Accounts"],
         v.cashLedger,
-      );
-      this.stripeOptions = this.pick(
-        ledgers,
-        [
-          "Bank Accounts",
-          "Cash-in-Hand",
-          "Current Assets",
-          "Loans & Advances (Asset)",
-        ],
-        v.stripeLedger,
       );
       this.salesOptions = this.pick(
         ledgers,

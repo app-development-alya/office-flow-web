@@ -71,6 +71,7 @@ import { MatBadge } from "@angular/material/badge";
 import { Service } from "../../model/service";
 import { ServiceCategory } from "../../model/service-category";
 import { AIManager } from "../ai-chat/ai-manager";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 type KycLevel = "red" | "orange" | "blue" | "green";
 @Component({
   selector: "app-companies",
@@ -283,6 +284,8 @@ export class CompaniesComponent implements OnInit {
   };
 
   aiManager = inject(AIManager);
+  /** Which AI features to show: none until a super admin sets up AI */
+  readonly aiFeatures = inject(AiFeaturesService);
   isGeneratingCompanyDraft = false;
   companyAiWarnings: string[] = [];
   companyDuplicate: CompanyDraft["duplicate"] = null;

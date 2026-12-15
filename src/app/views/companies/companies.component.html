@@ -26,6 +26,7 @@
       </div>
     </div>
 
+    @if (aiFeatures.features.companyDraft) {
     <div class="ai-sources">
 
       <div class="ai-source" [class.ai-source--filled]="companyAiText.value.length > 0">
@@ -82,6 +83,7 @@
         {{ isGeneratingCompanyDraft ? 'Generating...' : 'Generate' }}
       </button>
     </div>
+    }
 
     @if (companyDuplicate) {
     <div class="ai-warn" role="alert">

@@ -67,6 +67,7 @@ import {
 import { of } from "rxjs"; // add to your existing rxjs import
 import { CompanyManager } from "../../companies/company.manager";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { AiFeaturesService } from "../../../common/services/ai-features.service";
 
 @Component({
   selector: "app-leads",
@@ -212,6 +213,8 @@ export class LeadsComponent implements OnInit {
   filteredAuthorities!: Observable<string[]>;
   filteredNationalities: Observable<Country[]> = new Observable<Country[]>();
   aiManager = inject(AIManager);
+  /** Which AI features to show: none until a super admin sets up AI */
+  readonly aiFeatures = inject(AiFeaturesService);
   isGeneratingLeadDraft = false;
   leadAiWarnings: string[] = [];
   leadDuplicate: LeadDraft["duplicate"] = null;

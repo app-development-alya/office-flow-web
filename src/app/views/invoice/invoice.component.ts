@@ -53,10 +53,10 @@ import { MatAutocompleteModule } from "@angular/material/autocomplete";
 import { INVOICE_ITEM_OPTIONS } from "../../model/invoice";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatTooltipModule } from "@angular/material/tooltip";
-import { SendPaymentLinkModalComponent } from "./send-payment-link-modal.component";
 import { AIManager } from "../ai-chat/ai-manager";
 import { InvoiceDraft } from "../../model/invoice-draft";
 import { PdfBrandingService } from "../../common/services/pdf-branding-service";
+import { AiFeaturesService } from "../../common/services/ai-features.service";
 
 @Component({
   selector: "app-company-documents",
@@ -127,6 +127,8 @@ export class InvoiceComponent {
   employeeId: string | null = null;
   role: string | null = null;
   dialog = inject(MatDialog);
+  /** Which AI features to show: none until a super admin sets up AI */
+  readonly aiFeatures = inject(AiFeaturesService);
   isSidebarOpen: boolean = false;
   isFromInvoices: boolean = false;
   consultancies: Consultancy[] = [];
@@ -150,9 +152,6 @@ export class InvoiceComponent {
   showProposalDetails = false;
   invoiceItemOptions: string[] = INVOICE_ITEM_OPTIONS;
 
-  paymentLinks: Record<string, { url: string; expiresAt: string }> = {};
-  generatingLinkId?: number | string;
-  copiedInvoiceId?: number | string;
   aiManager = inject(AIManager);
   isGeneratingDraft = false;
   aiWarnings: string[] = [];
@@ -518,7 +517,11 @@ export class InvoiceComponent {
     this.invoiceSendStatus = false;
     if (this.panelOpenState) {
       if (wasSuccess) this.autoDraftTried = false;
-      if (!this.autoDraftTried && !this.hasInvoiceItems()) {
+      if (
+        this.aiFeatures.isOn("invoiceDraft") &&
+        !this.autoDraftTried &&
+        !this.hasInvoiceItems()
+      ) {
         this.autoDraftTried = true;
         this.aiDrafted = false;
         this.onGenerateWithAI(this.DEFAULT_AI_PROMPT, true);
@@ -1555,10 +1558,6 @@ export class InvoiceComponent {
     if (match && match !== ctrl?.value) ctrl?.setValue(match);
   }
 
-  canGeneratePaymentLink(invoice: InvoiceDetail): boolean {
-    return this.getBalanceAmount(invoice) > this.BALANCE_EPSILON;
-  }
-
   getPaidPercent(invoice: InvoiceDetail): number {
     const total = parseFloat(invoice.total as string) || 0;
     if (total <= 0) return 0;
@@ -1566,66 +1565,6 @@ export class InvoiceComponent {
       (parseFloat(invoice.paidAmount as string) || 0) +
       (parseFloat(invoice.creditNoteTotal as string) || 0);
     return Math.min(100, Math.max(0, Math.round((settled / total) * 100)));
-  }
-
-  generatePaymentLink(event: Event, invoice: InvoiceDetail): void {
-    event.stopImmediatePropagation();
-
-    if (invoice.id === undefined || this.generatingLinkId !== undefined) return;
-
-    const invoiceId = invoice.id;
-    this.generatingLinkId = invoiceId;
-
-    this.companyManager.generatePaymentLink(invoiceId).subscribe({
-      next: (res) => {
-        this.paymentLinks[String(invoiceId)] = res;
-        this.generatingLinkId = undefined;
-      },
-      error: (error) => {
-        this.generatingLinkId = undefined;
-        this.alertMessage =
-          error.message || "Could not generate payment link. Please try again.";
-      },
-    });
-  }
-
-  getPaymentLink(
-    invoice: InvoiceDetail,
-  ): { url: string; expiresAt: string } | undefined {
-    return invoice.id === undefined
-      ? undefined
-      : this.paymentLinks[String(invoice.id)];
-  }
-
-  async copyPaymentLink(invoice: InvoiceDetail): Promise<void> {
-    const link = this.getPaymentLink(invoice);
-    if (!link || invoice.id === undefined) return;
-    try {
-      await navigator.clipboard.writeText(link.url);
-      this.copiedInvoiceId = invoice.id;
-      setTimeout(() => (this.copiedInvoiceId = undefined), 2000);
-    } catch {
-      this.alertMessage = "Could not copy the link. Please copy it manually.";
-    }
-  }
-
-  openSendLinkDialog(invoice: InvoiceDetail): void {
-    const link = this.getPaymentLink(invoice);
-    if (!link || invoice.id === undefined) return;
-
-    const ref = this.dialog.open(SendPaymentLinkModalComponent, {
-      width: "480px",
-      data: {
-        invoiceId: invoice.id,
-        invoiceNumber: invoice.invoiceNumber,
-        link: link.url,
-        defaultEmail: this.company?.email ?? "",
-      },
-    });
-
-    ref.afterClosed().subscribe((sent) => {
-      if (sent) this.alertMessage = "Payment link sent to the client.";
-    });
   }
 
   onGenerateWithAI(prompt: string, auto = false): void {

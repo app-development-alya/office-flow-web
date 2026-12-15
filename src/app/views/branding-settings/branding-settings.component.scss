@@ -204,7 +204,8 @@ $bp-mobile: 768px;
 }
 
 .image-slot,
-.signature-row {
+.signature-row,
+.account-row {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -280,10 +281,52 @@ $bp-mobile: 768px;
   .signature-preview { width: 160px; height: 56px; }
 }
 
+// ── Emails ───────────────────────────────────────────────────────
+.card + .card { margin-top: 16px; }
+
+.account-row {
+  .account-icon { color: #9aa1b2; }
+  .person { flex: 1; min-width: 0; }
+  .name { font-size: 13px; font-weight: 600; color: #1f2937; }
+  .email { font-size: 12px; color: $muted; overflow: hidden; text-overflow: ellipsis; }
+
+  .tag {
+    margin-left: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: $muted;
+    background: #f0f1f5;
+    border-radius: 10px;
+  }
+}
+
+.account-editor {
+  margin-top: 8px;
+
+  .image-actions { margin-top: 12px; }
+}
+
+.feature-row {
+  padding: 4px 0;
+
+  .image-hint { margin: 0 0 4px 40px; }
+}
+
+.ai-actions { margin-top: 16px; }
+
+.route {
+  padding: 12px 0 4px;
+  border-top: 1px solid #f0f1f5;
+
+  .route-title { font-size: 13px; font-weight: 600; color: #1f2937; }
+}
+
 @media (max-width: $bp-mobile) {
   .card { padding: 16px; }
   .page-header .title-icon { display: none; }
   .two-col { grid-template-columns: 1fr; }
   .image-slot,
-  .signature-row { flex-wrap: wrap; }
+  .signature-row,
+  .account-row { flex-wrap: wrap; }
 }

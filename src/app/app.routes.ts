@@ -68,7 +68,6 @@ import { AllProposalsComponent } from "./views/all-proposals/all-proposals.compo
 import { LeaveOverviewComponent } from "./views/hr/leave-overview/leave-overview.component";
 import { ServicesWithoutReportsComponent } from "./views/services-without-reports/services-without-reports.component";
 import { MarketingDashboardComponent } from "./views/marketing-dashboard/marketing-dashboard.component";
-import { ServiceRequestsComponent } from "../app/views/marketing/service-requests/service-requests.component";
 import { ExternalUsersComponent } from "./views/users/external-users/external-users.component";
 import { CampaignsComponent } from "./views/marketing/campaigns/campaigns.component";
 import { CampaignDetailComponent } from "./views/marketing/campaigns/campaign-detail/campaign-detail.component";
@@ -918,20 +917,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: "payment/success",
-    loadComponent: () =>
-      import("./views/payment/payment-success/payment-success.component").then(
-        (m) => m.PaymentSuccessComponent,
-      ),
-  },
-  {
-    path: "payment/cancelled",
-    loadComponent: () =>
-      import("./views/payment/payment-cancelled/payment-cancelled.component").then(
-        (m) => m.PaymentCancelledComponent,
-      ),
-  },
-  {
     path: "reset-password",
     loadComponent: () =>
       import("./views/auth/reset-password/reset.password.component").then(
@@ -1025,22 +1010,6 @@ export const routes: Routes = [
         },
       },
     ],
-  },
-  {
-    path: "service-requests",
-    component: DefaultLayoutComponent,
-    canActivate: [LoginActivate],
-    data: {
-      title: "Service Requests",
-      expectedRole: [
-        "superadmin",
-        "hr&marketingadmin",
-        "proadmin",
-        "marketingadmin",
-      ],
-      reuseRoute: false,
-    },
-    children: [{ path: "list", component: ServiceRequestsComponent }],
   },
   {
     path: "campaigns",

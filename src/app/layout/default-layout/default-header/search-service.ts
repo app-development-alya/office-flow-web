@@ -308,17 +308,6 @@ export class SearchService {
         description: "View and manage proposals",
       },
       {
-        title: "Service Requests",
-        route: "/service-requests/list",
-        keywords: [
-          "service requests",
-          "new requests",
-          "client requests",
-          "marketing requests",
-        ],
-        description: "Manage incoming service requests",
-      },
-      {
         title: "Campaigns",
         route: "/campaigns/list",
         keywords: ["campaigns", "marketing campaigns", "promotions", "ads"],

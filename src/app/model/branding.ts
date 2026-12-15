@@ -23,6 +23,109 @@ export interface ProposalContent {
   indemnityInsurance: string;
 }
 
+export type MailCategory = "account" | "billing" | "proposals" | "services" | "hr";
+
+/** Kinds of email that can each have their own account, sender name and copies. Mirrors CATEGORY_OF in the API. */
+export const MAIL_CATEGORIES: { key: MailCategory; label: string; hint: string }[] = [
+  { key: "account", label: "Logins & accounts", hint: "Welcome emails, new user sign-ups and password resets" },
+  { key: "billing", label: "Billing", hint: "Invoices, payment reminders, receipts and credit notes" },
+  { key: "proposals", label: "Proposals & leads", hint: "Proposals, follow-ups and questionnaires" },
+  { key: "services", label: "Services & reports", hint: "Completed services, reports and VAT deregistration" },
+  { key: "hr", label: "HR", hint: "Resignation requests" },
+];
+
+/** How one kind of email is sent */
+export interface MailRoute {
+  /** A saved email account. Null means the default account. */
+  accountId: number | null;
+  /** Blank means the general sender name */
+  senderName: string;
+  /** Copied on every email of this kind (production only) */
+  cc: string[];
+}
+
+/** Who emails come from and who is copied on them. Only super admins can read these. */
+export interface BrandingEmailSettings {
+  /** Display name on outgoing emails. Blank means the legal name. */
+  senderName: string;
+  routes: Record<MailCategory, MailRoute>;
+}
+
+export const emptyMailRoutes = (): Record<MailCategory, MailRoute> =>
+  Object.fromEntries(
+    MAIL_CATEGORIES.map(({ key }): [MailCategory, MailRoute] => [
+      key,
+      { accountId: null, senderName: "", cc: [] },
+    ]),
+  ) as Record<MailCategory, MailRoute>;
+
+/** An account emails are sent through. The password is only ever sent, never read back. */
+export interface MailAccount {
+  id: number;
+  label: string;
+  email: string;
+  host: string;
+  port: number;
+  /** true: SSL/TLS from the start (port 465). false: STARTTLS (port 587). */
+  secure: boolean;
+  username: string;
+  isDefault: boolean;
+}
+
+/** POST branding/mail-accounts and PUT branding/mail-accounts/:id. A blank password keeps the saved one. */
+export type MailAccountRequest = Omit<MailAccount, "id" | "isDefault"> & {
+  password?: string;
+  isDefault?: boolean;
+};
+
+/** GET, POST, PUT and DELETE branding/mail-accounts all return the full list */
+export interface MailAccountsResponse {
+  accounts?: MailAccount[];
+}
+
+/** Server settings filled in when a provider is picked */
+export const MAIL_PRESETS: {
+  key: string;
+  label: string;
+  host: string;
+  port: number;
+  secure: boolean;
+  hint: string;
+}[] = [
+  {
+    key: "google",
+    label: "Gmail / Google Workspace",
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    hint: "Use an app password (Google Account → Security → 2-Step Verification → App passwords), not the normal password.",
+  },
+  {
+    key: "microsoft",
+    label: "Microsoft 365 / Outlook",
+    host: "smtp.office365.com",
+    port: 587,
+    secure: false,
+    hint: "Your Microsoft 365 admin must turn on \"Authenticated SMTP\" for this mailbox.",
+  },
+  {
+    key: "zoho",
+    label: "Zoho Mail",
+    host: "smtp.zoho.com",
+    port: 465,
+    secure: true,
+    hint: "Accounts in other regions use their own server, e.g. smtp.zoho.eu or smtp.zoho.in.",
+  },
+  {
+    key: "other",
+    label: "Other",
+    host: "",
+    port: 587,
+    secure: false,
+    hint: "Your email provider lists these as the outgoing (SMTP) server settings.",
+  },
+];
+
 /** Everything that identifies the firm using this installation. */
 export interface Branding {
   appName: string;
@@ -50,6 +153,7 @@ export interface Branding {
   signatoryTitle: string;
   bank: BrandingBankDetails;
   proposal: ProposalContent;
+  emails: BrandingEmailSettings;
 }
 
 export const DEFAULT_BRANDING: Branding = {
@@ -94,6 +198,7 @@ export const DEFAULT_BRANDING: Branding = {
     credentials: [],
     indemnityInsurance: "",
   },
+  emails: { senderName: "", routes: emptyMailRoutes() },
 };
 
 /** Images that fall back to the default when left blank. */

@@ -3,7 +3,7 @@
 </button>
 <div class="centered-container" style="padding: 16px;">
     <mat-progress-bar *ngIf="isLoading" mode="indeterminate" style="margin-top: -15px;"></mat-progress-bar>
-    <h2 mat-dialog-title>{{ step === 'emailForm' ? 'Send QRCode Report' : 'Reports' }}</h2>
+    <h2 mat-dialog-title>{{ step === 'emailForm' ? 'Email report' : 'Reports' }}</h2>
 
     <form *ngIf="step !== 'emailForm'" [formGroup]="uploadForm" class="neo-upload-form" style="width: 100% !important;">
         <div class="upload-card" (click)="onFileSelect($event)" (dragover)="onDragOver($event)"
@@ -82,34 +82,9 @@
                                 <mat-icon fontIcon="download" color="primary"></mat-icon>
                             </button>
                             @if(companyService?.service?.name?.includes('Financial Audit')) {
-                            <button mat-button (click)="generateQRCode($event, element)">
-                                <mat-icon [fontIcon]="element.passkey ? 'qr_code_2' : 'qr_code_2_add'"
-                                    color="primary"></mat-icon>
+                            <button mat-button (click)="openEmailForm($event, element)" matTooltip="Email to client">
+                                <mat-icon fontIcon="send" color="primary"></mat-icon>
                             </button>
-
-                            <span class="passkey-text" [ngClass]="{'blurred': !isPasskeyVisible(element.id)}">
-                                {{ isPasskeyVisible(element.id) ? element.passkey : '••••••••••••••' }}
-                            </span>
-
-                            <button mat-icon-button (click)="togglePasskey(element.id)"
-                                [matTooltip]="isPasskeyVisible(element.id) ? 'Hide Passkey' : 'Show Passkey'"
-                                *ngIf="element.passkey">
-                                <mat-icon>{{ isPasskeyVisible(element.id) ? 'visibility_off' : 'visibility'
-                                    }}</mat-icon>
-                            </button>
-
-                            <button mat-button (click)="downloadQrCodeReport($event, element)"
-                                style="font-size: x-small;" *ngIf="element.passkey">
-                                QRCode Report
-                                <mat-icon color="primary">download</mat-icon>
-                            </button>
-
-                            <button mat-button (click)="toggleQRCodeForm($event, element)" style="font-size: x-small;"
-                                *ngIf="element.passkey">
-                                QRCode Report
-                                <mat-icon color="primary">send</mat-icon>
-                            </button>
-
                             }
 
                             <button mat-button (click)="deleteFile($event, element)">
@@ -159,7 +134,7 @@
                 <button class="submit-btn" type="button" (click)="step='list'"
                     style="margin-right: 8px;">CANCEL</button>
                 <button class="submit-btn" type="button" [disabled]="emailForm.invalid || isSendingEmail"
-                    (click)="sendQRCodeReportToBackend()">SEND EMAIL</button>
+                    (click)="sendReportByEmail()">SEND EMAIL</button>
             </div>
         </form>
     </div>

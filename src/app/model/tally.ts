@@ -9,7 +9,6 @@ export interface TallySettings {
   companyName: string | null;
   vatLedger: string | null;
   cashLedger: string | null;
-  stripeLedger: string | null;
   lastLedgerSync: string | null;
   lastVoucherSync: string | null;
   defaultSalesLedger: string | null;

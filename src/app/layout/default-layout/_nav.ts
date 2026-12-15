@@ -170,11 +170,6 @@ export const navItemsForSuperAdmin: INavData[] = [
         icon: "nav-icon-bullet",
       },
       {
-        name: "Service Requests",
-        url: "/service-requests/list",
-        icon: "nav-icon-bullet",
-      },
-      {
         name: "Campaigns",
         url: "/campaigns/list",
         icon: "nav-icon-bullet",
@@ -928,11 +923,6 @@ export const navItemsForPROAdmin: INavData[] = [
         icon: "nav-icon-bullet",
       },
       {
-        name: "Service Requests",
-        url: "/service-requests/list",
-        icon: "nav-icon-bullet",
-      },
-      {
         name: "Campaigns",
         url: "/campaigns/list",
         icon: "nav-icon-bullet",
@@ -1374,11 +1364,6 @@ export const navItemsForHRANDMarketingAdmin: INavData[] = [
       {
         name: "Leads",
         url: "/marketing/leads",
-        icon: "nav-icon-bullet",
-      },
-      {
-        name: "Service Requests",
-        url: "/service-requests/list",
         icon: "nav-icon-bullet",
       },
       {

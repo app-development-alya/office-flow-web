@@ -3,6 +3,5 @@ export interface ServiceDocument {
   description?: string;
   companyId?: string;
   companyServiceId?: string;
-  passkey?: string;
   updatedAt?: Date;
 }
