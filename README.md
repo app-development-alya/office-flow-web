@@ -73,9 +73,10 @@ Deploying an installation is covered in `DEPLOYMENT.md` in the OfficeFlowApi rep
 
 ## Push notifications
 
-Notifications are off until you fill in `firebaseConfig` (including `vapidKey`) in `src/app/environments/environment*.ts` with your own Firebase project. The service worker receives the same config from the app, so there is only one place to change.
+Notifications are off until `firebaseConfig` is filled in: in `assets/config.json` on a deployed installation, or in `src/app/environments/environment*.ts` for local development. The service worker receives the same config from the app, so there is only one place to change.
 
 ## Deployment settings
 
-- `apiUrl` in `environment.prod.ts` is a placeholder (`https://your-backend.example.com`). Set it to your backend before a production build.
-- `src/cors-config.json` lists the origins allowed to read files from a storage bucket. Replace `https://your-app.example.com` with your app's address.
+- One production build serves every firm. At startup, before the rest of the app loads, `src/main.ts` reads `assets/config.json` (`apiUrl`, `encryptionKey`, `firebaseConfig`) and uses its values over the built-in ones from `src/app/environments/`. The deploy script in the OfficeFlowApi repo writes that file into the build for each firm; without it the built-in values are used, as in local development. `src/assets/config.json` is git-ignored if you want one locally.
+- The admin panel is hosted on Firebase Hosting (`firebase.json`); `index.html` and `assets/config.json` are served uncached so a new deploy shows straight away.
+- `src/cors-config.json` lists the origins allowed to read files from a storage bucket. The deploy script sets this on the buckets itself; the file is only for setting it by hand (replace `https://your-app.example.com` with your app's address).
