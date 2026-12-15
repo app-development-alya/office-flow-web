@@ -57,14 +57,19 @@ The backend (OfficeFlowApi) provides these endpoints; see its README for setup. 
 
 Docman and Tally are switched off in `src/app/common/features.ts`: their menu entries, pages and form fields are hidden. Set `docman` or `tally` to `true` and rebuild to show them again. Docman also needs `DOCMAN_ENABLED=true` on the API.
 
-## Help pages
+## User guide
 
-The app has two built-in help pages, written in Markdown under `src/assets/help/`:
+The **User Guide** page (`/help/user-guide`, in every staff menu) is written in Markdown in `src/assets/help/user-guide.md`. Each person sees only the parts their role can use: wrap a part in
 
-- `user-guide.md`: **User Guide** in every staff menu (`/help/user-guide`)
-- `deployment-checklist.md`: **Help → Deployment Checklist** for super admins (`/settings/deployment-checklist`). Its boxes can be ticked; ticks are saved in that browser only
+```
+<!-- for: superadmin, admin -->
+...
+<!-- end -->
+```
 
-Edit the files to change the pages; no code change is needed. They are served as public assets, so keep secrets out of them.
+with the lowercase role names that should see it. Untagged text is shown to everyone, and `{{role}}` is replaced by the reader's role. Edit the file to change the page; no code change is needed. It is served as a public asset, so keep secrets out of it.
+
+Deploying an installation is covered in `DEPLOYMENT.md` in the OfficeFlowApi repo.
 
 ## Push notifications
 

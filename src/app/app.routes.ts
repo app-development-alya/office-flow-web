@@ -755,11 +755,6 @@ export const routes: Routes = [
     },
     children: [
       { path: "branding", component: BrandingSettingsComponent },
-      {
-        path: "deployment-checklist",
-        component: HelpPageComponent,
-        data: { title: "Deployment Checklist", doc: "deployment-checklist" },
-      },
     ],
   },
   {

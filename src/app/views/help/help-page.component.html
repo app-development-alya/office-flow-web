@@ -3,18 +3,9 @@
 </div>
 
 <div class="help-page">
-  @if (boxes > 0) {
-  <div class="help-progress">
-    <span>{{ ticked }} of {{ boxes }} done</span>
-    <button mat-button color="primary" (click)="clearTicks()" [disabled]="ticked === 0" style="font-size: x-small;">
-      CLEAR TICKS
-    </button>
-  </div>
-  }
-
   @if (error) {
   <p class="help-error">{{ error }}</p>
   }
 
-  <article #body class="help-doc" [innerHTML]="content | markdown"></article>
+  <article class="help-doc" [innerHTML]="content | markdown"></article>
 </div>

@@ -214,7 +214,9 @@ export class RegionsComponent implements OnInit {
             error: (error) => {
               this.isLoading = false;
               this.alertMessage =
-                error.message || "Something went wrong please try again!!!";
+                error?.error?.message ||
+                error.message ||
+                "Something went wrong please try again!!!";
               this.changeDetectorRef.detectChanges();
             },
           });

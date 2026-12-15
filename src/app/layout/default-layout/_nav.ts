@@ -325,21 +325,9 @@ export const navItemsForSuperAdmin: INavData[] = [
     ],
   },
   {
-    name: "Help",
-    url: "/help",
+    name: "User Guide",
+    url: "/help/user-guide",
     iconComponent: { name: "cil-description" },
-    children: [
-      {
-        name: "User Guide",
-        url: "/help/user-guide",
-        icon: "nav-icon-bullet",
-      },
-      {
-        name: "Deployment Checklist",
-        url: "/settings/deployment-checklist",
-        icon: "nav-icon-bullet",
-      },
-    ],
   },
 ];
 
