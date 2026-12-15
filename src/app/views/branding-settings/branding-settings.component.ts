@@ -185,7 +185,7 @@ export class BrandingSettingsComponent implements OnInit {
     {
       field: "logoFull",
       label: "Full logo",
-      hint: "Sidebar, invoices, receipts and proposals. A wide logo works best.",
+      hint: "Sidebar, emails, invoices, receipts and proposals. A wide logo works best. An SVG is saved as a PNG, because emails can't show SVG.",
     },
     {
       field: "logoIcon",
@@ -505,7 +505,11 @@ export class BrandingSettingsComponent implements OnInit {
   }
 
   async onImagePicked(field: ImageField, input: HTMLInputElement) {
-    const image = await this.readImage(input);
+    let image = await this.readImage(input);
+    // Emails can't show SVG, so the full logo is kept as a PNG
+    if (image && field === "logoFull" && image.startsWith("data:image/svg+xml")) {
+      image = await this.svgToPng(image);
+    }
     if (image) {
       this.images[field] = image;
       this.form.markAsDirty();
@@ -707,6 +711,35 @@ export class BrandingSettingsComponent implements OnInit {
         resolve(null);
       };
       reader.readAsDataURL(file);
+    });
+  }
+
+  /** Draws an SVG into a PNG 280 px high (sharp at email and sidebar sizes) */
+  private svgToPng(svgDataUrl: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        // An SVG without width and height reports 0: assume a wide logo
+        const width = img.naturalWidth || 900;
+        const height = img.naturalHeight || 300;
+        const canvas = document.createElement("canvas");
+        canvas.height = 280;
+        canvas.width = Math.max(1, Math.round((width / height) * 280));
+        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const png = canvas.toDataURL("image/png");
+        if (png.length > 680_000) {
+          // The server accepts images up to about 500 KB
+          this.notify("That logo is too detailed as a PNG. Please choose a smaller PNG or JPEG");
+          resolve(null);
+          return;
+        }
+        resolve(png);
+      };
+      img.onerror = () => {
+        this.notify("Could not use that SVG. Please choose a PNG instead");
+        resolve(null);
+      };
+      img.src = svgDataUrl;
     });
   }
 
