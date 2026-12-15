@@ -42,7 +42,7 @@ import {
   ProposalWorkDetails,
 } from "../../../../../model/proposal";
 import { Lead } from "../../../../../../app/model/lead";
-import { GenerateProposalServiceVersion2 } from "./generate-proposal-service-v2";
+import { GenerateProposalService } from "./generate-proposal-service";
 import { EmployeeService } from "../../../../../../app/views/employees/employee.service";
 import { RegionService } from "../../../../../../app/views/regions/region.service";
 import { Employee } from "../../../../../../app/model/employe";
@@ -148,7 +148,7 @@ export class GenerateProposalComponent {
     private authService: AuthService,
     @Optional() @Inject(MAT_DIALOG_DATA) public data: any,
     private eventBus: EventBusService,
-    private proposalServiceV2: GenerateProposalServiceVersion2,
+    private proposalService: GenerateProposalService,
     private regionService: RegionService,
     private employeeService: EmployeeService,
   ) {
@@ -539,7 +539,7 @@ export class GenerateProposalComponent {
     };
 
     proposal.companyId = this.company?.id;
-    let pdf = await this.proposalServiceV2.generateBusinessProposalPDF(
+    let pdf = await this.proposalService.generateBusinessProposalPDF(
       proposal,
       false,
       this.company,
@@ -602,7 +602,7 @@ export class GenerateProposalComponent {
       otherItems: otherItems,
     };
     proposal.companyId = this.company?.id;
-    let pdf = await this.proposalServiceV2.generateBusinessProposalPDF(
+    let pdf = await this.proposalService.generateBusinessProposalPDF(
       proposal,
       false,
       this.company,

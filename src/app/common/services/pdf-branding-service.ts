@@ -5,7 +5,37 @@ import { BrandingService } from "./branding-service";
 import { BrandingManager } from "../../views/branding-settings/branding.manager";
 
 const PIXELS_PER_MM = 12;
-const BANNER_COLOR = "rgb(13, 74, 155)";
+/** The theme colour when none is set, as in styles.scss */
+const DEFAULT_COLOR = "#001c4c";
+
+/** The firm's theme colour and shades of it, as #rrggbb */
+export interface PdfPalette {
+  /** Headings, accents and colour blocks */
+  main: string;
+  /** Behind white text */
+  dark: string;
+  /** Large light areas */
+  light: string;
+  /** Very light backgrounds, e.g. table rows */
+  tint: string;
+}
+
+/** Mixes a #rrggbb colour with another: amount 0 keeps it, 1 gives the other */
+const mix = (hex: string, other: string, amount: number): string => {
+  const channels = (value: string) =>
+    [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+  const [a, b] = [channels(hex), channels(other)];
+  return (
+    "#" +
+    a
+      .map((channel, i) =>
+        Math.round(channel + (b[i] - channel) * amount)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+};
 
 /** Firm details for generated PDFs. Anything left blank in the branding settings is left off the page. */
 @Injectable({ providedIn: "root" })
@@ -19,46 +49,22 @@ export class PdfBrandingService {
     return this.brandingService.branding;
   }
 
+  /** Colours for generated documents, from the theme colour in Settings → Branding */
+  palette(): PdfPalette {
+    const color = this.branding.primaryColor;
+    const main = /^#[0-9a-f]{6}$/i.test(color ?? "") ? color : DEFAULT_COLOR;
+    return {
+      main,
+      dark: mix(main, "#000000", 0.35),
+      light: mix(main, "#ffffff", 0.55),
+      tint: mix(main, "#ffffff", 0.88),
+    };
+  }
+
   /** Logo for a slot of the given size. Defaults to the 110 x 16 mm letterhead. */
   async logo(widthMm = 110, heightMm = 16): Promise<string> {
     await this.brandingService.ready();
     return this.fitImage(this.branding.logoFull, widthMm, heightMm, "left");
-  }
-
-  /** 185 mm wide strip with the icon and firm name, used at the top of proposal pages. */
-  async banner(heightMm = 15): Promise<string> {
-    await this.brandingService.ready();
-    const { context, canvas } = this.createCanvas(185, heightMm);
-    const height = canvas.height;
-    context.fillStyle = BANNER_COLOR;
-    context.fillRect(0, 0, canvas.width, height);
-
-    const iconX = 10 * PIXELS_PER_MM;
-    context.fillStyle = "#fff";
-    context.fillRect(iconX, 0, height, height);
-    const icon = await this.loadImage(this.branding.logoIcon);
-    const inset = height * 0.1;
-    this.drawContained(
-      context,
-      icon,
-      iconX + inset,
-      inset,
-      height - 2 * inset,
-      height - 2 * inset,
-      "center",
-    );
-
-    const textX = iconX + height + 10 * PIXELS_PER_MM;
-    context.fillStyle = "#fff";
-    context.textBaseline = "middle";
-    context.font = `bold ${5 * PIXELS_PER_MM}px Arial, Helvetica, sans-serif`;
-    context.fillText(
-      this.branding.legalName.toUpperCase(),
-      textX,
-      height / 2,
-      canvas.width - textX - 5 * PIXELS_PER_MM,
-    );
-    return canvas.toDataURL("image/jpeg", 0.85);
   }
 
   /** Square PNG logo, e.g. for the middle of a QR code. */

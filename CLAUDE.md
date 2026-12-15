@@ -35,7 +35,7 @@ Angular 18 admin panel (CoreUI 5 + Angular Material + ng-bootstrap) for an accou
 - **Auth**: `views/auth/auth.service.ts` stores the user (role, accessToken, refreshToken) in local storage via `local.service.ts`. `common/auth.interceptor.ts` attaches the Bearer token and transparently refreshes on 401 (excluded URLs: `auth/login`, `auth/register`, `auth/refresh-token`, `public/questionnaire`).
 - **Models**: `src/app/model/*.ts` holds interfaces plus mapper functions (`toXRequest(...)`) that convert UI models to API request payloads. Response wrapper types (`XResponse`, `Pagination`) live there too.
 - **Views**: `src/app/views/<feature>/` holds page components and their nested sub-components/modals. Modals are typically separate standalone components (e.g. `confirm-dialog`, `input-modal`).
-- **Client-side documents**: PDFs/Word/Excel are generated in the browser (jspdf + jspdf-autotable, pdf-lib, docx, xlsx/xlsx-js-style). Templates and assets live in `src/assets/proposal-v2`. Firm details, logos, stamp and signatures come from the branding settings (`common/services/pdf-branding-service.ts`).
+- **Client-side documents**: PDFs/Word/Excel are generated in the browser (jspdf + jspdf-autotable, pdf-lib, docx, xlsx/xlsx-js-style). Proposals are plain letters with no images (`generate-proposal-service.ts`; audit and accounting share `letterKit`). Firm details, logos, stamp and signatures come from the branding settings (`common/services/pdf-branding-service.ts`).
 - Other integrations: SIP calling via JsSIP (`common/services/sip-service.ts`, `call-overlay.component.ts`), Tally sync (`common/services/tally-service.ts`, `views/tally-*`), AI chat (`views/ai-chat/ai-manager.ts`).
 
 ## Environments
