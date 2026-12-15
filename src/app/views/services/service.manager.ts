@@ -18,6 +18,21 @@ export class ServiceManager {
     return this.apiService.get<ServiceCategory[]>(this.serviceCategoryUrl);
   }
 
+  addCategory(name: string): Observable<{ serviceCategory: ServiceCategory }> {
+    return this.apiService.post<{ serviceCategory: ServiceCategory }>(
+      `${this.serviceUrl}/category`,
+      { name },
+    );
+  }
+
+  renameCategory(id: string, name: string): Observable<void> {
+    return this.apiService.put<void>(`${this.serviceUrl}/category/${id}`, { name });
+  }
+
+  deleteCategory(id: string): Observable<void> {
+    return this.apiService.delete<void>(`${this.serviceUrl}/category/${id}`);
+  }
+
   getServices(categoryId: string): Observable<Service[]> {
     return this.apiService.get<Service[]>(`${this.serviceUrl}/${categoryId}`);
   }

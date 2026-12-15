@@ -10,8 +10,10 @@
       </c-breadcrumb>
     </div>
     <div>
+      <button mat-stroked-button color="primary" (click)="addCategory()"
+        style="font-size: x-small; margin-right: 8px;">ADD CATEGORY</button>
       <button mat-raised-button color="primary" style="margin-left: auto;" (click)="togglePanel()"
-        style="font-size: x-small;">
+        [disabled]="!categories.length && !panelOpenState" style="font-size: x-small;">
         {{ panelOpenState ? 'CANCEL' : 'ADD' }}
       </button>
     </div>
@@ -167,7 +169,7 @@
     </mat-expansion-panel>
   </mat-accordion>
 
-  <mat-tab-group (selectedTabChange)="onCategoryChange($event)" style="margin-top: -20px;">
+  <mat-tab-group [selectedIndex]="selectedCategoryIndex" (selectedTabChange)="onCategoryChange($event)" style="margin-top: -20px;">
     <mat-tab *ngFor="let category of categories; let i = index" [label]="category.name">
     </mat-tab>
   </mat-tab-group>
@@ -176,6 +178,14 @@
     <label style="font-size: medium; color: var(--cui-primary);">
       {{dataSource.length}} services
     </label>
+    @if (categories.length) {
+    <button mat-icon-button (click)="renameCategory()" matTooltip="Rename this category" aria-label="Rename category">
+      <mat-icon>edit</mat-icon>
+    </button>
+    <button mat-icon-button (click)="deleteCategory()" matTooltip="Delete this category" aria-label="Delete category">
+      <mat-icon style="color: #D32F2F;">delete</mat-icon>
+    </button>
+    }
   </div>
   <div class="table-container">
     @if (dataSource.length > 0) {
@@ -216,8 +226,13 @@
     }@else if (!isLoading) {
     <div class="empty-view">
       <mat-icon>hourglass_bottom</mat-icon>
+      @if (categories.length) {
       <h2 class="empty-title">No Services Available</h2>
       <p class="empty-description">There are no services to display. Please add services</p>
+      } @else {
+      <h2 class="empty-title">No Service Categories</h2>
+      <p class="empty-description">Services are grouped by category. Use ADD CATEGORY to create the first one.</p>
+      }
     </div>
     }
 

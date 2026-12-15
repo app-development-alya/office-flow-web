@@ -44,7 +44,9 @@ import { NgbAlertModule } from "@ng-bootstrap/ng-bootstrap";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { ConfirmDialogComponent } from "../confirm-dialog/confirm-dialog.component";
+import { InputModalComponent } from "../input-modal/input-modal.component";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
+import { MatTooltipModule } from "@angular/material/tooltip";
 import { DocmanService } from "../docman-sync/docman.service";
 
 @Component({
@@ -71,6 +73,7 @@ import { DocmanService } from "../docman-sync/docman.service";
     ReactiveFormsModule,
     MatSlideToggleModule,
     MatProgressSpinnerModule,
+    MatTooltipModule,
   ],
   templateUrl: "./services.component.html",
   styleUrls: ["./services.component.scss"],
@@ -223,6 +226,12 @@ export class ServicesComponent implements OnInit {
   }
 
   loadServices() {
+    if (!this.selectedCategory) {
+      this.isLoading = false;
+      this.dataSource = [];
+      this.changeDetectionRef.detectChanges();
+      return;
+    }
     this.isLoading = true;
     this.serviceManager.getServices(this.selectedCategory).subscribe({
       next: (services) => {
@@ -271,6 +280,81 @@ export class ServicesComponent implements OnInit {
           error.message || "Something went wrong, please try again!!!";
         this.changeDetectionRef.detectChanges();
       },
+    });
+  }
+
+  private selectCategory(index: number) {
+    this.selectedCategoryIndex = Math.max(0, Math.min(index, this.categories.length - 1));
+    this.selectedCategory = this.categories[this.selectedCategoryIndex]?.id;
+    this.loadServices();
+  }
+
+  private showError(error: any) {
+    this.isLoading = false;
+    this.alertMessage = error?.message || "Something went wrong, please try again!!!";
+    this.changeDetectionRef.detectChanges();
+  }
+
+  addCategory() {
+    const dialogRef = this.dialog.open(InputModalComponent, {
+      data: { title: "Add Service Category", placeholder: "Category name", submitButtonTitle: "Create" },
+    });
+    dialogRef.afterClosed().subscribe((name?: string) => {
+      if (!name?.trim()) return;
+      this.isLoading = true;
+      this.serviceManager.addCategory(name.trim()).subscribe({
+        next: ({ serviceCategory }) => {
+          this.categories = [...this.categories, serviceCategory];
+          this.selectCategory(this.categories.length - 1);
+        },
+        error: (error) => this.showError(error),
+      });
+    });
+  }
+
+  renameCategory() {
+    const category = this.categories[this.selectedCategoryIndex];
+    if (!category) return;
+    const dialogRef = this.dialog.open(InputModalComponent, {
+      data: { title: "Rename Service Category", placeholder: "Category name", submitButtonTitle: "Save" },
+    });
+    dialogRef.componentInstance.inputControl.setValue(category.name);
+    dialogRef.afterClosed().subscribe((name?: string) => {
+      if (!name?.trim() || name.trim() === category.name) return;
+      this.isLoading = true;
+      this.serviceManager.renameCategory(category.id, name.trim()).subscribe({
+        next: () => {
+          this.categories = this.categories.map((c) =>
+            c.id === category.id ? { ...c, name: name.trim() } : c,
+          );
+          this.isLoading = false;
+          this.changeDetectionRef.detectChanges();
+        },
+        error: (error) => this.showError(error),
+      });
+    });
+  }
+
+  deleteCategory() {
+    const category = this.categories[this.selectedCategoryIndex];
+    if (!category) return;
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: "350px",
+      data: {
+        title: "Delete Category",
+        message: `Delete the category ${category.name}? Only a category with no services can be deleted.`,
+      },
+    });
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.isLoading = true;
+      this.serviceManager.deleteCategory(category.id).subscribe({
+        next: () => {
+          this.categories = this.categories.filter((c) => c.id !== category.id);
+          this.selectCategory(this.selectedCategoryIndex - 1);
+        },
+        error: (error) => this.showError(error),
+      });
     });
   }
 
