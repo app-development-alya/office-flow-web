@@ -81,11 +81,9 @@
                             <button mat-button (click)="downloadFile($event, element)">
                                 <mat-icon fontIcon="download" color="primary"></mat-icon>
                             </button>
-                            @if(companyService?.service?.name?.includes('Financial Audit')) {
                             <button mat-button (click)="openEmailForm($event, element)" matTooltip="Email to client">
                                 <mat-icon fontIcon="send" color="primary"></mat-icon>
                             </button>
-                            }
 
                             <button mat-button (click)="deleteFile($event, element)">
                                 <mat-icon fontIcon="delete" style="color: #D32F2F;"></mat-icon>

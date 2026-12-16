@@ -1,4 +1,4 @@
-import { Component, inject, Inject, Optional, signal } from "@angular/core";
+import { Component, computed, inject, Inject, Optional, signal } from "@angular/core";
 import {
   MatDialogActions,
   MatDialogClose,
@@ -57,6 +57,10 @@ export class ServiceModalComponent {
   readonly addOnBlur = true;
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
   readonly statuses = signal<Status[]>([]);
+  /** Positions of the statuses that ask for a reviewer */
+  readonly reviewerStatusIndexes = computed(() =>
+    this.statuses().flatMap((status, index) => (status.requiresReviewer ? [index] : [])),
+  );
   service?: Service;
   serviceForm: FormGroup;
   periods: Period[] = [Period.Range, Period.Once];
@@ -147,6 +151,16 @@ export class ServiceModalComponent {
       }
       return statuses;
     });
+    this.updateStatusesInForm();
+  }
+
+  setReviewerStatuses(indexes: number[]): void {
+    this.statuses.update((statuses) =>
+      statuses.map((status, index) => ({
+        ...status,
+        requiresReviewer: indexes.includes(index),
+      })),
+    );
     this.updateStatusesInForm();
   }
 

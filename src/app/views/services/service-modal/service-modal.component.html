@@ -38,6 +38,21 @@
                 </mat-form-field>
             </div>
 
+            @if (statuses().length) {
+            <div class="row">
+                <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label style="font-size: 13px;">Statuses that need a reviewer</mat-label>
+                    <mat-select multiple [value]="reviewerStatusIndexes()"
+                        (selectionChange)="setReviewerStatuses($event.value)" style="font-size: 13px;">
+                        @for (status of statuses(); track $index) {
+                        <mat-option [value]="$index" style="font-size: 13px;">{{ status.name }}</mat-option>
+                        }
+                    </mat-select>
+                    <mat-hint>Choosing one of these on a service asks for a reviewer, who is notified.</mat-hint>
+                </mat-form-field>
+            </div>
+            }
+
             <!-- Docman service categories -->
             @if (features.docman) {
             <div>

@@ -350,6 +350,7 @@ export class CompanyServiceDetailComponent {
       this.updateReviewerValidator();
     });
     this.updateReviewerValidator();
+    this.loadReviewerStatuses();
     this.updateStatusAndPhaseDisabledState();
   }
 
@@ -1377,17 +1378,35 @@ export class CompanyServiceDetailComponent {
     );
   }
 
+  /** Ids of statuses ticked "needs a reviewer" in the service settings */
+  private reviewerStatusIds = new Set<string>();
+
+  private statusNeedsReviewer(status?: Status | null): boolean {
+    return !!status && (!!status.requiresReviewer || this.reviewerStatusIds.has(status.id ?? ""));
+  }
+
+  /** The status list this page gets may come from a page that leaves out the reviewer setting */
+  private loadReviewerStatuses(): void {
+    this.companyManager.getServiceStatuses().subscribe({
+      next: (statuses) => {
+        this.reviewerStatusIds = new Set(
+          (statuses ?? []).filter((s) => !!s.requiresReviewer && s.id).map((s) => s.id!),
+        );
+        this.updateReviewerValidator();
+      },
+      error: (error) => console.error("Could not load the status settings", error),
+    });
+  }
+
   shouldShowReviewerField(): boolean {
-    const selectedStatus = this.serviceForm.get("status")?.value;
-    console.log("selected STatus", selectedStatus);
-    return selectedStatus?.name === "MR Review"; // match whatever type value your backend actually uses
+    return this.statusNeedsReviewer(this.serviceForm.get("status")?.value);
   }
 
   updateReviewerValidator(): void {
     const reviewerControl = this.serviceForm.get("reviewer");
     const status = this.serviceForm.get("status")?.value;
 
-    if (status?.name === "MR Review") {
+    if (this.statusNeedsReviewer(status)) {
       reviewerControl?.setValidators([Validators.required]);
     } else {
       reviewerControl?.clearValidators();

@@ -34,5 +34,7 @@ export interface Status {
   id?: string;
   name: string;
   type?: string;
+  /** Choosing this status on a service asks for a reviewer */
+  requiresReviewer?: boolean | number;
   orderNumber?: number;
 }
