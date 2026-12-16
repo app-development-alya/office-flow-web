@@ -32,6 +32,8 @@ export interface AiSettings {
   /** Blank uses each feature's built-in model */
   model: string;
   features: Record<AiFeature, boolean>;
+  /** What the firm does and who its ideal clients are. Blank uses a general UAE accounting firm profile. */
+  firmProfile: string;
 }
 
 export interface AiSettingsResponse {
@@ -44,4 +46,5 @@ export interface AiSettingsRequest {
   removeApiKey?: boolean;
   model: string;
   features: Record<AiFeature, boolean>;
+  firmProfile: string;
 }

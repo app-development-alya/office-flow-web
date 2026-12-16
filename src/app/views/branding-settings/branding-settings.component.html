@@ -448,6 +448,18 @@
                                 </div>
                             </div>
 
+                            <div class="section-label">Firm profile</div>
+                            <p class="note">
+                                Leads discovery scores each business against this. Describe your main services, the
+                                clients that suit you best and the ones that don't. Leave it empty to use a general
+                                profile of a UAE accounting firm. Suggested services come from your service list.
+                            </p>
+                            <mat-form-field appearance="outline">
+                                <mat-label>What we do and who our ideal clients are</mat-label>
+                                <textarea matInput formControlName="firmProfile" rows="8"></textarea>
+                                <mat-error>Keep it under 5,000 characters</mat-error>
+                            </mat-form-field>
+
                             <div class="image-actions ai-actions">
                                 <button mat-flat-button class="save-btn" type="button" [disabled]="aiBusy || !aiLoaded"
                                     (click)="saveAi()">

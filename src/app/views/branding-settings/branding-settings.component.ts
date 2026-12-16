@@ -177,6 +177,7 @@ export class BrandingSettingsComponent implements OnInit {
         boolean
       >,
     ),
+    firmProfile: ["", Validators.maxLength(5000)],
   });
 
   get presetHint(): string {
@@ -279,6 +280,7 @@ export class BrandingSettingsComponent implements OnInit {
         removeApiKey,
         model: value.model.trim(),
         features: value.features,
+        firmProfile: value.firmProfile.trim(),
       })
       .pipe(finalize(() => (this.aiBusy = false)))
       .subscribe({
@@ -328,6 +330,7 @@ export class BrandingSettingsComponent implements OnInit {
       apiKey: "",
       model: settings?.model ?? "",
       features: settings?.features,
+      firmProfile: settings?.firmProfile ?? "",
     });
   }
 
