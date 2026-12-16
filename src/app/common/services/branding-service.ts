@@ -7,6 +7,7 @@ import {
   BrandingResponse,
   DEFAULT_BRANDING,
   DEFAULT_IMAGE_FIELDS,
+  normalizeWorkWeek,
 } from "../../model/branding";
 import { environment } from "../../environments/environment";
 import { BrandingManager } from "../../views/branding-settings/branding.manager";
@@ -72,6 +73,9 @@ export class BrandingService {
       bank: { ...this.branding.bank, ...config.bank },
       proposal: { ...this.branding.proposal, ...config.proposal },
       emails: { ...this.branding.emails, ...config.emails },
+      workWeek: config.workWeek
+        ? normalizeWorkWeek(config.workWeek)
+        : this.branding.workWeek,
     });
     for (const field of DEFAULT_IMAGE_FIELDS) {
       this.branding[field] ||= DEFAULT_BRANDING[field];

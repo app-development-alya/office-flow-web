@@ -33,6 +33,7 @@ import {
   MailAccount,
   MailCategory,
   MailRoute,
+  WEEK_DAYS,
   emptyMailRoutes,
 } from "../../model/branding";
 
@@ -124,7 +125,18 @@ export class BrandingSettingsComponent implements OnInit {
         hr: routeGroup(this.fb),
       }),
     }),
+    // One row per day, Sunday first
+    workWeek: this.fb.nonNullable.array(
+      WEEK_DAYS.map(() =>
+        this.fb.nonNullable.group({
+          off: [false],
+          end: ["17:30", [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]],
+        }),
+      ),
+    ),
   });
+
+  readonly weekDays = WEEK_DAYS;
 
   readonly mailCategories = MAIL_CATEGORIES;
   readonly mailPresets = MAIL_PRESETS;
@@ -618,7 +630,7 @@ export class BrandingSettingsComponent implements OnInit {
   }
 
   private fill(branding: Branding): void {
-    const { bank, proposal, emails } = branding;
+    const { bank, proposal, emails, workWeek } = branding;
     this.form.reset({
       appName: branding.appName,
       legalName: branding.legalName,
@@ -652,6 +664,10 @@ export class BrandingSettingsComponent implements OnInit {
           }),
         ),
       },
+      workWeek: workWeek.endOfDay.map((end, day) => ({
+        off: workWeek.daysOff.includes(day),
+        end,
+      })),
     });
     // Show the default logos as "default" rather than as uploaded images
     for (const { field } of this.imageSlots) {
@@ -684,6 +700,10 @@ export class BrandingSettingsComponent implements OnInit {
           senderName: route.senderName.trim(),
           cc: splitLines(route.cc),
         })),
+      },
+      workWeek: {
+        daysOff: value.workWeek.flatMap((day, index) => (day.off ? [index] : [])),
+        endOfDay: value.workWeek.map((day) => day.end),
       },
     };
   }

@@ -1,3 +1,5 @@
+import { BrandingService } from "../../../common/services/branding-service";
+import { isDayOff } from "../../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { NgIf, CommonModule } from "@angular/common";
 import { Component, inject, ViewChild } from "@angular/core";
@@ -83,6 +85,9 @@ import { LeaveActivityLogComponent } from "../employee-leave-summary/leave-activ
   styleUrl: "./employee-leaves.component.scss",
 })
 export class EmployeeLeavesComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   filterForm: FormGroup;
   isLoading = false;
@@ -120,8 +125,8 @@ export class EmployeeLeavesComponent {
     datesSet: this.onDatesSet.bind(this),
     eventClick: (arg) => this.editLeave(arg),
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0; // Sunday check
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },

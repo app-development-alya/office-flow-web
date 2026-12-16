@@ -1,3 +1,5 @@
+import { BrandingService } from "../../../common/services/branding-service";
+import { isDayOff } from "../../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { NgIf, CommonModule } from "@angular/common";
 import { Component, ElementRef, inject, ViewChild } from "@angular/core";
@@ -88,6 +90,9 @@ import { MatNativeDateModule } from "@angular/material/core";
   styleUrl: "./employee-leave-summary.component.scss",
 })
 export class EmployeeLeaveSummaryComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   @ViewChild("yearInput") yearInput!: ElementRef<HTMLInputElement>;
   @ViewChild("yearPicker") yearPicker!: MatDatepicker<Date>;
@@ -132,8 +137,8 @@ export class EmployeeLeaveSummaryComponent {
     datesSet: this.onDatesSet.bind(this),
     eventClick: (arg) => this.editLeave(arg),
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0; // Sunday check
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },
@@ -319,7 +324,7 @@ export class EmployeeLeaveSummaryComponent {
             let endDate = new Date(leave.endDate);
 
             while (currentDate <= endDate) {
-              if (currentDate.getDay() !== 0 || leave.countsWeekends) {
+              if (!isDayOff(currentDate, this.branding.workWeek) || leave.countsWeekends) {
                 let eventTitle = `${leave.leaveTypeName}`;
 
                 let startHours = new Date(leave.startDate).getHours();

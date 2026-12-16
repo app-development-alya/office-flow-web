@@ -1,3 +1,5 @@
+import { BrandingService } from "../../common/services/branding-service";
+import { isDayOff } from "../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { NgIf, CommonModule } from "@angular/common";
 import { Component, inject, ViewChild } from "@angular/core";
@@ -83,6 +85,9 @@ import { Holiday } from "../../../app/model/holiday";
   styleUrl: "./employees-work-schedule.component.scss",
 })
 export class EmployeesWorkScheduleComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   filterForm: FormGroup;
   isLoading = false;
@@ -132,8 +137,8 @@ export class EmployeesWorkScheduleComponent {
       }
     },
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0;
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },
@@ -424,8 +429,8 @@ export class EmployeesWorkScheduleComponent {
     thresholdDate.setDate(today.getDate() - 1); // Start with yesterday
     thresholdDate.setHours(0, 0, 0, 0); // Start of the day
 
-    // If yesterday is Sunday (thresholdDate.getDay() === 0), extend to the day before (give one extra day)
-    if (thresholdDate.getDay() === 0) {
+    // If yesterday was a day off, go back past it (give one extra working day)
+    for (let i = 0; i < 7 && isDayOff(thresholdDate, this.branding.workWeek); i++) {
       thresholdDate.setDate(thresholdDate.getDate() - 1);
       thresholdDate.setHours(0, 0, 0, 0); // Reset to start of the new threshold day
     }

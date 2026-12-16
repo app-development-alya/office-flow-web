@@ -1,3 +1,5 @@
+import { BrandingService } from "../../../common/services/branding-service";
+import { isDayOff } from "../../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { Component, inject, ViewChild } from "@angular/core";
 import {
@@ -83,6 +85,9 @@ import { Holiday } from "../../../../app/model/holiday";
   styleUrl: "./employee-schedule-overview.component.scss",
 })
 export class EmployeeScheduleOverviewComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   filterForm: FormGroup;
   isLoading = false;
@@ -130,8 +135,8 @@ export class EmployeeScheduleOverviewComponent {
       }
     },
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0;
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },
@@ -405,8 +410,8 @@ export class EmployeeScheduleOverviewComponent {
       const currentDate = new Date(`${day.date}T20:00:00Z`);
       const dateStr = currentDate.toLocaleDateString("fr-CA");
 
-      // Skip Sundays and holidays
-      if (currentDate.getDay() === 0 || this.holidayMap.has(dateStr)) {
+      // Skip days off and holidays
+      if (isDayOff(currentDate, this.branding.workWeek) || this.holidayMap.has(dateStr)) {
         return [];
       }
 

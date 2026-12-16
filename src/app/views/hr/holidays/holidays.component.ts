@@ -1,3 +1,5 @@
+import { BrandingService } from "../../../common/services/branding-service";
+import { isDayOff } from "../../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { NgIf, CommonModule } from "@angular/common";
 import { Component, inject, ViewChild } from "@angular/core";
@@ -89,6 +91,9 @@ import { HolidayModalComponent } from "./holiday-modal/holiday-modal.component";
   styleUrl: "./holidays.component.scss",
 })
 export class HolidaysComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   filterForm: FormGroup;
   isLoading = false;
@@ -126,8 +131,8 @@ export class HolidaysComponent {
     datesSet: this.onDatesSet.bind(this),
     eventClick: (arg) => this.editHoliday(arg),
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0; // Sunday check
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },
@@ -259,7 +264,7 @@ export class HolidaysComponent {
             let endDate = new Date(holiday.endDate);
 
             while (currentDate <= endDate) {
-              if (currentDate.getDay() !== 0) {
+              if (!isDayOff(currentDate, this.branding.workWeek)) {
                 let eventTitle = `${holiday.name}`;
 
                 let leaveType = "";

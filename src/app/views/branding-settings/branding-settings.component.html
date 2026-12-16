@@ -227,6 +227,32 @@
                 </div>
             </mat-tab>
 
+            <!-- ── Working week ── -->
+            <mat-tab label="Working week">
+                <div class="tab-pane">
+                    <mat-card appearance="outlined" class="card wide">
+                        <div class="form">
+                            <p class="note">
+                                Days off are shaded on the calendars and left out when leave and holidays are counted.
+                                The end time is used to close staff availability that was left open. Times are UAE time.
+                            </p>
+                            <div class="work-week" formArrayName="workWeek">
+                                @for (day of weekDays; track day; let i = $index) {
+                                <div class="work-day" [formGroupName]="i">
+                                    <span class="work-day-name">{{ day }}</span>
+                                    <mat-checkbox formControlName="off">Day off</mat-checkbox>
+                                    <mat-form-field appearance="outline" class="work-day-end">
+                                        <mat-label>Day ends</mat-label>
+                                        <input matInput type="time" formControlName="end" />
+                                    </mat-form-field>
+                                </div>
+                                }
+                            </div>
+                        </div>
+                    </mat-card>
+                </div>
+            </mat-tab>
+
             <!-- ── Emails ── -->
             <mat-tab label="Emails">
                 <div class="tab-pane">

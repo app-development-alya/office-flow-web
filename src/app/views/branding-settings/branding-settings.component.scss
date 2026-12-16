@@ -330,3 +330,24 @@ $bp-mobile: 768px;
   .signature-row,
   .account-row { flex-wrap: wrap; }
 }
+
+.work-week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.work-day {
+  display: grid;
+  grid-template-columns: 120px 120px 160px;
+  align-items: center;
+  gap: 12px;
+
+  .work-day-name {
+    font-weight: 500;
+  }
+
+  .work-day-end {
+    margin-bottom: -16px;
+  }
+}

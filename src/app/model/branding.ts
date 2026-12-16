@@ -126,6 +126,49 @@ export const MAIL_PRESETS: {
   },
 ];
 
+/** The firm's working week. Days are numbered like Date.getDay(): 0 = Sunday ... 6 = Saturday. */
+export interface WorkWeek {
+  /** Days the office is closed */
+  daysOff: number[];
+  /** Local time the working day ends, "HH:mm", one entry per day from Sunday */
+  endOfDay: string[];
+}
+
+/** Used until a firm sets its own: Sunday off, days end 17:30, Saturday 16:00 */
+export const DEFAULT_WORK_WEEK: WorkWeek = {
+  daysOff: [0],
+  endOfDay: ["17:30", "17:30", "17:30", "17:30", "17:30", "17:30", "16:00"],
+};
+
+export const WEEK_DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+const TIME_OF_DAY = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** A saved work week with anything missing or invalid taken from the default */
+export const normalizeWorkWeek = (saved?: Partial<WorkWeek> | null): WorkWeek => ({
+  daysOff: Array.isArray(saved?.daysOff)
+    ? saved.daysOff.filter(
+        (d, i, all) => Number.isInteger(d) && d >= 0 && d <= 6 && all.indexOf(d) === i,
+      )
+    : [...DEFAULT_WORK_WEEK.daysOff],
+  endOfDay: DEFAULT_WORK_WEEK.endOfDay.map((fallback, day) => {
+    const value = saved?.endOfDay?.[day];
+    return typeof value === "string" && TIME_OF_DAY.test(value) ? value : fallback;
+  }),
+});
+
+/** True when the office is closed on this date (local time) */
+export const isDayOff = (date: Date, workWeek: WorkWeek): boolean =>
+  workWeek.daysOff.includes(date.getDay());
+
 /** Everything that identifies the firm using this installation. */
 export interface Branding {
   appName: string;
@@ -154,6 +197,8 @@ export interface Branding {
   bank: BrandingBankDetails;
   proposal: ProposalContent;
   emails: BrandingEmailSettings;
+  /** Days off and when each working day ends (Settings → Branding → Working week) */
+  workWeek: WorkWeek;
 }
 
 export const DEFAULT_BRANDING: Branding = {
@@ -199,6 +244,7 @@ export const DEFAULT_BRANDING: Branding = {
     indemnityInsurance: "",
   },
   emails: { senderName: "", routes: emptyMailRoutes() },
+  workWeek: normalizeWorkWeek(),
 };
 
 /** Images that fall back to the default when left blank. */

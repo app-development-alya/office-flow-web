@@ -1,3 +1,5 @@
+import { BrandingService } from "../../../common/services/branding-service";
+import { isDayOff } from "../../../model/branding";
 import { SelectionModel } from "@angular/cdk/collections";
 import { NgIf, CommonModule } from "@angular/common";
 import { Component, inject, ViewChild } from "@angular/core";
@@ -82,6 +84,9 @@ import interactionPlugin from "@fullcalendar/interaction";
   styleUrl: "./leave-overview.component.scss",
 })
 export class LeaveOverviewComponent {
+  /** The firm's working week (Settings → Branding) */
+  private branding = inject(BrandingService).branding;
+
   @ViewChild("calendar") calendarComponent!: FullCalendarComponent;
   filterForm: FormGroup;
   isLoading = false;
@@ -118,8 +123,8 @@ export class LeaveOverviewComponent {
     datesSet: this.onDatesSet.bind(this),
     eventClick: (arg) => this.editLeave(arg),
     dayCellDidMount: (info) => {
-      const isSunday = info.date.getDay() === 0; // Sunday check
-      if (isSunday) {
+      const isClosed = isDayOff(info.date, this.branding.workWeek);
+      if (isClosed) {
         info.el.style.backgroundColor = "rgba(241, 209, 209, 0.5)";
       }
     },
@@ -271,7 +276,7 @@ export class LeaveOverviewComponent {
             let endDate = new Date(leave.endDate);
 
             while (currentDate <= endDate) {
-              if (currentDate.getDay() !== 0 || leave.countsWeekends) {
+              if (!isDayOff(currentDate, this.branding.workWeek) || leave.countsWeekends) {
                 let employeeName = `${leave.firstName} ${leave.lastName}`;
                 let eventTitle = `${leave.leaveTypeName}`;
 
@@ -582,8 +587,8 @@ export class LeaveOverviewComponent {
         const cur = new Date(clippedStart);
 
         while (cur <= clippedEnd) {
-          if (cur.getDay() === 0 && !leave.countsWeekends) {
-            // skip Sunday
+          if (isDayOff(cur, this.branding.workWeek) && !leave.countsWeekends) {
+            // skip days off
             cur.setDate(cur.getDate() + 1);
             continue;
           }
