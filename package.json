@@ -1,9 +1,9 @@
 {
   "name": "office-flow-web",
   "version": "1.0.0",
-  "copyright": "Copyright 2024 Sandhil",
+  "copyright": "Copyright 2024-2026 Alya Nexus Auditing L.L.C.",
   "license": "UNLICENSED",
-  "author": "sandhil",
+  "author": "Alya Nexus Auditing L.L.C.",
   "homepage": "",
   "config": {
     "theme": "default",
