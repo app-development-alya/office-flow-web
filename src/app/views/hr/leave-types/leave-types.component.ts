@@ -112,6 +112,7 @@ export class LeaveTypesComponent {
       requiresDocument: [false],
       countsWeekends: [false],
       isUnpaid: [false],
+      remindBeforeStart: [false],
     });
   }
 
@@ -182,6 +183,7 @@ export class LeaveTypesComponent {
           requiresDocument: false,
           countsWeekends: false,
           isUnpaid: false,
+          remindBeforeStart: false,
         });
         this.leaveTypeForm.markAsPristine();
       },
@@ -218,6 +220,7 @@ export class LeaveTypesComponent {
       leaveType.requiresDocument ? "Document" : "",
       leaveType.countsWeekends ? "Weekends count" : "",
       leaveType.isUnpaid ? "Unpaid" : "",
+      leaveType.remindBeforeStart ? "Reminder" : "",
     ].filter(Boolean);
     return rules.length ? rules.join(" · ") : "—";
   }

@@ -11,6 +11,8 @@ export interface LeaveType {
   isUnpaid?: boolean | number;
   /** How many days ahead the leave must be requested; 0 means no notice */
   noticeDays?: number;
+  /** Super admins and HR admins get a reminder before it starts */
+  remindBeforeStart?: boolean | number;
 }
 
 export interface LeaveTypeResponse {

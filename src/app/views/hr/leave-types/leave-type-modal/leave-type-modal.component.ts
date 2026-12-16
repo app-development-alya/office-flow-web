@@ -75,6 +75,7 @@ export class LeaveTypeModalComponent {
       requiresDocument: [!!this.leaveType.requiresDocument],
       countsWeekends: [!!this.leaveType.countsWeekends],
       isUnpaid: [!!this.leaveType.isUnpaid],
+      remindBeforeStart: [!!this.leaveType.remindBeforeStart],
     });
   }
 
