@@ -13,6 +13,7 @@ import {
   MatAutocompleteSelectedEvent,
 } from "@angular/material/autocomplete";
 import { MatButtonModule } from "@angular/material/button";
+import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatChipsModule } from "@angular/material/chips";
 import {
   MatDialogRef,
@@ -47,6 +48,7 @@ import { RegionService } from "../../../../views/regions/region.service";
     MatChipsModule,
     MatIconModule,
     MatAutocompleteModule,
+    MatCheckboxModule,
   ],
   templateUrl: "./leave-type-modal.component.html",
   styleUrl: "./leave-type-modal.component.scss",
@@ -69,6 +71,10 @@ export class LeaveTypeModalComponent {
       name: [this.leaveType.name, Validators.required],
       description: [this.leaveType.description, Validators.required],
       days: [this.leaveType.days, Validators.required],
+      noticeDays: [this.leaveType.noticeDays ?? 0, [Validators.min(0)]],
+      requiresDocument: [!!this.leaveType.requiresDocument],
+      countsWeekends: [!!this.leaveType.countsWeekends],
+      isUnpaid: [!!this.leaveType.isUnpaid],
     });
   }
 

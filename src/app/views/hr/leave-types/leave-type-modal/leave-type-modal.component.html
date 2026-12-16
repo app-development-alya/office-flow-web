@@ -29,6 +29,17 @@
                     Number of days is required
                 </mat-error>
             </mat-form-field>
+
+            <div class="leave-rules">
+                <mat-form-field appearance="fill" class="notice-field">
+                    <mat-label style="font-size: 13px;">Notice days</mat-label>
+                    <input matInput type="number" min="0" formControlName="noticeDays" />
+                    <mat-hint>How many days ahead it must be requested. 0 = no notice.</mat-hint>
+                </mat-form-field>
+                <mat-checkbox formControlName="requiresDocument">Needs a supporting document</mat-checkbox>
+                <mat-checkbox formControlName="countsWeekends">Weekend days count as leave</mat-checkbox>
+                <mat-checkbox formControlName="isUnpaid">Unpaid (deducted in payroll)</mat-checkbox>
+            </div>
         </form>
     </mat-dialog-content>
     <mat-dialog-actions>

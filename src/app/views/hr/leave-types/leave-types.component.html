@@ -52,6 +52,16 @@
                             </mat-error>
                         </mat-form-field>
                     </div>
+                    <div class="leave-rules">
+                        <mat-form-field appearance="fill" class="notice-field">
+                            <mat-label style="font-size: 13px;">Notice days</mat-label>
+                            <input matInput type="number" min="0" formControlName="noticeDays" />
+                            <mat-hint>How many days ahead it must be requested. 0 = no notice.</mat-hint>
+                        </mat-form-field>
+                        <mat-checkbox formControlName="requiresDocument">Needs a supporting document</mat-checkbox>
+                        <mat-checkbox formControlName="countsWeekends">Weekend days count as leave</mat-checkbox>
+                        <mat-checkbox formControlName="isUnpaid">Unpaid (deducted in payroll)</mat-checkbox>
+                    </div>
                     <button mat-raised-button color="primary" (click)="addLeaveType()"
                         [disabled]="leaveTypeForm.invalid || isLoading" style="font-size: x-small;">
                         SUBMIT
@@ -77,6 +87,11 @@
                 <ng-container matColumnDef="days">
                     <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> DAYS </th>
                     <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{element.days}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="rules">
+                    <th mat-header-cell *matHeaderCellDef style="font-weight: bold; font-size: 11px;"> RULES </th>
+                    <td mat-cell *matCellDef="let element" style="font-size: 12px;"> {{ rulesSummary(element) }} </td>
                 </ng-container>
 
                 <ng-container matColumnDef="actions">

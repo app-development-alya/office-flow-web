@@ -69,7 +69,7 @@
                     <textarea matInput formControlName="reason" rows="3"></textarea>
                 </mat-form-field>
 
-                <div *ngIf="selectedLeaveTypeId === 2" class="upload-section">
+                <div *ngIf="selectedLeaveType?.requiresDocument" class="upload-section">
                     <div class="field-label">
                         Supporting document
                         <span class="field-hint">PDF, JPG or PNG · max 5MB</span>

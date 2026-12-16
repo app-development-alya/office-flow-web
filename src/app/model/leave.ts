@@ -15,6 +15,8 @@ export interface Leave {
   startDate?: string;
   endDate?: string;
   hasDocument?: number;
+  /** From the leave type: weekend days inside the leave count as leave days */
+  countsWeekends?: boolean | number;
 }
 
 export interface LeaveRequest {

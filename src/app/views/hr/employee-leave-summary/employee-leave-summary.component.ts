@@ -319,7 +319,7 @@ export class EmployeeLeaveSummaryComponent {
             let endDate = new Date(leave.endDate);
 
             while (currentDate <= endDate) {
-              if (currentDate.getDay() !== 0 || leave.leaveTypeId == 4) {
+              if (currentDate.getDay() !== 0 || leave.countsWeekends) {
                 let eventTitle = `${leave.leaveTypeName}`;
 
                 let startHours = new Date(leave.startDate).getHours();

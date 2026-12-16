@@ -14,6 +14,7 @@ import {
   MatAutocompleteSelectedEvent,
 } from "@angular/material/autocomplete";
 import { MatButton } from "@angular/material/button";
+import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatChipsModule } from "@angular/material/chips";
 import { MatDialog } from "@angular/material/dialog";
 import { MatExpansionModule } from "@angular/material/expansion";
@@ -65,6 +66,7 @@ import { LeaveTypeModalComponent } from "./leave-type-modal/leave-type-modal.com
     MatChipsModule,
     MatIconModule,
     MatAutocompleteModule,
+    MatCheckboxModule,
   ],
   templateUrl: "./leave-types.component.html",
   styleUrl: "./leave-types.component.scss",
@@ -73,7 +75,13 @@ export class LeaveTypesComponent {
   leaveTypeForm: FormGroup;
   selectedCompany!: Company;
   dialog = inject(MatDialog);
-  displayedColumns: string[] = ["name", "description", "days", "actions"];
+  displayedColumns: string[] = [
+    "name",
+    "description",
+    "days",
+    "rules",
+    "actions",
+  ];
   dataSource: LeaveType[] = [];
   isLoading = false;
   alertMessage: string | null = null;
@@ -100,6 +108,10 @@ export class LeaveTypesComponent {
       name: ["", Validators.required],
       description: [""],
       days: ["", [Validators.required]],
+      noticeDays: [0, [Validators.min(0)]],
+      requiresDocument: [false],
+      countsWeekends: [false],
+      isUnpaid: [false],
     });
   }
 
@@ -165,7 +177,12 @@ export class LeaveTypesComponent {
         this.isLoading = false;
 
         this.leaveTypeForm.value.phoneNumber = "";
-        this.leaveTypeForm.reset();
+        this.leaveTypeForm.reset({
+          noticeDays: 0,
+          requiresDocument: false,
+          countsWeekends: false,
+          isUnpaid: false,
+        });
         this.leaveTypeForm.markAsPristine();
       },
       error: (error) => {
@@ -192,6 +209,17 @@ export class LeaveTypesComponent {
         this.changeDetectorRef.detectChanges();
       },
     });
+  }
+
+  /** Short list of a leave type's rules for the table */
+  rulesSummary(leaveType: LeaveType): string {
+    const rules = [
+      leaveType.noticeDays ? `${leaveType.noticeDays} days' notice` : "",
+      leaveType.requiresDocument ? "Document" : "",
+      leaveType.countsWeekends ? "Weekends count" : "",
+      leaveType.isUnpaid ? "Unpaid" : "",
+    ].filter(Boolean);
+    return rules.length ? rules.join(" · ") : "—";
   }
 
   closeAlert() {

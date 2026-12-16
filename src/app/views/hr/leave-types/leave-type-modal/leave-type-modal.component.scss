@@ -5,3 +5,14 @@
     align-items: center; /* Center horizontally */
     text-align: center; /* Center text inside the container */  
   }
+.leave-rules {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+
+  .notice-field {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}

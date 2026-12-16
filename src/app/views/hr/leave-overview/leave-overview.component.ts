@@ -271,7 +271,7 @@ export class LeaveOverviewComponent {
             let endDate = new Date(leave.endDate);
 
             while (currentDate <= endDate) {
-              if (currentDate.getDay() !== 0 || leave.leaveTypeId == 4) {
+              if (currentDate.getDay() !== 0 || leave.countsWeekends) {
                 let employeeName = `${leave.firstName} ${leave.lastName}`;
                 let eventTitle = `${leave.leaveTypeName}`;
 
@@ -582,7 +582,7 @@ export class LeaveOverviewComponent {
         const cur = new Date(clippedStart);
 
         while (cur <= clippedEnd) {
-          if (cur.getDay() === 0 && leave.leaveTypeId != 4) {
+          if (cur.getDay() === 0 && !leave.countsWeekends) {
             // skip Sunday
             cur.setDate(cur.getDate() + 1);
             continue;

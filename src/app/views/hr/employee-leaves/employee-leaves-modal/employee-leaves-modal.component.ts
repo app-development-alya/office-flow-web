@@ -73,6 +73,11 @@ export class EmployeeLeavesModalComponent {
   isEdit = false;
   leave?: Leave;
   selectedLeaveTypeId?: number;
+
+  /** The chosen leave type, for its rules */
+  get selectedLeaveType(): LeaveType | undefined {
+    return this.dataSource.find((type) => type.id == this.selectedLeaveTypeId);
+  }
   maxFileSize = 5 * 1024 * 1024; // 5MB
   selectedFile?: File;
 
@@ -267,20 +272,18 @@ export class EmployeeLeavesModalComponent {
   onLeaveTypeChange() {
     const selectedLeaveType = this.leaveForm.get("leaveType")?.value;
     this.selectedLeaveTypeId = selectedLeaveType?.id;
-    if (
-      selectedLeaveType &&
-      (selectedLeaveType.id == 3 || selectedLeaveType.id == 4)
-    ) {
-      // For Casual/Annual, set dates to 3 days from now
-      const threeDaysLater = this.getInitialFromDate();
+    const noticeDays = Number(selectedLeaveType?.noticeDays) || 0;
+    if (noticeDays > 0) {
+      // Leave that needs notice starts after the notice period
+      const firstAllowedDay = this.getInitialFromDate(noticeDays);
       this.leaveForm.patchValue({
-        fromDate: threeDaysLater,
-        toDate: threeDaysLater,
+        fromDate: firstAllowedDay,
+        toDate: firstAllowedDay,
       });
 
       // Add date validator
       const minDate = new Date();
-      minDate.setDate(minDate.getDate() + 3);
+      minDate.setDate(minDate.getDate() + noticeDays);
 
       this.leaveForm
         .get("fromDate")
@@ -314,11 +317,12 @@ export class EmployeeLeavesModalComponent {
     };
   }
 
-  private getInitialFromDate(): string {
+  /** First day that satisfies the notice period (the validator compares with now, so add one day) */
+  private getInitialFromDate(noticeDays: number): string {
     const today = new Date();
-    const threeDaysLater = new Date(today);
-    threeDaysLater.setDate(today.getDate() + 4);
-    return this.formatDate(threeDaysLater);
+    const firstAllowedDay = new Date(today);
+    firstAllowedDay.setDate(today.getDate() + noticeDays + 1);
+    return this.formatDate(firstAllowedDay);
   }
 
   onSubmit() {
@@ -338,13 +342,10 @@ export class EmployeeLeavesModalComponent {
     }
 
     this.isLoading = true;
-    if (this.selectedLeaveTypeId == 2) {
+    if (this.selectedLeaveType?.requiresDocument) {
       leaveRequest.file = this.selectedFile;
     }
 
-    // if (this.selectedLeaveTypeId == 7) {
-    //   leaveRequest.file = this.selectedFile;
-    // }
     if (this.isEdit) {
       leaveRequest.id = this.leave?.id;
       this.leaveService.editLeave(leaveRequest).subscribe({
