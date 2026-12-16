@@ -240,7 +240,7 @@
                                 @for (day of weekDays; track day; let i = $index) {
                                 <div class="work-day" [formGroupName]="i">
                                     <span class="work-day-name">{{ day }}</span>
-                                    <mat-checkbox formControlName="off">Day off</mat-checkbox>
+                                    <mat-checkbox color="primary" formControlName="off">Day off</mat-checkbox>
                                     <mat-form-field appearance="outline" class="work-day-end">
                                         <mat-label>Day ends</mat-label>
                                         <input matInput type="time" formControlName="end" />
